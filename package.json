@@ -1,0 +1,42 @@
+{
+  "name": "tebea-workspace",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "packageManager": "pnpm@12.14.0",
+  "engines": {
+    "node": ">=24.21.0 <25",
+    "pnpm": ">=12.14.0 <13"
+  },
+  "scripts": {
+    "build": "pnpm build:wasm && pnpm --filter web build",
+    "lint": "pnpm --filter web lint",
+    "format:check": "pnpm --filter web format:check && cargo fmt --check",
+    "format": "pnpm --filter web format && cargo fmt",
+    "check": "pnpm --filter web check",
+    "typecheck": "pnpm --filter web typecheck",
+    "lint:rust": "cargo fmt --check && cargo clippy --all-targets -- -D warnings",
+    "cov:rust": "cargo llvm-cov -p engine-core",
+    "cov:rust:html": "cargo llvm-cov -p engine-core --html --output-dir target/llvm-cov",
+    "test": "cargo test",
+    "verify": "pnpm lint:rust && pnpm build:wasm && pnpm lint && pnpm format:check && pnpm check && pnpm test && pnpm test:wasm && pnpm test:web && pnpm test:tools && pnpm check:workflows && pnpm check:contrast && pnpm check:tokens && pnpm check:strings && pnpm check:questions && pnpm build && pnpm size && pnpm smoke && pnpm test:e2e && pnpm lighthouse",
+    "build:types": "cargo test -p engine-core --features ts --test ts_export",
+    "build:wasm": "wasm-pack build crates/engine-wasm --target web --release --out-dir ../../web/src/lib/engine/wasm && pnpm build:types",
+    "test:wasm": "wasm-pack test --node crates/engine-wasm",
+    "test:web": "pnpm --filter web test",
+    "test:e2e": "pnpm --filter web test:e2e",
+    "test:e2e:cross": "pnpm --filter web test:e2e:cross",
+    "size": "node tools/check-size.mjs",
+    "lighthouse": "node tools/check-lighthouse.mjs",
+    "smoke": "node tools/smoke.mjs --build web/build",
+    "test:tools": "node --test \"tools/*.test.mjs\"",
+    "check:workflows": "node tools/check-workflows.mjs",
+    "check:contrast": "node tools/check-contrast.mjs",
+    "check:tokens": "node tools/check-tokens-usage.mjs",
+    "check:strings": "node tools/check-strings.mjs",
+    "check:questions": "node tools/check-questions.mjs"
+  },
+  "devDependencies": {
+    "chrome-launcher": "1.2.2",
+    "lighthouse": "13.5.0"
+  }
+}

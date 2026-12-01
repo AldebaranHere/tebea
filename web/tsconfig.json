@@ -1,0 +1,10 @@
+{
+	"extends": "$app/tsconfig",
+	"compilerOptions": {
+		"strict": true,
+		"noUncheckedIndexedAccess": true,
+		"noImplicitOverride": true
+	},
+	"include": ["src", "test", "e2e", "*"],
+	"exclude": ["src/service-worker", "src/lib/engine/wasm"]
+}

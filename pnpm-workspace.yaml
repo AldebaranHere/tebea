@@ -1,0 +1,32 @@
+packages:
+  - web
+
+# Install scripts stay off for these (wrangler works without them).
+allowBuilds:
+  esbuild: false
+  workerd: false
+
+# undici 7.29.1 reaches us only through wrangler > miniflare, our deploy and local-dev tool, which talks
+# only to Cloudflare. Five advisories (GHSA-4w7w-5xrc-9h26, GHSA-2m5v-pch6-74hx, GHSA-qrxm-fqhp-jwvm,
+# GHSA-9fm3-97px-rjf6, GHSA-55wc-3pg8-jfw6, and the three that we accepted before) are fixed in 7.30.1,
+# which was published on 2026-10-15. Our rule is to wait two weeks, so this entry is from 2026-10-29. It is
+# an exact version. The newest wrangler (4.154.0) is two days old, so wrangler stays where it is and
+# only undici is moved. Remove the entry when the pinned wrangler already needs undici 7.30.1 or later.
+overrides:
+  undici: 7.30.1
+  # minimatch 10.2.6 reaches us through eslint, @eslint/config-array and
+  # @typescript-eslint/typescript-estree, and GHSA-g3hv-75wg-m249 is fixed in 11.0.1. The natural fix is a
+  # newer @eslint/config-array, but 0.23.6 (2026-11-13) is younger than our two weeks, and the newest
+  # eslint that is two weeks old (10.14.0) still wants minimatch 10. This entry is from 2026-11-23;
+  # 11.0.5 (2026-11-05) is the newest version that is two weeks old. It is an exact version. Remove the
+  # entry when a 14-day-old eslint or @eslint/config-array already needs minimatch 11 or later.
+  minimatch: 11.0.5
+
+# Advisories that we accept, with the reason and the date.
+# GHSA-gcqx-w48m-w2h4 (low): deepmerge 4.3.1 mergeObject() lets a crafted object poison prototypes. There is
+# no patched version. It reaches us only through @sveltejs/vite-plugin-svelte, which merges our own
+# configuration objects when the site is built; no input from a visitor reaches it. Accepted on 2026-10-29;
+# look again when a patched deepmerge or a vite-plugin-svelte without it is two weeks old.
+auditConfig:
+  ignoreGhsas:
+    - GHSA-gcqx-w48m-w2h4
