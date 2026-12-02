@@ -13,11 +13,25 @@
 
 	const glyph = (symbol: string | null) => symbol ?? TM_BLANK;
 	const spokenSymbol = (symbol: string | null) => symbol ?? t('tm_sim.blank_name');
+
+	// The head cell stays in view when the panel is narrower than the tape. Only the strip scrolls,
+	// never the page (so no `scrollIntoView`).
+	let scroller = $state<HTMLDivElement | null>(null);
+	let width = $state(0);
+	$effect(() => {
+		void tape;
+		void width;
+		const head = scroller?.querySelector<HTMLElement>('[data-head]');
+		if (!scroller || !head) return;
+		const from = head.getBoundingClientRect();
+		const view = scroller.getBoundingClientRect();
+		scroller.scrollLeft += from.left + from.width / 2 - (view.left + view.width / 2);
+	});
 </script>
 
 <div class="tape-block" role="region" aria-label={t('tm_sim.tape')}>
 	<p class="tape-label">{t('tm_sim.tape')}</p>
-	<div class="tape-scroll">
+	<div class="tape-scroll" bind:this={scroller} bind:clientWidth={width}>
 		<div class="tape-track">
 			<span class="ellipsis" aria-hidden="true">…</span>
 			<ol class="cells" aria-label={t('tm_sim.tape')}>

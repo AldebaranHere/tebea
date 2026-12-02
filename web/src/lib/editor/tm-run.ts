@@ -8,7 +8,8 @@ import type {
 	Message,
 	TmOutcome,
 	TmSimulationReport,
-	TmStopReason
+	TmStopReason,
+	TmStringOutcome
 } from '../engine/types.ts';
 import type { MessageKey } from '#lib/i18n/id.ts';
 import type { Params } from '#lib/i18n/translate.ts';
@@ -159,6 +160,26 @@ export function tmRefusalText(refusal: Message | undefined, doc?: TmDocument): T
 		default:
 			return { key: 'sim.refused_other', params: {} };
 	}
+}
+
+/**
+ * One call of the test list shares 100,000 steps among its strings, and one string takes at most
+ * 5,000: only from the 21st string of a call on can the shared total be what stopped it.
+ */
+const ROWS_WITH_A_FULL_BUDGET = 100_000 / 5_000;
+
+/** An outcome of the test list; `shared` says that the total of the call may have stopped it. */
+export type TmTestOutcome = TmStringOutcome & { shared?: true };
+
+/** Marks the step stops of one call that must not be blamed on the limit of one string. */
+export function markSharedStops(outcomes: readonly TmStringOutcome[]): TmTestOutcome[] {
+	return outcomes.map((outcome, index) =>
+		index >= ROWS_WITH_A_FULL_BUDGET &&
+		outcome.result === 'stopped' &&
+		outcome.reason === 'max_steps'
+			? { ...outcome, shared: true }
+			: outcome
+	);
 }
 
 /** Formats the engine's final message with state names where applicable. */

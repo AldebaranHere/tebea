@@ -37,6 +37,10 @@ const FORBIDDEN = new Set([
 	'tm-history.ts',
 	'tm-work.ts',
 	'tm-messages.ts',
+	'tm-table.ts',
+	'tm-definition.ts',
+	'tm-samples.ts',
+	'tm-files.ts',
 	'tm-client.ts',
 	'tm-worker.ts',
 	'TmWorkstation.svelte'

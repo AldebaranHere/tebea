@@ -1,12 +1,11 @@
 <script lang="ts">
 	import EngineNotice from '#lib/components/EngineNotice.svelte';
 	import type { EngineProblem } from '#lib/engine/problem.ts';
-	import type { TmStringOutcome } from '#lib/engine/types.ts';
 	import { t } from '#lib/i18n/index.svelte.ts';
 	import type { MessageKey } from '#lib/i18n/id.ts';
 	import type { TmDocument } from './tm-document.ts';
 	import { formatTmSymbols, tmRefusalText } from './tm-run.ts';
-	import type { TmText } from './tm-run.ts';
+	import type { TmTestOutcome, TmText } from './tm-run.ts';
 	import type { TestStatus } from './tester.ts';
 
 	let {
@@ -20,7 +19,7 @@
 		onretry
 	}: {
 		doc: TmDocument;
-		rows: { text: string; outcome: TmStringOutcome | undefined }[];
+		rows: { text: string; outcome: TmTestOutcome | undefined }[];
 		status: TestStatus;
 		problem: EngineProblem | undefined;
 		onadd: (text: string) => TmText | null;
@@ -43,7 +42,7 @@
 	const shown = (text: string) => (text === '' ? 'ε' : text);
 	const spoken = (text: string) => (text === '' ? t('test.epsilon') : text);
 
-	function badge(outcome: TmStringOutcome | undefined): { key: MessageKey; kind: string } {
+	function badge(outcome: TmTestOutcome | undefined): { key: MessageKey; kind: string } {
 		if (!outcome) return { key: 'test.pending', kind: 'pending' };
 		if (outcome.result === 'accepted') return { key: 'run.accepted', kind: 'accepted' };
 		if (outcome.result === 'rejected') return { key: 'run.rejected', kind: 'rejected' };
@@ -52,15 +51,18 @@
 		return { key: 'test.refused', kind: 'refused' };
 	}
 
-	function outputOf(outcome: TmStringOutcome | undefined): string {
+	function outputOf(outcome: TmTestOutcome | undefined): string {
 		if (!outcome || outcome.result === 'refused') return '—';
 		const formatted = formatTmSymbols(outcome.output, doc.tapeAlphabet);
 		return formatted === '' ? 'ε' : formatted;
 	}
 
-	function why(outcome: TmStringOutcome | undefined): TmText | undefined {
+	function why(outcome: TmTestOutcome | undefined): TmText | undefined {
 		if (outcome?.result === 'refused') return tmRefusalText(outcome.error, doc);
 		if (outcome?.result === 'stopped') {
+			if (outcome.shared) {
+				return { key: 'tm_sim.max_total_steps', params: { limit: 5_000, total: 100_000 } };
+			}
 			return outcome.reason === 'max_cells'
 				? { key: 'tm.sim.max_cells', params: { limit: 10_000 } }
 				: { key: 'tm.sim.max_steps', params: { limit: 5_000 } };

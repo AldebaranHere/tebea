@@ -6,7 +6,7 @@
 
 Status legend: `proposed` | `todo` | `in-progress` | `blocked` | `done` | `rejected`
 
-**Order:** TM-M1, TM-M2a, TM-M2b, TM-M3, TM-M4. Each is useful alone. After each, the worker stops for the planner's review. A task may start from the branch of the one before it once the planner has accepted that one, even if it is not merged yet.
+**Order:** TM-M1, TM-M2a, TM-M2b, TM-M3. TM-M4 is dropped. Each is useful alone. After each, the worker stops for the planner's review. A task may start from the branch of the one before it once the planner has accepted that one, even if it is not merged yet.
 
 **Verification (every task), from the repository root:** `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test`, `pnpm test:wasm`, `pnpm build:wasm`, then `pnpm lint`, `format:check`, `check`, `test:web`, `test:tools`, `check:strings`, `check:tokens`, `check:contrast`, `check:workflows`, `build`, `size`, `smoke`. Tasks with UI also run the Playwright specs of the area on `desktop` and `phone`, new specs five times, and `pnpm lighthouse`. All pass. **Rollback (every task):** revert the pull request; saved data of other modes is unchanged.
 
@@ -51,13 +51,13 @@ Status legend: `proposed` | `todo` | `in-progress` | `blocked` | `done` | `rejec
 
 ## Task TM-M2b — Table, definition, "Mesin saya", files, examples
 
-**Status:** todo
+**Status:** done
 **Owner:** worker
 **Branch:** `task/TM-M2b-files`
 **Goal:** the Turing mode is complete enough to reveal.
-**Scope (in):** Tabel (editable) and Definisi tabs; "Mesin saya" in the Turing mode; `.jff` and JSON open and download; the three examples.
+**Scope (in):** Tabel (editable) and Definisi tabs; "Mesin saya" in the Turing mode; `.jff` and JSON open and download; the three examples; in the Turing test list, a stop by the shared step total does not claim the per-string limit, and the head cell of the tape stays visible in a narrow panel.
 **Non-goals (out):** share links, reveal.
-**Files expected to touch:** `web/src/lib/editor/tm-*`, `Tm*.svelte`, `LibraryDialog.svelte`, `storage/library*.ts`, `share/open-from-file.ts`, `share/tm-files.ts`, `i18n/tm-messages.ts`, `web/e2e/tm-*.spec.ts`.
+**Files expected to touch:** `web/src/lib/editor/tm-*`, `Tm*.svelte`, `LibraryDialog.svelte`, `storage/library*.ts`, `storage/tm-work*.ts`, `share/open-from-file.ts`, `share/tm-files*.ts`, `share/TmFileDialog.svelte`, `i18n/tm-messages.ts`, `components/SiteHeader.svelte`, `routes/sandbox/+page.svelte`, `first-load.test.ts`, `web/e2e/tm-*.spec.ts`, `docs/agent/reports/TM-M2b.md`.
 **Design reference:** `design/screens/tm-editor.md` C, D.
 **Acceptance criteria:**
 - AC1: the table does everything the canvas does, by keyboard.
@@ -85,7 +85,7 @@ Status legend: `proposed` | `todo` | `in-progress` | `blocked` | `done` | `rejec
 
 ## Task TM-M4 — Macro notation without variables
 
-**Status:** todo
+**Status:** rejected (dropped by the owner, 2026-12-02)
 **Owner:** worker
 **Branch:** `task/TM-M4-macro`
 **Goal:** a student writes a macro diagram as a list and turns it into a standard Turing machine.

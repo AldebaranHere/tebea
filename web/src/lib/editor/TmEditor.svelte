@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount, untrack } from 'svelte';
+	import type { Component } from 'svelte';
 	import { tmEngine } from '#lib/engine/tm-client.ts';
-	import type { TmStringOutcome } from '#lib/engine/types.ts';
 	import { t } from '#lib/i18n/index.svelte.ts';
 	import type { BaseAutosave } from '#lib/storage/autosave.ts';
 	import { useAutosaveBinding } from './autosave-binding.svelte.ts';
@@ -11,7 +11,10 @@
 	import { tmDiagram, tmTakenLines } from './diagram/tm-diagram.ts';
 	import EditorCanvas, { type LabelSlot } from './EditorCanvas.svelte';
 	import EditorFrame from './EditorFrame.svelte';
+	import FirstRun from './FirstRun.svelte';
+	import type { FirstRunRow } from './FirstRun.svelte';
 	import { createTmEditor } from './interaction/tm-editor.ts';
+	import { readTab, saveTab } from './panel-tab.ts';
 	import type { PanelTab } from './panel-tab.ts';
 	import SidePanel from './SidePanel.svelte';
 	import { addTest, removeTest } from './test-list.ts';
@@ -22,19 +25,30 @@
 	import { tmMenuLabels } from './tm-label.ts';
 	import TmLabelForm from './TmLabelForm.svelte';
 	import TmLabelPopover from './TmLabelPopover.svelte';
-	import { createTmRunner } from './tm-run.ts';
-	import type { TmReadingMode, TmText } from './tm-run.ts';
+	import { createTmRunner, markSharedStops } from './tm-run.ts';
+	import type { TmReadingMode, TmTestOutcome, TmText } from './tm-run.ts';
 	import TmRunPanel from './TmRunPanel.svelte';
+	import type { TmTableProps } from './tm-table-props.ts';
 	import TmTestList from './TmTestList.svelte';
 
 	let {
 		doc,
 		autosave,
-		persistent = true
+		persistent = true,
+		firstRun,
+		library
 	}: {
 		doc: TmDocument;
 		autosave?: BaseAutosave<TmDocument>;
 		persistent?: boolean;
+		/** "Mesin saya": the button of the bar on a phone (a laptop has it in the header). */
+		library?: { count: number; onopen: () => void };
+		/** With this, an empty machine shows "Coba contoh" over the canvas (no tour in this mode). */
+		firstRun?: {
+			examples: readonly FirstRunRow[];
+			failed: boolean;
+			onexample: (id: string) => void;
+		};
 	} = $props();
 
 	export function setTitle(title: string) {
@@ -114,8 +128,11 @@
 	});
 
 	// Session test list (not saved in M2a).
-	const tester = createTester<TmDocument, TmStringOutcome>({
-		run: (d, inputs) => tmEngine.simulateTmMany(toEngineTm(d), inputs),
+	const tester = createTester<TmDocument, TmTestOutcome>({
+		run: async (d, inputs) => {
+			const answer = await tmEngine.simulateTmMany(toEngineTm(d), inputs);
+			return answer.ok ? { ok: true, value: markSharedStops(answer.value) } : answer;
+		},
 		sameDocument: tmDocumentsEqual
 	});
 	let testList = $state.raw<string[]>([]);
@@ -168,9 +185,67 @@
 	);
 	const runTaken = $derived(new Set(runTakenLines ? runTakenLines.keys() : []));
 
-	// M2a: Simulasi tab only.
-	const tabs: readonly PanelTab[] = ['simulation'];
-	let tab = $state<PanelTab>('simulation');
+	// "Coba contoh" is over the canvas while the machine is empty, and does not come back once a state
+	// was added or the student chose the empty canvas (as the pushdown editor).
+	let leftFirstRun = $state(false);
+	$effect(() => {
+		if (snapshot.doc.states.length > 0) leftFirstRun = true;
+	});
+	const showFirstRun = $derived(
+		firstRun !== undefined && !leftFirstRun && snapshot.doc.states.length === 0
+	);
+
+	// "Unduh": the dialog is loaded when it is opened, and gets the document the editor shows now.
+	let Files = $state<Component<{ doc: TmDocument; onclose: () => void }> | null>(null);
+	let filesOpen = $state(false);
+	function openFiles() {
+		filesOpen = true;
+		if (!Files) {
+			void import('#lib/share/TmFileDialog.svelte').then((module) => (Files = module.default));
+		}
+	}
+
+	const tabs: readonly PanelTab[] = ['simulation', 'table', 'definition'];
+	let tab = $state<PanelTab>(untrack(() => readTab(undefined, tabs)));
+	let sidePanel = $state<ReturnType<typeof SidePanel>>();
+	function chooseTab(next: PanelTab) {
+		tab = next;
+		saveTab(next);
+	}
+
+	// Table and Definition views are loaded on demand when their tab opens.
+	let Table = $state<Component<TmTableProps> | null>(null);
+	let Definition = $state<Component<{ doc: TmDocument }> | null>(null);
+	$effect(() => {
+		if (tab === 'table' && !Table) {
+			void import('./TmTableView.svelte').then((module) => (Table = module.default));
+		}
+		if (tab === 'definition' && !Definition) {
+			void import('./TmDefinitionView.svelte').then((module) => (Definition = module.default));
+		}
+	});
+
+	// The rows that "+ n lagi" on the diagram asked for. They go when the document changes.
+	let marked = $state.raw<ReadonlySet<number>>(new Set());
+	$effect(() => {
+		let last = untrack(() => editor.getState().doc);
+		return editor.subscribe(() => {
+			const next = editor.getState().doc;
+			if (next === last) return;
+			last = next;
+			marked = new Set();
+		});
+	});
+	function handleMore(from: number, to: number) {
+		editor.selectEdge(from, to);
+		chooseTab('table');
+		sidePanel?.show();
+		marked = new Set(
+			editor
+				.getState()
+				.doc.transitions.flatMap((row, i) => (row.from === from && row.to === to ? [i] : []))
+		);
+	}
 
 	function chooseHeadStart(headStart: HeadStart) {
 		editor.apply(
@@ -242,7 +317,7 @@
 	});
 </script>
 
-{#snippet head()}
+{#snippet head(withHalting: boolean)}
 	<fieldset class="head-start">
 		<legend>{t('tm_editor.head_start')}</legend>
 		<label class="radio">
@@ -267,7 +342,7 @@
 		</label>
 	</fieldset>
 
-	{#if haltingStates.length > 0}
+	{#if withHalting && haltingStates.length > 0}
 		<fieldset class="halting-list">
 			<legend>{t('tm_editor.halting_states')}</legend>
 			{#each haltingStates as state (state.id)}
@@ -318,6 +393,34 @@
 	ontoastdismiss={() => editor.dismissToast()}
 	announcement={snapshot.announcement}
 >
+	{#snippet actions()}
+		{#if library}
+			<button
+				type="button"
+				class="machines"
+				aria-label={t('library.open_button', { count: library.count })}
+				onclick={library.onopen}
+			>
+				<svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+					<path d="M4 7l8-4 8 4-8 4z" stroke-linejoin="round" />
+					<path d="M4 12l8 4 8-4M4 16.5l8 4 8-4" stroke-linecap="round" stroke-linejoin="round" />
+				</svg>
+			</button>
+		{/if}
+		{#if snapshot.doc.states.length > 0}
+			<button
+				type="button"
+				class="files"
+				aria-label={t('tm_files.open_button')}
+				onclick={openFiles}
+			>
+				<svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+					<path d="M12 4v10m0 0l4-4m-4 4l-4-4" stroke-linecap="round" stroke-linejoin="round" />
+					<path d="M5 18h14" stroke-linecap="round" />
+				</svg>
+			</button>
+		{/if}
+	{/snippet}
 	{#snippet stage()}
 		<EditorCanvas
 			bind:this={canvas}
@@ -329,6 +432,7 @@
 			rejecting={rejectingSet}
 			rejectingFlag="tm_editor.flag_rejecting"
 			{flags}
+			onmore={handleMore}
 			active={runActive}
 			taken={runTaken}
 			takenLines={runTakenLines}
@@ -348,6 +452,18 @@
 			{/snippet}
 		</EditorCanvas>
 	{/snippet}
+	{#snippet overlay()}
+		{#if showFirstRun && firstRun}
+			<div class="first-run">
+				<FirstRun
+					examples={firstRun.examples}
+					failed={firstRun.failed}
+					onexample={firstRun.onexample}
+					onblank={() => (leftFirstRun = true)}
+				/>
+			</div>
+		{/if}
+	{/snippet}
 	{#snippet panel()}
 		{#if formDisplayMode === 'sheet' && (activeLabeling ?? snapshot.labeling)}
 			{@const currentLabeling = (activeLabeling ?? snapshot.labeling)!}
@@ -357,10 +473,10 @@
 			>
 				<TmLabelForm {editor} doc={snapshot.doc} labeling={currentLabeling} />
 			</aside>
-		{:else}
-			<SidePanel {tab} {tabs} ontab={(next) => (tab = next)}>
+		{:else if !showFirstRun}
+			<SidePanel bind:this={sidePanel} {tab} {tabs} ontab={chooseTab}>
 				{#snippet simulation()}
-					{@render head()}
+					{#if tab === 'simulation'}{@render head(true)}{/if}
 					<TmRunPanel
 						doc={snapshot.doc}
 						status={run.status}
@@ -392,12 +508,38 @@
 						onretry={() => tester.retry()}
 					/>
 				{/snippet}
+				{#snippet table()}
+					{@render head(false)}
+					{#if Table}
+						<Table
+							doc={snapshot.doc}
+							{marked}
+							onapply={(command, note) => editor.apply(command, note)}
+						/>
+					{/if}
+				{/snippet}
+				{#snippet definition()}
+					{@render head(false)}
+					{#if Definition}
+						<Definition doc={snapshot.doc} />
+					{/if}
+				{/snippet}
 			</SidePanel>
 		{/if}
 	{/snippet}
 </EditorFrame>
 
+{#if filesOpen && Files}
+	<Files doc={snapshot.doc} onclose={() => (filesOpen = false)} />
+{/if}
+
 <style>
+	/* The place of "Coba contoh": the canvas, under the bar (as in the other editors). */
+	.first-run {
+		position: absolute;
+		inset: var(--target-min) 0 0 0;
+		pointer-events: none;
+	}
 	.head-start,
 	.halting-list {
 		display: flex;
@@ -450,6 +592,45 @@
 		background: var(--color-surface);
 		border-top: 1px solid var(--color-border);
 	}
+	/* "Mesin saya" is in the header on a laptop and here on a phone; "Unduh" is here on a laptop and
+	   in the machine's row of "Mesin saya" on a phone. */
+	.machines,
+	.files {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		flex-shrink: 0;
+		width: var(--target-min);
+		height: var(--target-min);
+		padding: 0;
+		border: 0;
+		border-radius: var(--radius-lg);
+		background: transparent;
+		color: var(--color-ink);
+		cursor: pointer;
+	}
+	.machines:hover,
+	.files:hover {
+		background: var(--color-neutral-tint);
+	}
+	.machines svg,
+	.files svg {
+		stroke: currentColor;
+		stroke-width: 1.8;
+	}
+	.machines {
+		display: none;
+	}
+	@media (max-width: 39.99rem) {
+		.machines {
+			display: flex;
+		}
+		.files {
+			display: none;
+		}
+	}
+	.machines:focus-visible,
+	.files:focus-visible,
 	input:focus-visible {
 		outline: var(--focus-ring-width) solid var(--focus-ring-color);
 		outline-offset: var(--focus-ring-offset);

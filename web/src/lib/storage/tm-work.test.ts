@@ -91,8 +91,10 @@ describe('Turing storage and isolation from FSM, PDA, and questions', () => {
 		);
 		const entries = await listEntries(store);
 
-		expect(entries.map((e) => e.id).sort()).toEqual([fsm.record.id, pda.record.id].sort());
-		expect(entries.some((e) => e.id === tmRecord.id)).toBe(false);
+		// TM-M2b: the Turing record is a row now (only the Turing mode shows it, tm-library.test.ts).
+		expect(entries.map((e) => e.id).sort()).toEqual(
+			[fsm.record.id, pda.record.id, tmRecord.id].sort()
+		);
 		expect(entries.some((e) => e.id === 'unknown-future-1')).toBe(false);
 
 		// Both tmRecord and unknownRecord remain byte-identical in the store

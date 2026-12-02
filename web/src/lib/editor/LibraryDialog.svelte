@@ -2,6 +2,7 @@
 	import { onMount } from 'svelte';
 	import type { Component } from 'svelte';
 	import type { PdaDocument } from '#lib/editor/pda-document.ts';
+	import type { TmDocument } from '#lib/editor/tm-document.ts';
 	import { t } from '#lib/i18n/index.svelte.ts';
 	import type { MessageKey } from '#lib/i18n/id.ts';
 	import { getLocale } from '#lib/i18n/index.svelte.ts';
@@ -39,6 +40,24 @@
 		if (dialog) PdaFileDialog = dialog.default;
 		library.hide();
 		downloadingPda = doc;
+	}
+
+	let downloadingTm = $state.raw<TmDocument | null>(null);
+	let TmFileDialog = $state<Component<{ doc: TmDocument; onclose: () => void }> | null>(null);
+
+	async function downloadTm(id: string) {
+		const store = library.store;
+		if (!store) return;
+		if (library.tmCurrentId === id) await library.tm?.flush();
+		const [{ readTmDocument }, dialog] = await Promise.all([
+			import('#lib/storage/tm-work.ts'),
+			import('#lib/share/TmFileDialog.svelte')
+		]);
+		const doc = await readTmDocument(store, id);
+		if (!doc) return;
+		TmFileDialog = dialog.default;
+		library.hide();
+		downloadingTm = doc;
 	}
 
 	const currentId = $derived(library.currentId);
@@ -254,12 +273,16 @@
 									<button type="button" onclick={() => run(() => library.duplicate(entry.id))}>
 										{t('library.duplicate')}
 									</button>
-									{#if entry.type !== 'pda'}
+									{#if entry.type === 'fsm'}
 										<button type="button" onclick={() => library.share(entry.id)}>
 											{t('share.open_button')}
 										</button>
-									{:else}
+									{:else if entry.type === 'pda'}
 										<button type="button" onclick={() => void downloadPda(entry.id)}>
+											{t('library.download')}
+										</button>
+									{:else}
+										<button type="button" onclick={() => void downloadTm(entry.id)}>
 											{t('library.download')}
 										</button>
 									{/if}
@@ -298,6 +321,9 @@
 
 {#if downloadingPda && PdaFileDialog}
 	<PdaFileDialog doc={downloadingPda} onclose={() => (downloadingPda = null)} />
+{/if}
+{#if downloadingTm && TmFileDialog}
+	<TmFileDialog doc={downloadingTm} onclose={() => (downloadingTm = null)} />
 {/if}
 
 <style>

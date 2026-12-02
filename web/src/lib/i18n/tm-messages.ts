@@ -88,7 +88,50 @@ export const tmId = {
 	'tm_sim.move_stay': 'Diam (S)',
 	'tm_sim.blank_name': 'blank',
 	'tm_sim.cell_aria': 'Sel {index}: {symbol}',
-	'tm_sim.cell_head_aria': 'Sel {index}: {symbol}, kepala di sel ini'
+	'tm_sim.cell_head_aria': 'Sel {index}: {symbol}, kepala di sel ini',
+
+	// Table, examples and files (TM-M2b).
+	'tm_editor.alphabet_input': 'Alfabet input Σ',
+	'tm_editor.alphabet_tape': 'Alfabet pita Γ',
+	'tm_editor.blank_always': '{blank} (blank) selalu ada di alfabet pita.',
+	'tm_editor.remove_input': 'Keluarkan {symbol} dari alfabet input',
+	'tm_editor.remove_tape': 'Hapus {symbol} dari alfabet pita',
+	'tm_editor.input_removed': 'Simbol {symbol} dikeluarkan dari alfabet input.',
+	'tm_editor.col_start': 'mulai',
+	'tm_editor.col_halting': 'henti',
+	'tm_editor.col_rejecting': 'tolak',
+	'tm_editor.halting_toggle': '{name}: state henti',
+	'tm_editor.rejecting_toggle': '{name}: state tolak',
+	'tm_editor.state_delete': 'Hapus state {name}',
+	'tm_editor.state_removed': 'State {name} dihapus, beserta {count} transisi.',
+	'tm_editor.col_from': 'Dari',
+	'tm_editor.col_to': 'Ke',
+	'tm_editor.table_title': 'Transisi ({count})',
+	'tm_editor.table_empty': 'Belum ada transisi.',
+	'tm_editor.add_transition': '+ Transisi',
+	'tm_editor.row_changed': 'Baris {n} diubah.',
+	'tm_editor.row_added': 'Baris {n} ditambahkan.',
+	'tm_editor.row_removed': 'Baris {n} dihapus.',
+	'tm_sim.max_total_steps':
+		'Dihentikan: batas langkah tercapai ({limit} untuk satu string, {total} untuk semua string sekaligus).',
+	'tm_first.function_title': 'Ubah a menjadi b',
+	'tm_first.function_description':
+		'Menghitung fungsi: setiap a pada input ditulis ulang menjadi b.',
+	'tm_first.ends_title': 'Awal sama dengan akhir',
+	'tm_first.ends_description':
+		'Menerima string atas a dan b yang simbol pertama dan terakhirnya sama.',
+	'tm_first.successor_title': 'Tambah satu',
+	'tm_first.successor_description': 'Menghitung n + 1 untuk bilangan uner.',
+	'tm_first.chip_recognizer': 'pengenal',
+	'tm_first.chip_function': 'fungsi',
+	'tm_files.open_button': 'Unduh',
+	'tm_files.dialog_title': 'Unduh mesin Turing',
+	'tm_files.note':
+		'File disimpan di perangkat ini. File JSON menyimpan mesin apa adanya; .jff untuk JFLAP.',
+	'tm_files.download_jff': 'Unduh .jff',
+	'tm_files.download_json': 'Unduh JSON',
+	'tm_files.saved': '{name} disimpan.',
+	'tm_files.close': 'Tutup'
 } as const;
 
 export const tmEn: Record<keyof typeof tmId, string> = {
@@ -175,7 +218,48 @@ export const tmEn: Record<keyof typeof tmId, string> = {
 	'tm_sim.move_stay': 'Stay (S)',
 	'tm_sim.blank_name': 'blank',
 	'tm_sim.cell_aria': 'Cell {index}: {symbol}',
-	'tm_sim.cell_head_aria': 'Cell {index}: {symbol}, head on this cell'
+	'tm_sim.cell_head_aria': 'Cell {index}: {symbol}, head on this cell',
+
+	'tm_editor.alphabet_input': 'Input alphabet Σ',
+	'tm_editor.alphabet_tape': 'Tape alphabet Γ',
+	'tm_editor.blank_always': '{blank} (the blank) is always in the tape alphabet.',
+	'tm_editor.remove_input': 'Remove {symbol} from the input alphabet',
+	'tm_editor.remove_tape': 'Remove {symbol} from the tape alphabet',
+	'tm_editor.input_removed': 'The symbol {symbol} was removed from the input alphabet.',
+	'tm_editor.col_start': 'start',
+	'tm_editor.col_halting': 'halt',
+	'tm_editor.col_rejecting': 'reject',
+	'tm_editor.halting_toggle': '{name}: halting state',
+	'tm_editor.rejecting_toggle': '{name}: rejecting state',
+	'tm_editor.state_delete': 'Delete state {name}',
+	'tm_editor.state_removed': 'State {name} was deleted, with {count} transitions.',
+	'tm_editor.col_from': 'From',
+	'tm_editor.col_to': 'To',
+	'tm_editor.table_title': 'Transitions ({count})',
+	'tm_editor.table_empty': 'No transitions yet.',
+	'tm_editor.add_transition': '+ Transition',
+	'tm_editor.row_changed': 'Row {n} changed.',
+	'tm_editor.row_added': 'Row {n} added.',
+	'tm_editor.row_removed': 'Row {n} deleted.',
+	'tm_sim.max_total_steps':
+		'Stopped: a step limit was reached ({limit} for one string, {total} for all strings together).',
+	'tm_first.function_title': 'Turn a into b',
+	'tm_first.function_description': 'Computes a function: every a of the input is rewritten as b.',
+	'tm_first.ends_title': 'Same first and last',
+	'tm_first.ends_description':
+		'Accepts strings over a and b whose first and last symbols are the same.',
+	'tm_first.successor_title': 'Add one',
+	'tm_first.successor_description': 'Computes n + 1 for a unary number.',
+	'tm_first.chip_recognizer': 'recognizer',
+	'tm_first.chip_function': 'function',
+	'tm_files.open_button': 'Download',
+	'tm_files.dialog_title': 'Download the Turing machine',
+	'tm_files.note':
+		'The file is saved on this device. The JSON file keeps the machine as it is; .jff is for JFLAP.',
+	'tm_files.download_jff': 'Download .jff',
+	'tm_files.download_json': 'Download JSON',
+	'tm_files.saved': '{name} was saved.',
+	'tm_files.close': 'Close'
 };
 
 addMessages('id', tmId);
