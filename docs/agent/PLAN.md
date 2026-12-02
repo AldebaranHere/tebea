@@ -6,7 +6,7 @@
 
 Status legend: `proposed` | `todo` | `in-progress` | `blocked` | `done` | `rejected`
 
-**Order:** TM-M1, TM-M2a, TM-M2b, TM-M3, TM-M4. Each is useful alone. After each, the worker stops for the planner's review. A task may start from the branch of the one before it once the planner has accepted that one, even if it is not merged yet.
+**Order:** TM-M1, TM-M2a, TM-M2b, TM-M3. TM-M4 is dropped. Each is useful alone. After each, the worker stops for the planner's review. A task may start from the branch of the one before it once the planner has accepted that one, even if it is not merged yet.
 
 **Verification (every task), from the repository root:** `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test`, `pnpm test:wasm`, `pnpm build:wasm`, then `pnpm lint`, `format:check`, `check`, `test:web`, `test:tools`, `check:strings`, `check:tokens`, `check:contrast`, `check:workflows`, `build`, `size`, `smoke`. Tasks with UI also run the Playwright specs of the area on `desktop` and `phone`, new specs five times, and `pnpm lighthouse`. All pass. **Rollback (every task):** revert the pull request; saved data of other modes is unchanged.
 
@@ -85,7 +85,7 @@ Status legend: `proposed` | `todo` | `in-progress` | `blocked` | `done` | `rejec
 
 ## Task TM-M4 — Macro notation without variables
 
-**Status:** todo
+**Status:** rejected (dropped by the owner, 2026-12-02)
 **Owner:** worker
 **Branch:** `task/TM-M4-macro`
 **Goal:** a student writes a macro diagram as a list and turns it into a standard Turing machine.

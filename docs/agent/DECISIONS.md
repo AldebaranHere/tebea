@@ -15,6 +15,24 @@ Format:
 
 ---
 
+## 2026-12-02 — Macro notation is dropped
+
+- Decider: owner
+- Context: TM-M4 does not fit the time that is left.
+- Decision: TM-M4 is not built; the Turing work ends with TM-M3. ADR 0074 stays as a record and describes nothing that exists.
+- Alternatives considered: keeping it planned.
+- Reversible? yes
+- Affects: `PLAN.md`, ADR 0074
+
+## 2026-12-02 — What "the same verdicts" means for `.jff`
+
+- Decider: planner (review of TM-M2b)
+- Context: `.jff` cannot store rejecting states, so a string that a rejecting state refused is a crash after a round trip.
+- Decision: TM-M2b AC3 is met when the same strings are accepted with the same output; the export note says that rejecting states become ordinary states.
+- Alternatives considered: refusing to export machines with rejecting states.
+- Reversible? yes
+- Affects: TM-M2b, ADR 0073
+
 ## 2026-12-02 — A new symbol typed on the canvas joins both alphabets
 
 - Decider: planner (review of TM-M2a)
