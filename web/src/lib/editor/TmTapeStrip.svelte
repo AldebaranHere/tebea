@@ -5,11 +5,18 @@
 
 	let {
 		tape,
-		stateName
+		stateName,
+		number
 	}: {
 		tape: TapeWindow;
 		stateName: string;
+		/** The number of the tape when the machine has several. */
+		number?: number;
 	} = $props();
+
+	const name = $derived(
+		number === undefined ? t('tm_sim.tape') : t('tm_editor.tape_n', { n: number })
+	);
 
 	const glyph = (symbol: string | null) => symbol ?? TM_BLANK;
 	const spokenSymbol = (symbol: string | null) => symbol ?? t('tm_sim.blank_name');
@@ -29,12 +36,12 @@
 	});
 </script>
 
-<div class="tape-block" role="region" aria-label={t('tm_sim.tape')}>
-	<p class="tape-label">{t('tm_sim.tape')}</p>
+<div class="tape-block" role="region" aria-label={name}>
+	<p class="tape-label">{name}</p>
 	<div class="tape-scroll" bind:this={scroller} bind:clientWidth={width}>
 		<div class="tape-track">
 			<span class="ellipsis" aria-hidden="true">…</span>
-			<ol class="cells" aria-label={t('tm_sim.tape')}>
+			<ol class="cells" aria-label={name}>
 				{#each tape.cells as cell (cell.index)}
 					<li
 						class="cell"

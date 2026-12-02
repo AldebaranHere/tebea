@@ -19,6 +19,7 @@ import {
 } from './tm-document.ts';
 import type { TmActionEntry, TmDocument, TmMove } from './tm-document.ts';
 import { createTmHistory } from './tm-history.ts';
+import { createTmRunner } from './tm-run.ts';
 import { aToBSample } from './tm-samples.ts';
 
 let engine: TmEngineApi;
@@ -161,5 +162,32 @@ describe('a Turing document with several tapes', () => {
 		expect(tmTransitionLabel(three.transitions[0]!)).toBe('❑,❑,❑ / …');
 		expect(tmEdgeText(three, 0, 1)).toBe('❑,❑,❑ / ❑,❑,❑ / R,S,S');
 		expect(tmTransitionLabel(aToBSample().transitions[0]!)).toBe('❑/❑/R');
+	});
+});
+
+describe('the run of a machine with several tapes', () => {
+	it('replays every tape and writes each one in the configurations', async () => {
+		const runner = createTmRunner({
+			simulate: async (doc, input) => engine.simulateTm(toEngineTm(doc), input)
+		});
+		await runner.start(copyMachine(), 'ab');
+		const start = runner.view()!;
+		expect(start.tapes.map((tape) => tape.head)).toEqual([-1, 0]);
+		runner.goTo(start.total - 1);
+		const end = runner.view()!;
+		expect(end.tapes.map((tape) => tape.head)).toEqual([2, 2]);
+		const second = end.tapes[1]!.cells.filter((cell) => cell.symbol !== null);
+		expect(second.map((cell) => [cell.index, cell.symbol])).toEqual([
+			[0, 'a'],
+			[1, 'b']
+		]);
+		const last = end.rows.at(-1)!;
+		expect(last.parts.map((part) => [part.left.join(''), part.headGlyph])).toEqual([
+			['ab', '❑'],
+			['ab', '❑']
+		]);
+		expect(last.label).toBe('❑,❑ / ❑,❑ / S,S');
+		expect(runner.announcement()!.params.head).toBe('2, 2');
+		runner.dispose();
 	});
 });
