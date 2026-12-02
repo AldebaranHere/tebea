@@ -68,7 +68,7 @@ Status legend: `proposed` | `todo` | `in-progress` | `blocked` | `done` | `rejec
 
 ## Task TM-M3 — Multi-tape, 2 to 5
 
-**Status:** in-progress
+**Status:** done
 **Owner:** worker
 **Branch:** `task/TM-M3-multitape`
 **Goal:** the same engine and screens for up to five tapes.
