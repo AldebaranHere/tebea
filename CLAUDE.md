@@ -22,14 +22,14 @@ The project rules start below the line. They are the rules of the whole reposito
 
 - Sections 1 to 9 and 11 apply to the planner and to the worker.
 - Section 10 ("How to work in this repo") is the procedure of the worker. In the team setup, the human names a task, the planner writes it into `docs/agent/PLAN.md`, the worker does it, and the planner reviews it.
-- `MD_FILES/` and `REFERENCES/` are private. They live on the owner's laptop and are git-ignored. Read them, but never copy their text into a commit.
+- `REFERENCES/`, when the owner provides it, is private and git-ignored. Read it, but never copy its text into a commit.
 - Where `AGENTS.md` and the project rules differ, the project rules win, and the planner logs the difference in `docs/agent/DECISIONS.md`.
 
 ---
 
 # CLAUDE.md
 
-Instructions for Claude Code in this repository. Read this file and `MD_FILES/ROADMAP.md` at the start of every session.
+Instructions for Claude Code in this repository. Read this file and `docs/agent/PLAN.md` at the start of every session.
 
 ## 1. What we are building
 
@@ -43,7 +43,7 @@ Tebea is engineered to win SEVENT X under the theme *"Tech for Society: Building
 - **Scalable & Sustainable (25% Theme):** 100% client-side Rust → WebAssembly engine inside a static, offline-first PWA. Zero backend and zero running cost mean Tebea scales from 10 to 100,000+ Indonesian students with no server bills and continues operating sustainably after the competition.
 - **Intuitive & Accessible (10% UI/UX + Website core):** Zero-login entry with instant examples ("Coba contoh"), three synchronized views (diagram, transition table, formal definition), mobile-first touch controls, and full keyboard/screen-reader accessibility.
 
-**MVP scope (see `MD_FILES/ROADMAP.md`):** DFSM and NDFSM (with ε), step-by-step simulation with traces, NDFSM → DFSM, minimization, equivalence checking with witness strings, regex → NDFSM, FSM → regex (state elimination), interactive practice questions with diagnostic feedback, and Indonesian guides. Course methods follow standard Indonesian ToC curricula (Elaine Rich, *Automata, Computability and Complexity*, and Michael Sipser as secondary reference).
+**MVP scope:** DFSM and NDFSM (with ε), step-by-step simulation with traces, NDFSM → DFSM, minimization, equivalence checking with witness strings, regex → NDFSM, FSM → regex (state elimination), interactive practice questions with diagnostic feedback, and Indonesian guides. Course methods follow standard Indonesian ToC curricula (Elaine Rich, *Automata, Computability and Complexity*, and Michael Sipser as secondary reference).
 
 The site has three sections sharing one editor and one engine:
 
@@ -51,7 +51,7 @@ The site has three sections sharing one editor and one engine:
 - **Soal** (questions) — build a machine to spec; receive structural checks, a verdict, and concrete counterexample strings.
 - **Panduan** (guides) — Indonesian guides on automata design patterns with runnable examples that open directly in the editor.
 
-**Priorities:** **Ship a rock-solid, live-deployed MVP early.** SEVENT X uses submission time as a tiebreaker and weights working functionality, clean code, architecture, and live deployment at 30% (plus 15% live simulation in the Final). Every milestone must leave the production site working end-to-end. Topics beyond the finite-state MVP (regular/context-free grammars, pushdown automata, Turing machines, pumping tools, decidability—see `MD_FILES/VISION.md`) remain strictly post-MVP unless explicitly scheduled by the owner, though data formats and engine boundaries stay extensible for them.
+**Priorities:** **Ship a rock-solid, live-deployed MVP early.** SEVENT X uses submission time as a tiebreaker and weights working functionality, clean code, architecture, and live deployment at 30% (plus 15% live simulation in the Final). Every milestone must leave the production site working end-to-end. Topics beyond the finite-state MVP (regular/context-free grammars, pushdown automata, Turing machines, pumping tools, decidability) remain strictly post-MVP unless explicitly scheduled by the owner, though data formats and engine boundaries stay extensible for them.
 
 **Out of scope until the human says otherwise:** AI features, user accounts, a backend server, classrooms, payments, or any analytics that track individuals.
 
@@ -97,12 +97,12 @@ Change these only when the human approves it in this file first.
 ```
 /
 ├── CLAUDE.md, README.md, LICENSE (AGPL-3.0), CONTRIBUTING.md
-├── MD_FILES/        private planning notes (ROADMAP.md, COMPETITORS.md, LIGHTHOUSE1.md); git-ignored, never public
-├── REFERENCES/      private textbooks and course files; git-ignored, never public
+├── REFERENCES/      private textbooks and course files, if any; git-ignored, never public
 ├── docs/            ARCHITECTURE.md, glossary.md, notation.md, decisions/ (ADRs)
 ├── crates/
 │   ├── engine-core/ pure Rust: model, algorithms, traces, tests, benches
-│   └── engine-wasm/ thin wasm-bindgen layer over engine-core
+│   ├── engine-wasm/ thin wasm-bindgen layer over engine-core
+│   └── engine-tm-wasm/ the same for Turing machines: a second WASM module, loaded only in the Turing mode
 ├── web/             SvelteKit app
 │   ├── src/lib/engine/   worker + typed client for the WASM engine
 │   ├── src/lib/editor/   diagram, table and formal-definition views
@@ -188,7 +188,7 @@ Rules that keep the budgets:
 
 ## 10. How to work in this repo
 
-1. The human names one task from `MD_FILES/ROADMAP.md` (for example "do E3"). Work only on that task.
+1. The human names one task from `docs/agent/PLAN.md`. Work only on that task.
 2. **Plan first.** Read the relevant code, then state the plan, the files you will touch and the tests you will write. Wait for approval on anything that changes a decision in this file. For low-risk tasks (docs only, tests only, small refactors with no behavior change) the plan may be five lines, and no risk analysis is needed unless the human asks for one.
 3. Write tests first, then code. Keep the change small.
 4. Run all checks before you finish:
@@ -197,7 +197,7 @@ Rules that keep the budgets:
    - in `web/`: `pnpm lint && pnpm check && pnpm test && pnpm build`
    - Lighthouse CI and Playwright when UI changes
 5. One task = one branch = one pull request, with Conventional Commit messages (`feat(engine): …`, `fix(editor): …`). Write the title, the description and the commit messages by Google's guide for change descriptions (https://google.github.io/eng-practices/review/developer/cl-descriptions.html): the first line is a short imperative sentence that stands alone (`feat(editor): add a conversion tab`), and the body says the problem, why this approach, what is left out, and the context that a reader needs without following a link.
-6. In the same PR, tick the task in `MD_FILES/ROADMAP.md` and update docs if behavior changed.
+6. In the same PR, update the task status in `docs/agent/PLAN.md` and update docs if behavior changed.
 7. Record any significant decision as a short ADR in `docs/decisions/`.
 
 **Ask the human instead of guessing** when: a textbook method or notation is unclear; an Indonesian term is missing; a task needs a new dependency; a budget would be raised; scope seems to grow beyond the task.
@@ -206,9 +206,9 @@ Rules that keep the budgets:
 
 ## 11. Definition of done
 
-- Acceptance criteria in `MD_FILES/ROADMAP.md` are met.
+- Acceptance criteria in `docs/agent/PLAN.md` are met.
 - Tests cover the change; all checks and CI pass.
 - Budgets hold.
 - New strings exist in `id` and `en`.
-- Docs and `MD_FILES/ROADMAP.md` are updated.
+- Docs and `docs/agent/PLAN.md` are updated.
 - The diff is small enough for the human to review in one sitting.
