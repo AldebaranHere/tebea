@@ -14,7 +14,7 @@ Status legend: `proposed` | `todo` | `in-progress` | `blocked` | `done` | `rejec
 
 ## Task TM-M1 — One-tape engine, second WASM module, `.jff`
 
-**Status:** todo
+**Status:** in-progress
 **Owner:** worker
 **Branch:** `task/TM-M1-engine`
 **Goal:** a tested one-tape Turing engine, served by its own WASM module and worker, reading and writing `.jff`.
