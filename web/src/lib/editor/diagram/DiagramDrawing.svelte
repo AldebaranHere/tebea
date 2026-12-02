@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { t } from '#lib/i18n/index.svelte.ts';
+	import type { MessageKey } from '#lib/i18n/id.ts';
 	import { INNER_RADIUS, RADIUS, labelLineY, overflowTarget } from './geometry.ts';
 	import type { DiagramShapes, StateShape } from './geometry.ts';
 
@@ -23,6 +24,9 @@
 		takenLines,
 		dashed = new Set<string>(),
 		alsoChosen = new Set<string>(),
+		acceptingFlag = 'editor.flag_accepting',
+		rejecting,
+		rejectingFlag,
 		interactive = false
 	}: {
 		shapes: DiagramShapes;
@@ -43,6 +47,12 @@
 		dashed?: ReadonlySet<string>;
 		/** The edges ("from>to") of the shown pair other than the selected one (T-070). */
 		alsoChosen?: ReadonlySet<string>;
+		/** Accessible flag suffix for double-ring states (default: accepting state). */
+		acceptingFlag?: MessageKey;
+		/** State ids marked as rejecting (Turing machines). */
+		rejecting?: ReadonlySet<number>;
+		/** Accessible flag suffix for rejecting states (Turing machines). */
+		rejectingFlag?: MessageKey;
 		interactive?: boolean;
 	} = $props();
 
@@ -63,7 +73,8 @@
 		return (
 			t('editor.state', { name: state.name }) +
 			(shapes.start?.state === state.id ? t('editor.flag_start') : '') +
-			(state.accepting ? t('editor.flag_accepting') : '') +
+			(state.accepting ? t(acceptingFlag) : '') +
+			(rejecting?.has(state.id) && rejectingFlag ? t(rejectingFlag) : '') +
 			(flags.has(state.id) ? t('editor.flag_issue') : '')
 		);
 	}

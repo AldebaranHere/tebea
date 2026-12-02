@@ -6,7 +6,7 @@
 // The selection, the tool and a drag are not in the document and not in the history. Every change
 // to the document is a command sent through the history, and one user action is one undo step.
 import type { MessageKey } from '#lib/i18n/id.ts';
-import { id as messages } from '#lib/i18n/id.ts';
+import { hasMessage } from '#lib/i18n/translate.ts';
 import type { Params } from '#lib/i18n/translate.ts';
 import type { Command } from '../commands.ts';
 import { documentsEqual } from '../document.ts';
@@ -158,7 +158,7 @@ const clamp = (n: number, low: number, high: number) => Math.min(high, Math.max(
 
 /** A message of the document as an announcement; one that has no text becomes the general refusal. */
 function refusal(error: Message): Refusal {
-	return Object.hasOwn(messages, error.key)
+	return hasMessage(error.key)
 		? { key: error.key as MessageKey, params: error.params as Params }
 		: { key: 'editor.refused', params: {} };
 }
@@ -346,13 +346,19 @@ export function createEditorCore<D extends StatesDocument, C>(
 			accepting: on
 		}));
 		history.execute(commands.length === 1 ? commands[0]! : { type: 'batch', commands });
+		const acceptingKeys = kind.acceptingKeys;
 		commit({
 			announcement:
 				ids.length === 1
-					? say(on ? 'editor.accepting_on' : 'editor.accepting_off', {
-							name: stateOf(ids[0]!)?.name ?? ''
-						})
-					: say('editor.accepting_changed', { count: ids.length })
+					? say(
+							on
+								? (acceptingKeys?.on ?? 'editor.accepting_on')
+								: (acceptingKeys?.off ?? 'editor.accepting_off'),
+							{
+								name: stateOf(ids[0]!)?.name ?? ''
+							}
+						)
+					: say(acceptingKeys?.changed ?? 'editor.accepting_changed', { count: ids.length })
 		});
 	}
 

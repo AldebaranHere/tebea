@@ -1,0 +1,457 @@
+<script lang="ts">
+	import { onMount, untrack } from 'svelte';
+	import { tmEngine } from '#lib/engine/tm-client.ts';
+	import type { TmStringOutcome } from '#lib/engine/types.ts';
+	import { t } from '#lib/i18n/index.svelte.ts';
+	import type { BaseAutosave } from '#lib/storage/autosave.ts';
+	import { useAutosaveBinding } from './autosave-binding.svelte.ts';
+	import { createChecker } from './checker.ts';
+	import { flagsOf } from './checks.ts';
+	import ChecksList from './ChecksList.svelte';
+	import { tmDiagram, tmTakenLines } from './diagram/tm-diagram.ts';
+	import EditorCanvas, { type LabelSlot } from './EditorCanvas.svelte';
+	import EditorFrame from './EditorFrame.svelte';
+	import { createTmEditor } from './interaction/tm-editor.ts';
+	import type { PanelTab } from './panel-tab.ts';
+	import SidePanel from './SidePanel.svelte';
+	import { addTest, removeTest } from './test-list.ts';
+	import { createTester } from './tester.ts';
+	import { tmCheckItems } from './tm-checks.ts';
+	import { tmDocumentsEqual, toEngineTm } from './tm-document.ts';
+	import type { HeadStart, TmDocument } from './tm-document.ts';
+	import { tmMenuLabels } from './tm-label.ts';
+	import TmLabelForm from './TmLabelForm.svelte';
+	import TmLabelPopover from './TmLabelPopover.svelte';
+	import { createTmRunner } from './tm-run.ts';
+	import type { TmReadingMode, TmText } from './tm-run.ts';
+	import TmRunPanel from './TmRunPanel.svelte';
+	import TmTestList from './TmTestList.svelte';
+
+	let {
+		doc,
+		autosave,
+		persistent = true
+	}: {
+		doc: TmDocument;
+		autosave?: BaseAutosave<TmDocument>;
+		persistent?: boolean;
+	} = $props();
+
+	export function setTitle(title: string) {
+		return editor.setTitle(title);
+	}
+
+	const editor = createTmEditor(untrack(() => doc));
+	let ready = $state(false);
+	onMount(() => (ready = true));
+	let snapshot = $state(editor.getState());
+	let canvas: ReturnType<typeof EditorCanvas>;
+
+	$effect(() => editor.subscribe(() => (snapshot = editor.getState())));
+
+	// Checks via the isolated Turing engine worker.
+	const checker = createChecker<TmDocument>({
+		validate: (d) => tmEngine.validateTm(toEngineTm(d)),
+		toItems: tmCheckItems
+	});
+	let checks = $state.raw({
+		status: checker.status(),
+		items: checker.items(),
+		problem: checker.problem()
+	});
+	$effect(() => {
+		const read = () =>
+			(checks = { status: checker.status(), items: checker.items(), problem: checker.problem() });
+		const stop = checker.subscribe(read);
+		let last = untrack(() => editor.getState().doc);
+		const stopEditor = editor.subscribe(() => {
+			const next = editor.getState().doc;
+			if (next === last) return;
+			last = next;
+			checker.schedule(next);
+		});
+		checker.schedule(last);
+		return () => {
+			stop();
+			stopEditor();
+			checker.dispose();
+		};
+	});
+	const flags = $derived(flagsOf(checks.items));
+	const rejectingSet = $derived(new Set(snapshot.doc.rejecting));
+	const haltingStates = $derived(
+		snapshot.doc.accepting
+			.map((id) => snapshot.doc.states.find((s) => s.id === id))
+			.filter((s): s is NonNullable<typeof s> => s !== undefined)
+	);
+
+	// Simulation runner (one engine call per user run).
+	const runner = createTmRunner({
+		simulate: (d, input) => tmEngine.simulateTm(toEngineTm(d), input)
+	});
+	const readRun = () => ({
+		status: runner.status(),
+		view: runner.view(),
+		refusal: runner.refusal(),
+		problem: runner.problem(),
+		said: runner.announcement()
+	});
+	let run = $state.raw(readRun());
+	$effect(() => {
+		const stop = runner.subscribe(() => (run = readRun()));
+		let last = untrack(() => editor.getState().doc);
+		const stopEditor = editor.subscribe(() => {
+			const next = editor.getState().doc;
+			if (next === last) return;
+			last = next;
+			runner.clear();
+		});
+		return () => {
+			stop();
+			stopEditor();
+			runner.dispose();
+		};
+	});
+
+	// Session test list (not saved in M2a).
+	const tester = createTester<TmDocument, TmStringOutcome>({
+		run: (d, inputs) => tmEngine.simulateTmMany(toEngineTm(d), inputs),
+		sameDocument: tmDocumentsEqual
+	});
+	let testList = $state.raw<string[]>([]);
+	const readTesting = () => ({
+		status: tester.status(),
+		problem: tester.problem(),
+		rows: testList.map((text) => ({ text, outcome: tester.outcome(text) }))
+	});
+	let testing = $state.raw(readTesting());
+	$effect(() => {
+		const stop = tester.subscribe(() => (testing = readTesting()));
+		let last = untrack(() => editor.getState().doc);
+		const stopEditor = editor.subscribe(() => {
+			const next = editor.getState().doc;
+			if (next === last) return;
+			last = next;
+			tester.schedule(next, testList);
+		});
+		return () => {
+			stop();
+			stopEditor();
+			tester.dispose();
+		};
+	});
+
+	function changeTests(next: string[]) {
+		testList = next;
+		testing = readTesting();
+		tester.schedule(editor.getState().doc, next);
+	}
+	function addString(text: string): TmText | null {
+		const added = addTest(testList, text);
+		if (!added.ok) return { key: added.error.key, params: added.error.params };
+		changeTests(added.list);
+		return null;
+	}
+
+	let inputText = $state('');
+	let reading = $state<TmReadingMode>('recognizer');
+	async function startRun(input: string, play: boolean) {
+		inputText = input;
+		await runner.start(editor.getState().doc, input);
+		if (play) runner.play();
+		else runner.step();
+	}
+
+	const runActive = $derived(new Set(run.view ? [run.view.state] : []));
+	const runTakenLines = $derived(
+		run.view?.usedIndex !== undefined ? tmTakenLines(snapshot.doc, [run.view.usedIndex]) : undefined
+	);
+	const runTaken = $derived(new Set(runTakenLines ? runTakenLines.keys() : []));
+
+	// M2a: Simulasi tab only.
+	const tabs: readonly PanelTab[] = ['simulation'];
+	let tab = $state<PanelTab>('simulation');
+
+	function chooseHeadStart(headStart: HeadStart) {
+		editor.apply(
+			{ type: 'setHeadStart', headStart },
+			{ say: { key: 'tm_editor.head_start_changed' } }
+		);
+	}
+
+	function toggleRejecting(id: number, name: string, rejecting: boolean) {
+		editor.apply(
+			{ type: 'setRejecting', id, rejecting },
+			{
+				say: {
+					key: rejecting ? 'tm_editor.rejecting_on' : 'tm_editor.rejecting_off',
+					params: { name }
+				}
+			}
+		);
+	}
+
+	const autosaveBinding = useAutosaveBinding({
+		editor,
+		autosave: () => autosave,
+		persistent: () => persistent,
+		dirty: () => snapshot.dirty
+	});
+	const saveStatus = $derived(autosaveBinding.saveStatus);
+	const problem = $derived(autosaveBinding.problem);
+
+	const diagramAdapter = (d: TmDocument) =>
+		tmDiagram(d, (count) => t('tm_editor.edge_more', { count }));
+
+	let formDisplayMode = $state<'popover' | 'sheet' | null>(null);
+	let activeLabeling = $state<{ from: number; to: number } | null>(null);
+	let lastSlot: LabelSlot | null = null;
+	let lastLabelingOpen = false;
+
+	function slotWithFallback(slot: LabelSlot | null): LabelSlot | null {
+		if (slot) lastSlot = slot;
+		return slot ?? lastSlot;
+	}
+
+	$effect(() => {
+		const open = snapshot.labeling;
+		const isOpen = open !== null;
+		if (isOpen && !lastLabelingOpen) {
+			const isPhone = window.matchMedia('(max-width: 39.99rem)').matches;
+			formDisplayMode = isPhone ? 'sheet' : 'popover';
+			activeLabeling = { from: open.from, to: open.to };
+		} else if (isOpen) {
+			activeLabeling = { from: open.from, to: open.to };
+		} else if (!isOpen && lastLabelingOpen) {
+			formDisplayMode = null;
+			activeLabeling = null;
+			lastSlot = null;
+		}
+		lastLabelingOpen = isOpen;
+	});
+
+	const fromStateName = $derived.by(() => {
+		const open = activeLabeling ?? snapshot.labeling;
+		if (!open) return '';
+		return snapshot.doc.states.find((s) => s.id === open.from)?.name ?? `q${open.from}`;
+	});
+	const toStateName = $derived.by(() => {
+		const open = activeLabeling ?? snapshot.labeling;
+		if (!open) return '';
+		return snapshot.doc.states.find((s) => s.id === open.to)?.name ?? `q${open.to}`;
+	});
+</script>
+
+{#snippet head()}
+	<fieldset class="head-start">
+		<legend>{t('tm_editor.head_start')}</legend>
+		<label class="radio">
+			<input
+				type="radio"
+				name="tm-head-start"
+				value="blankBefore"
+				checked={snapshot.doc.headStart === 'blankBefore'}
+				onchange={() => chooseHeadStart('blankBefore')}
+			/>
+			<span>{t('tm_editor.head_blank_before')}</span>
+		</label>
+		<label class="radio">
+			<input
+				type="radio"
+				name="tm-head-start"
+				value="firstSymbol"
+				checked={snapshot.doc.headStart === 'firstSymbol'}
+				onchange={() => chooseHeadStart('firstSymbol')}
+			/>
+			<span>{t('tm_editor.head_first_symbol')}</span>
+		</label>
+	</fieldset>
+
+	{#if haltingStates.length > 0}
+		<fieldset class="halting-list">
+			<legend>{t('tm_editor.halting_states')}</legend>
+			{#each haltingStates as state (state.id)}
+				<div class="halting-row">
+					<span class="halting-name" translate="no">{state.name}</span>
+					<label class="reject-toggle">
+						<input
+							type="checkbox"
+							checked={rejectingSet.has(state.id)}
+							onchange={(e) => toggleRejecting(state.id, state.name, e.currentTarget.checked)}
+						/>
+						<span>{t('tm_editor.rejecting_label')}</span>
+					</label>
+				</div>
+			{/each}
+		</fieldset>
+	{/if}
+
+	<ChecksList
+		status={checks.status}
+		items={checks.items}
+		problem={checks.problem}
+		onretry={() => checker.retry()}
+		onselect={(id) => editor.focusState(id, { keepSelection: false })}
+	/>
+{/snippet}
+
+<EditorFrame
+	{ready}
+	tool={snapshot.tool}
+	canUndo={snapshot.canUndo}
+	canRedo={snapshot.canRedo}
+	ontool={(tool) => editor.setTool(tool)}
+	onundo={() => editor.undo()}
+	onredo={() => editor.redo()}
+	title={snapshot.doc.title || t('editor.untitled')}
+	stateCount={snapshot.doc.states.length}
+	hasAutosave={autosave !== undefined}
+	{saveStatus}
+	{persistent}
+	onfit={() => canvas.zoom('fit')}
+	{problem}
+	hintLine={snapshot.tool === 'transition' && snapshot.labeling === null
+		? t(snapshot.link ? 'editor.hint_pick_target' : 'editor.hint_pick_source')
+		: null}
+	toast={snapshot.toast}
+	ontoastundo={() => editor.undo()}
+	ontoastdismiss={() => editor.dismissToast()}
+	announcement={snapshot.announcement}
+>
+	{#snippet stage()}
+		<EditorCanvas
+			bind:this={canvas}
+			{editor}
+			state={snapshot}
+			diagram={diagramAdapter}
+			menuLabels={tmMenuLabels}
+			acceptingFlag="tm_editor.flag_halting"
+			rejecting={rejectingSet}
+			rejectingFlag="tm_editor.flag_rejecting"
+			{flags}
+			active={runActive}
+			taken={runTaken}
+			takenLines={runTakenLines}
+			revealLabeling={formDisplayMode === 'sheet'}
+		>
+			{#snippet label(slot)}
+				{@const currentSlot = slotWithFallback(slot)}
+				{#if formDisplayMode === 'popover' && (activeLabeling ?? snapshot.labeling) && currentSlot}
+					{@const currentLabeling = (activeLabeling ?? snapshot.labeling)!}
+					<TmLabelPopover
+						{editor}
+						doc={snapshot.doc}
+						labeling={currentLabeling}
+						slotData={currentSlot}
+					/>
+				{/if}
+			{/snippet}
+		</EditorCanvas>
+	{/snippet}
+	{#snippet panel()}
+		{#if formDisplayMode === 'sheet' && (activeLabeling ?? snapshot.labeling)}
+			{@const currentLabeling = (activeLabeling ?? snapshot.labeling)!}
+			<aside
+				class="tm-sheet"
+				aria-label={t('tm_editor.form_title', { from: fromStateName, to: toStateName })}
+			>
+				<TmLabelForm {editor} doc={snapshot.doc} labeling={currentLabeling} />
+			</aside>
+		{:else}
+			<SidePanel {tab} {tabs} ontab={(next) => (tab = next)}>
+				{#snippet simulation()}
+					{@render head()}
+					<TmRunPanel
+						doc={snapshot.doc}
+						status={run.status}
+						view={run.view}
+						refusal={run.refusal}
+						problem={run.problem}
+						said={run.said}
+						text={inputText}
+						{reading}
+						ontext={(value) => (inputText = value)}
+						onreading={(mode) => (reading = mode)}
+						onstart={(input, play) => void startRun(input, play)}
+						onplay={() => runner.play()}
+						onpause={() => runner.pause()}
+						onstep={() => runner.step()}
+						onback={() => runner.back()}
+						onreset={() => runner.toStart()}
+						onjump={(index) => runner.goTo(index)}
+						onedit={() => runner.clear()}
+					/>
+					<TmTestList
+						doc={snapshot.doc}
+						rows={testing.rows}
+						status={testing.status}
+						problem={testing.problem}
+						onadd={addString}
+						onremove={(text) => changeTests(removeTest(testList, text))}
+						onrun={(text) => void startRun(text, false)}
+						onretry={() => tester.retry()}
+					/>
+				{/snippet}
+			</SidePanel>
+		{/if}
+	{/snippet}
+</EditorFrame>
+
+<style>
+	.head-start,
+	.halting-list {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-1);
+		margin: 0;
+		padding: var(--space-2);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-md);
+		background: var(--color-surface);
+	}
+	.head-start legend,
+	.halting-list legend {
+		padding: 0 var(--space-1);
+		font-size: var(--text-xs);
+		font-weight: var(--weight-strong);
+		color: var(--color-muted);
+	}
+	.radio,
+	.reject-toggle {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-2);
+		min-height: var(--target-min);
+		font-size: var(--text-sm);
+		cursor: pointer;
+	}
+	.radio input,
+	.reject-toggle input {
+		width: 1.125rem;
+		height: 1.125rem;
+	}
+	.halting-row {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--space-2);
+		padding: 0 var(--space-1);
+	}
+	.halting-name {
+		font-family: var(--font-mono);
+		font-size: var(--text-sm);
+		font-weight: var(--weight-strong);
+		color: var(--color-ink);
+	}
+	.tm-sheet {
+		display: flex;
+		justify-content: center;
+		padding: var(--space-2);
+		background: var(--color-surface);
+		border-top: 1px solid var(--color-border);
+	}
+	input:focus-visible {
+		outline: var(--focus-ring-width) solid var(--focus-ring-color);
+		outline-offset: var(--focus-ring-offset);
+	}
+</style>

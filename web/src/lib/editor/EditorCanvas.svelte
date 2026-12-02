@@ -55,6 +55,9 @@
 		dashed?: ReadonlySet<string>;
 		/** The edges of the shown pair other than the selected one, "from>to" keys (T-070). */
 		alsoChosen?: ReadonlySet<string>;
+		acceptingFlag?: MessageKey;
+		rejecting?: ReadonlySet<number>;
+		rejectingFlag?: MessageKey;
 		onlayout?: () => void;
 		revealLabeling?: boolean;
 	}
@@ -76,6 +79,9 @@
 		takenLines,
 		dashed = new Set<string>(),
 		alsoChosen = new Set<string>(),
+		acceptingFlag,
+		rejecting,
+		rejectingFlag,
 		onlayout,
 		revealLabeling = false
 	}: EditorCanvasProps<D, C> = $props();
@@ -879,6 +885,9 @@
 				{takenLines}
 				{dashed}
 				{alsoChosen}
+				{acceptingFlag}
+				{rejecting}
+				{rejectingFlag}
 				interactive
 			/>
 			{#if preview}

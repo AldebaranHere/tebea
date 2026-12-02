@@ -10,7 +10,13 @@ import { readStoredDocument } from './migrate.ts';
 import { isQuestionRecord } from './question-work.ts';
 import type { Unreadable } from './migrate.ts';
 import { isFsmRecord, isPdaRecord, newId } from './store.ts';
-import type { MachineStore, SavedFsmMachine, SavedMachine, Titles } from './store.ts';
+import type {
+	MachineStore,
+	SavedFsmMachine,
+	SavedMachine,
+	SavedPdaMachine,
+	Titles
+} from './store.ts';
 
 /** What a row of the list needs. */
 export interface Entry {
@@ -67,7 +73,11 @@ function checkStoredPda(text: string): { ok: true } | { ok: false; reason: Unrea
 /** The machines, the one opened last first. A machine that cannot be read is in the list, marked. */
 export async function listEntries(store: MachineStore): Promise<Entry[]> {
 	// The machines of the questions are not in the list of the student (question-work.ts).
-	const records = (await store.list()).filter((record) => !isQuestionRecord(record.id));
+	// Build rows only for known types (FSM and PDA in M2a); unknown types are left untouched.
+	const records = (await store.list()).filter(
+		(record): record is SavedFsmMachine | SavedPdaMachine =>
+			!isQuestionRecord(record.id) && (isFsmRecord(record) || isPdaRecord(record))
+	);
 	return records
 		.map((record): Entry => {
 			if (isPdaRecord(record)) {

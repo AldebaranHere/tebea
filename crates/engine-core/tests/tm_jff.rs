@@ -197,6 +197,10 @@ fn export_notes_comment_free_and_blank_before_roundtrip() {
         "jff.symbol_not_single_character"
     );
 
+    // Wildcard symbol "~" refused on export
+    let tilde = Tm::from_json(r#"{"schemaVersion":1,"kind":"tm","tapes":1,"headStart":"firstSymbol","inputAlphabet":["~"],"tapeAlphabet":["~"],"states":[0],"start":0,"halting":[0],"rejecting":[],"transitions":[]}"#).unwrap();
+    assert_eq!(to_tm_jff(&tilde, &[]).unwrap_err().key, "tm.jff_wildcard");
+
     // Rejecting states written as ordinary states + note tm.jff_reject_states
     let with_rej = Tm::from_json(r#"{"schemaVersion":1,"kind":"tm","tapes":1,"headStart":"firstSymbol","inputAlphabet":[],"tapeAlphabet":[],"states":[0,1,2],"start":0,"halting":[1,2],"rejecting":[2],"transitions":[]}"#).unwrap();
     let exp = to_tm_jff(&with_rej, &[]).unwrap();

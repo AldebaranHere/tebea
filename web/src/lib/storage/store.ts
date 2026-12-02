@@ -55,15 +55,27 @@ export interface SavedPdaMachine extends BaseSavedRecord {
 	progress?: undefined;
 }
 
-export type AnySavedMachine = SavedFsmMachine | SavedPdaMachine;
+export interface SavedTmMachine extends BaseSavedRecord {
+	type: 'tm';
+	kind: 'tm';
+	titles?: undefined;
+	tests?: undefined;
+	progress?: undefined;
+}
+
+export type AnySavedMachine = SavedFsmMachine | SavedPdaMachine | SavedTmMachine;
 export type SavedMachine = SavedFsmMachine;
 
 export function isPdaRecord(record: AnySavedMachine): record is SavedPdaMachine {
 	return record.type === 'pda';
 }
 
+export function isTmRecord(record: AnySavedMachine): record is SavedTmMachine {
+	return record.type === 'tm';
+}
+
 export function isFsmRecord(record: AnySavedMachine): record is SavedFsmMachine {
-	return record.type !== 'pda';
+	return record.type === undefined || record.type === 'fsm';
 }
 
 /** The place where the records are kept. A write is whole or it is not made. */

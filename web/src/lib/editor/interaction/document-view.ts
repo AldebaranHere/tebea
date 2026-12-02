@@ -2,6 +2,7 @@
 // The core (`createEditorCore`) does not know whether it is editing a finite state machine
 // (`MachineDocument`) or a pushdown automaton (`PdaDocument`). It only assumes that states have
 // coordinates, names, start/accepting flags, and transitions connecting pairs of states.
+import type { MessageKey } from '#lib/i18n/id.ts';
 import type { StateEntry } from '../document.ts';
 import type { GenericHistory } from '../history.ts';
 import type { Point } from './canvas.ts';
@@ -51,6 +52,12 @@ export interface EditorKind<D extends StatesDocument, C> {
 	edgeText(doc: D, from: number, to: number): string;
 	/** Commands to remove all transitions between `from` and `to`. */
 	removeEdge(doc: D, from: number, to: number): C[];
+	/** Optional message keys for toggling accepting/halting states (defaults to FSM/PDA keys). */
+	acceptingKeys?: {
+		readonly on: MessageKey;
+		readonly off: MessageKey;
+		readonly changed: MessageKey;
+	};
 }
 
 /**

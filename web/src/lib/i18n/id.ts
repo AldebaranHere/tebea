@@ -3,6 +3,7 @@
 // A parameter is written {name}.
 import type { grammarToPdaId } from './grammar-to-pda-messages.ts';
 import type { pdaId } from './pda-messages.ts';
+import type { tmId } from './tm-messages.ts';
 
 export const id = {
 	'app.name': 'Tebea',
@@ -1084,5 +1085,6 @@ export const id = {
 } as const;
 
 // The keys of this dictionary, plus the lazy mode dictionaries (`pda-messages.ts`,
-// `grammar-to-pda-messages.ts`). Type-only imports are erased at build time.
-export type MessageKey = keyof typeof id | keyof typeof pdaId | keyof typeof grammarToPdaId;
+// `grammar-to-pda-messages.ts`, `tm-messages.ts`). Type-only imports are erased at build time.
+export type MessageKey =
+	keyof typeof id | keyof typeof pdaId | keyof typeof grammarToPdaId | keyof typeof tmId;

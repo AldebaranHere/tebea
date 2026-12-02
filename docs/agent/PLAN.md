@@ -34,13 +34,13 @@ Status legend: `proposed` | `todo` | `in-progress` | `blocked` | `done` | `rejec
 
 ## Task TM-M2a — One-tape editor and simulation, hidden
 
-**Status:** todo
+**Status:** done
 **Owner:** worker
 **Branch:** `task/TM-M2a-editor`
 **Goal:** at `/sandbox?mode=tm` a student draws a one-tape machine, it is saved on the device, and they run strings on it.
 **Scope (in):** `TmDocument`, commands and history on the shared editor core; canvas, label form (popover and sheet), kind of start switch, checks, autosave of the open record, Simulasi tab with tape, computation, verdict, reading switch and test list.
 **Non-goals (out):** table editing, "Mesin saya", files, examples, any link to the mode, a change to the switcher item.
-**Files expected to touch:** `web/src/lib/editor/tm-*`, `web/src/lib/editor/Tm*.svelte`, `interaction/tm-editor.ts`, `diagram/tm-diagram.ts`, `storage/tm-work.ts`, `storage/store.ts`, `workstation-mode.ts`, `routes/sandbox/+page.svelte`, `i18n/tm-messages.ts`, `first-load.test.ts`, `web/e2e/tm-*.spec.ts`.
+**Files expected to touch:** `crates/engine-core/src/tm_jff.rs`, `crates/engine-core/tests/tm_jff.rs`, `web/src/lib/editor/tm-*`, `web/src/lib/editor/Tm*.svelte`, `web/src/lib/editor/EditorCanvas.svelte`, `web/src/lib/editor/diagram/DiagramDrawing.svelte`, `web/src/lib/editor/interaction/editor.ts`, `interaction/tm-editor.ts`, `diagram/tm-diagram.ts`, `web/src/lib/components/WorkstationSwitcher.svelte`, `web/src/lib/components/SiteHeader.svelte`, `web/src/lib/i18n/translate.ts`, `storage/tm-work.ts`, `storage/store.ts`, `storage/autosave.ts`, `storage/library.ts`, `storage/library.svelte.ts`, `workstation-mode.ts`, `routes/sandbox/+page.svelte`, `i18n/tm-messages.ts`, `first-load.test.ts`, `web/e2e/tm-*.spec.ts`, `docs/agent/DECISIONS.md`.
 **Design reference:** `design/screens/tm-editor.md` A, B, D.
 **Acceptance criteria:**
 - AC1: the mode is reachable only by `?mode=tm`; it is never remembered; no other screen shows a Turing record or word that it did not show before.
