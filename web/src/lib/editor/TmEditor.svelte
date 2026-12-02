@@ -195,6 +195,16 @@
 		firstRun !== undefined && !leftFirstRun && snapshot.doc.states.length === 0
 	);
 
+	// "Unduh": the dialog is loaded when it is opened, and gets the document the editor shows now.
+	let Files = $state<Component<{ doc: TmDocument; onclose: () => void }> | null>(null);
+	let filesOpen = $state(false);
+	function openFiles() {
+		filesOpen = true;
+		if (!Files) {
+			void import('#lib/share/TmFileDialog.svelte').then((module) => (Files = module.default));
+		}
+	}
+
 	const tabs: readonly PanelTab[] = ['simulation', 'table', 'definition'];
 	let tab = $state<PanelTab>(untrack(() => readTab(undefined, tabs)));
 	let sidePanel = $state<ReturnType<typeof SidePanel>>();
@@ -397,6 +407,19 @@
 				</svg>
 			</button>
 		{/if}
+		{#if snapshot.doc.states.length > 0}
+			<button
+				type="button"
+				class="files"
+				aria-label={t('tm_files.open_button')}
+				onclick={openFiles}
+			>
+				<svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+					<path d="M12 4v10m0 0l4-4m-4 4l-4-4" stroke-linecap="round" stroke-linejoin="round" />
+					<path d="M5 18h14" stroke-linecap="round" />
+				</svg>
+			</button>
+		{/if}
 	{/snippet}
 	{#snippet stage()}
 		<EditorCanvas
@@ -506,6 +529,10 @@
 	{/snippet}
 </EditorFrame>
 
+{#if filesOpen && Files}
+	<Files doc={snapshot.doc} onclose={() => (filesOpen = false)} />
+{/if}
+
 <style>
 	/* The place of "Coba contoh": the canvas, under the bar (as in the other editors). */
 	.first-run {
@@ -565,9 +592,11 @@
 		background: var(--color-surface);
 		border-top: 1px solid var(--color-border);
 	}
-	/* On a laptop the button "Mesin saya" is in the header; a phone has it here. */
-	.machines {
-		display: none;
+	/* "Mesin saya" is in the header on a laptop and here on a phone; "Unduh" is here on a laptop and
+	   in the machine's row of "Mesin saya" on a phone. */
+	.machines,
+	.files {
+		display: flex;
 		align-items: center;
 		justify-content: center;
 		flex-shrink: 0;
@@ -580,19 +609,28 @@
 		color: var(--color-ink);
 		cursor: pointer;
 	}
-	.machines:hover {
+	.machines:hover,
+	.files:hover {
 		background: var(--color-neutral-tint);
 	}
-	.machines svg {
+	.machines svg,
+	.files svg {
 		stroke: currentColor;
 		stroke-width: 1.8;
+	}
+	.machines {
+		display: none;
 	}
 	@media (max-width: 39.99rem) {
 		.machines {
 			display: flex;
 		}
+		.files {
+			display: none;
+		}
 	}
 	.machines:focus-visible,
+	.files:focus-visible,
 	input:focus-visible {
 		outline: var(--focus-ring-width) solid var(--focus-ring-color);
 		outline-offset: var(--focus-ring-offset);
