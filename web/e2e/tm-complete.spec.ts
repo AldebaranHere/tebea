@@ -54,6 +54,9 @@ test('each example opens and runs with its verdict, and the head cell stays in v
 	await expect(run.locator('.verdict')).toHaveAttribute('data-verdict', 'rejected', {
 		timeout: 30_000
 	});
+	// A panel narrower than the tape: the strip is made narrower than the nine cells, and only a strip
+	// that scrolls itself keeps the head cell in it.
+	await run.locator('.tape-scroll').evaluate((box) => (box.style.width = '120px'));
 	await expect
 		.poll(() =>
 			run.locator('.tape-scroll').evaluate((box) => {

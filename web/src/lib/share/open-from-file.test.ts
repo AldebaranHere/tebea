@@ -320,7 +320,9 @@ describe('openFromFile: a Turing file (TM-M2b AC2)', () => {
 	it('in another mode is refused as before, and the Turing engine is not asked', async () => {
 		for (const mode of ['fsm', 'pda'] as const) {
 			const store = createMemoryStore();
-			const library = fakeLibrary(store);
+			// The hooks of the Turing workstation stay registered after the student leaves its mode.
+			const open = vi.fn(async (): Promise<Problem | null> => null);
+			const library = { ...fakeLibrary(store), tm: { open } };
 			const { context, notice } = fakeContext(library, mode);
 			tmImport.mockReset();
 
@@ -329,6 +331,7 @@ describe('openFromFile: a Turing file (TM-M2b AC2)', () => {
 			expect(library.problem).not.toBeNull();
 			expect(await store.list()).toHaveLength(0);
 			expect(tmImport).not.toHaveBeenCalled();
+			expect(open).not.toHaveBeenCalled();
 			expect(notice).not.toHaveBeenCalled();
 		}
 	});
