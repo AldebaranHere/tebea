@@ -6,7 +6,7 @@ import { createSyncTmEngine } from '../engine/tm-handlers.ts';
 import type { TmEngineApi } from '../engine/tm-protocol.ts';
 import { createTmMachine, openLatestTm, readStoredTm } from '../storage/tm-work.ts';
 import { createMemoryStore } from '../storage/memory.ts';
-import { tmEdgeText, tmTransitionLabel } from './diagram/tm-diagram.ts';
+import { tmDiagram, tmEdgeText, tmTransitionLabel } from './diagram/tm-diagram.ts';
 import { applyTmCommand, tapeRemovalEffect } from './tm-commands.ts';
 import type { TmCommand } from './tm-commands.ts';
 import {
@@ -162,6 +162,9 @@ describe('a Turing document with several tapes', () => {
 		const three = apply(two, { type: 'setTapes', tapes: 3 });
 		expect(tmTransitionLabel(three.transitions[0]!)).toBe('❑,❑,❑ / …');
 		expect(tmEdgeText(three, 0, 1)).toBe('❑,❑,❑ / ❑,❑,❑ / R,S,S');
+		// The drawing shows the `text` of an edge with one line, so that is the short label too.
+		const single = tmDiagram(three, String).edges.find((e) => e.from === 0 && e.to === 1)!;
+		expect(single.text).toBe('❑,❑,❑ / …');
 		expect(tmTransitionLabel(aToBSample().transitions[0]!)).toBe('❑/❑/R');
 	});
 });

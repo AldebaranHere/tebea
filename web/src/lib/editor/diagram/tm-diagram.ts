@@ -63,7 +63,8 @@ export function tmDiagram(doc: TmDocument, more: (count: number) => string): Dia
 			from,
 			to,
 			lines,
-			text: full.join('; '),
+			// An edge with one line is drawn from `text`; the other edges use it as their full name.
+			text: allLines.length === 1 ? allLines[0]! : full.join('; '),
 			...(overflow ? { overflow: true } : {})
 		};
 	});
