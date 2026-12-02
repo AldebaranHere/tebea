@@ -15,6 +15,24 @@ Format:
 
 ---
 
+## 2026-12-02 — `engine-core` default feature `tm` (off in `engine-wasm`)
+
+- Decider: owner / planner
+- Context: compiling the Turing modules inside `engine-core` for `engine-wasm` shifted LLVM pre-LTO inlining and changed `engine_wasm_bg.wasm`'s byte size.
+- Decision: `engine-core` gates its Turing modules behind default Cargo feature `tm`, and `engine-wasm` depends on `engine-core` with `default-features = false`, keeping `engine-core` one crate while leaving `engine_wasm_bg.wasm` byte-identical.
+- Alternatives considered: splitting `engine-core` into two crates.
+- Reversible? yes
+- Affects: `crates/engine-core/Cargo.toml`, `crates/engine-wasm/Cargo.toml`
+
+## 2026-12-02 — TM-M2a shared-component, i18n, switcher, and storage rulings
+
+- Decider: owner / planner
+- Context: implementing the hidden Turing mode without leaking TM records, labels, or lazy message keys into existing FSM/PDA screens requires small backwards-compatible hooks on shared modules.
+- Decision: (1) add optional `acceptingFlag`, `rejecting`, and `rejectingFlag` props on `EditorCanvas` → `DiagramDrawing` and optional `acceptingKeys` on `EditorKind`, defaulting to today's FSM/PDA labels; (2) `WorkstationSwitcher` `activeLabel` returns `t('sandbox.mode_tm')` for `'tm'` (and `'tm-macro'` in M4) while the switcher item stays disabled with no link; (3) export `hasMessage(key)` from `translate.ts` (checking own properties of `MESSAGES.id` and `extra.id`) and use it in `editor.ts` `refusal`; (4) define `isFsmRecord` as `record.type === undefined || record.type === 'fsm'`, add `isTmRecord` and `SavedTmMachine`, guard FSM-only autosave fields with `isFsmRecord`, list only known types in `listEntries` (FSM and PDA in M2a; unknown types are never listed, rewritten, or deleted), and replace `!== 'pda'` with `=== 'fsm'` in `library.svelte.ts` and `routes/sandbox/+page.svelte`.
+- Alternatives considered: duplicating `EditorCanvas`/`DiagramDrawing` or adding a hard-coded mode switch inside shared components.
+- Reversible? yes
+- Affects: `EditorCanvas.svelte`, `DiagramDrawing.svelte`, `editor.ts`, `WorkstationSwitcher.svelte`, `translate.ts`, `store.ts`, `autosave.ts`, `library.ts`, `library.svelte.ts`, `routes/sandbox/+page.svelte`, `PLAN.md`
+
 ## 2026-12-02 — Turing machines are scheduled and planned
 
 - Decider: owner (scope and picks), planner (written down)

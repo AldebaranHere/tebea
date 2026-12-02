@@ -319,6 +319,9 @@ pub fn to_tm_jff(tm: &Tm, layout: &[JffState]) -> Result<TmJffExport, Message> {
     if let Some(symbol) = tm.tape.names().iter().find(|n| n.chars().count() != 1) {
         return Err(Message::new("jff.symbol_not_single_character").with("symbol", symbol.as_str()));
     }
+    if tm.tape.names().iter().any(|n| n == "~") {
+        return Err(Message::new("tm.jff_wildcard"));
+    }
 
     let mut notes = Vec::new();
     let mut states = tm.states.clone();
