@@ -17,6 +17,7 @@ interface TmSpec {
 }
 
 const symbol = (text: string) => (text === '❑' ? null : text);
+const moveOf = (text: string): TmMove => (text === 'L' || text === 'S' ? text : 'R');
 
 function tmDocumentFrom(spec: TmSpec): TmDocument {
 	const id = (name: string) => spec.states.findIndex((state) => state[2] === name);
@@ -37,7 +38,7 @@ function tmDocumentFrom(spec: TmSpec): TmDocument {
 				type: 'addTransition',
 				from: id(from),
 				to: id(to),
-				actions: [{ read: symbol(read), write: symbol(write), move: move as TmMove }]
+				actions: [{ read: symbol(read), write: symbol(write), move: moveOf(move) }]
 			});
 		}
 	}

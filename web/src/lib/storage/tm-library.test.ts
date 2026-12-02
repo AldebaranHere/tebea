@@ -16,13 +16,15 @@ import {
 	readTmDocument,
 	renameTmStored
 } from './tm-work.ts';
+import type { AnySavedMachine } from './store.ts';
 
 async function mixed() {
 	const store = createMemoryStore();
 	const fsm = await createMachine(store, createDocument(), () => 100);
 	const pda = await createPdaMachine(store, createPdaDocument(), () => 200);
 	const tm = await createTmMachine(store, aToBSample(), () => 300);
-	const unknown = { ...tm, id: 'zz', type: 'later' as 'tm' };
+	// A record of a type that this version does not know, as a later one may leave on the device.
+	const unknown: AnySavedMachine = JSON.parse(JSON.stringify({ ...tm, id: 'zz', type: 'later' }));
 	await store.put(unknown);
 	return { store, fsm, pda, tm, unknown };
 }
