@@ -13,6 +13,11 @@ const labelDialog = (page: Page) => page.locator('.tm-label-form[role="dialog"]'
 async function openTm(page: Page): Promise<void> {
 	await page.goto('/sandbox?mode=tm');
 	await page.locator('.editor[data-ready]').waitFor();
+	// An empty machine shows "Coba contoh" (TM-M2b); these tests start from an empty canvas.
+	const card = page.getByRole('region', { name: 'Coba contoh' });
+	const blank = card.getByRole('button', { name: 'Mulai dari kanvas kosong' });
+	await expect(blank.or(page.getByRole('button', { name: /^State / }).first())).toBeVisible();
+	if (await blank.isVisible()) await blank.click();
 	await expect(panel(page)).toBeVisible();
 }
 

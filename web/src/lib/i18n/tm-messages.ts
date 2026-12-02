@@ -113,7 +113,7 @@ export const tmId = {
 	'tm_editor.row_added': 'Baris {n} ditambahkan.',
 	'tm_editor.row_removed': 'Baris {n} dihapus.',
 	'tm_sim.max_total_steps':
-		'Dihentikan: daftar uji sudah memakai seluruh {limit} langkah untuk semua string.',
+		'Dihentikan: batas langkah tercapai ({limit} untuk satu string, {total} untuk semua string sekaligus).',
 	'tm_first.function_title': 'Ubah a menjadi b',
 	'tm_first.function_description':
 		'Menghitung fungsi: setiap a pada input ditulis ulang menjadi b.',
@@ -241,7 +241,8 @@ export const tmEn: Record<keyof typeof tmId, string> = {
 	'tm_editor.row_changed': 'Row {n} changed.',
 	'tm_editor.row_added': 'Row {n} added.',
 	'tm_editor.row_removed': 'Row {n} deleted.',
-	'tm_sim.max_total_steps': 'Stopped: the test list used all {limit} steps that its strings share.',
+	'tm_sim.max_total_steps':
+		'Stopped: a step limit was reached ({limit} for one string, {total} for all strings together).',
 	'tm_first.function_title': 'Turn a into b',
 	'tm_first.function_description': 'Computes a function: every a of the input is rewritten as b.',
 	'tm_first.ends_title': 'Same first and last',

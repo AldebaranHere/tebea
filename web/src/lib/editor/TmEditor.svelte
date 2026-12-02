@@ -2,7 +2,6 @@
 	import { onMount, untrack } from 'svelte';
 	import type { Component } from 'svelte';
 	import { tmEngine } from '#lib/engine/tm-client.ts';
-	import type { TmStringOutcome } from '#lib/engine/types.ts';
 	import { t } from '#lib/i18n/index.svelte.ts';
 	import type { BaseAutosave } from '#lib/storage/autosave.ts';
 	import { useAutosaveBinding } from './autosave-binding.svelte.ts';
@@ -12,6 +11,8 @@
 	import { tmDiagram, tmTakenLines } from './diagram/tm-diagram.ts';
 	import EditorCanvas, { type LabelSlot } from './EditorCanvas.svelte';
 	import EditorFrame from './EditorFrame.svelte';
+	import FirstRun from './FirstRun.svelte';
+	import type { FirstRunRow } from './FirstRun.svelte';
 	import { createTmEditor } from './interaction/tm-editor.ts';
 	import { readTab, saveTab } from './panel-tab.ts';
 	import type { PanelTab } from './panel-tab.ts';
@@ -24,8 +25,8 @@
 	import { tmMenuLabels } from './tm-label.ts';
 	import TmLabelForm from './TmLabelForm.svelte';
 	import TmLabelPopover from './TmLabelPopover.svelte';
-	import { createTmRunner } from './tm-run.ts';
-	import type { TmReadingMode, TmText } from './tm-run.ts';
+	import { createTmRunner, markSharedStops } from './tm-run.ts';
+	import type { TmReadingMode, TmTestOutcome, TmText } from './tm-run.ts';
 	import TmRunPanel from './TmRunPanel.svelte';
 	import type { TmTableProps } from './tm-table-props.ts';
 	import TmTestList from './TmTestList.svelte';
@@ -33,11 +34,18 @@
 	let {
 		doc,
 		autosave,
-		persistent = true
+		persistent = true,
+		firstRun
 	}: {
 		doc: TmDocument;
 		autosave?: BaseAutosave<TmDocument>;
 		persistent?: boolean;
+		/** With this, an empty machine shows "Coba contoh" over the canvas (no tour in this mode). */
+		firstRun?: {
+			examples: readonly FirstRunRow[];
+			failed: boolean;
+			onexample: (id: string) => void;
+		};
 	} = $props();
 
 	export function setTitle(title: string) {
@@ -117,8 +125,11 @@
 	});
 
 	// Session test list (not saved in M2a).
-	const tester = createTester<TmDocument, TmStringOutcome>({
-		run: (d, inputs) => tmEngine.simulateTmMany(toEngineTm(d), inputs),
+	const tester = createTester<TmDocument, TmTestOutcome>({
+		run: async (d, inputs) => {
+			const answer = await tmEngine.simulateTmMany(toEngineTm(d), inputs);
+			return answer.ok ? { ok: true, value: markSharedStops(answer.value) } : answer;
+		},
 		sameDocument: tmDocumentsEqual
 	});
 	let testList = $state.raw<string[]>([]);
@@ -170,6 +181,16 @@
 		run.view?.usedIndex !== undefined ? tmTakenLines(snapshot.doc, [run.view.usedIndex]) : undefined
 	);
 	const runTaken = $derived(new Set(runTakenLines ? runTakenLines.keys() : []));
+
+	// "Coba contoh" is over the canvas while the machine is empty, and does not come back once a state
+	// was added or the student chose the empty canvas (as the pushdown editor).
+	let leftFirstRun = $state(false);
+	$effect(() => {
+		if (snapshot.doc.states.length > 0) leftFirstRun = true;
+	});
+	const showFirstRun = $derived(
+		firstRun !== undefined && !leftFirstRun && snapshot.doc.states.length === 0
+	);
 
 	const tabs: readonly PanelTab[] = ['simulation', 'table', 'definition'];
 	let tab = $state<PanelTab>(untrack(() => readTab(undefined, tabs)));
@@ -390,6 +411,18 @@
 			{/snippet}
 		</EditorCanvas>
 	{/snippet}
+	{#snippet overlay()}
+		{#if showFirstRun && firstRun}
+			<div class="first-run">
+				<FirstRun
+					examples={firstRun.examples}
+					failed={firstRun.failed}
+					onexample={firstRun.onexample}
+					onblank={() => (leftFirstRun = true)}
+				/>
+			</div>
+		{/if}
+	{/snippet}
 	{#snippet panel()}
 		{#if formDisplayMode === 'sheet' && (activeLabeling ?? snapshot.labeling)}
 			{@const currentLabeling = (activeLabeling ?? snapshot.labeling)!}
@@ -399,7 +432,7 @@
 			>
 				<TmLabelForm {editor} doc={snapshot.doc} labeling={currentLabeling} />
 			</aside>
-		{:else}
+		{:else if !showFirstRun}
 			<SidePanel bind:this={sidePanel} {tab} {tabs} ontab={chooseTab}>
 				{#snippet simulation()}
 					{#if tab === 'simulation'}{@render head(true)}{/if}
@@ -456,6 +489,12 @@
 </EditorFrame>
 
 <style>
+	/* The place of "Coba contoh": the canvas, under the bar (as in the other editors). */
+	.first-run {
+		position: absolute;
+		inset: var(--target-min) 0 0 0;
+		pointer-events: none;
+	}
 	.head-start,
 	.halting-list {
 		display: flex;
