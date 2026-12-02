@@ -70,5 +70,26 @@ export default ts.config(
 			]
 		}
 	},
-	{ ignores: ['src/lib/engine/wasm/', 'src/lib/engine/types.ts'] }
+	{
+		files: ['src/**/*.{ts,svelte}'],
+		ignores: [
+			'src/lib/engine/tm-worker.ts',
+			'src/lib/engine/tm-handlers.test.ts',
+			'src/**/*.wasm.test.ts'
+		],
+		rules: {
+			'no-restricted-imports': [
+				'error',
+				{
+					patterns: [
+						{
+							group: ['**/engine/tm-wasm/*', '**/engine/tm-wasm'],
+							message: 'Only src/lib/engine/tm-worker.ts may import the Turing WASM package.'
+						}
+					]
+				}
+			]
+		}
+	},
+	{ ignores: ['src/lib/engine/wasm/', 'src/lib/engine/tm-wasm/', 'src/lib/engine/types.ts'] }
 );

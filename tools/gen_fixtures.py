@@ -15,8 +15,10 @@ import json
 import random
 from pathlib import Path
 
+from automata.base.exceptions import RejectionException
 from automata.fa.dfa import DFA
 from automata.fa.nfa import NFA
+from automata.tm.dtm import DTM
 
 OUT = Path(__file__).resolve().parent.parent / "crates/engine-core/tests/fixtures"
 SEED = 20270201
@@ -361,6 +363,168 @@ def regex_cases(rng):
     return cases
 
 
+TM_COUNT = 50
+TM_STRINGS = 10
+TM_STEP_LIMIT = 200
+TM_BLANK = "_"
+
+
+def tm_tape_snapshot(tape):
+    """Normalizes an automata-lib TMTape to (cells_without_outer_blanks_except_head, rel_head)."""
+    raw = list(tape.tape)
+    pos = tape.current_position
+    while pos >= len(raw):
+        raw.append(TM_BLANK)
+    non_blank = [i for i, sym in enumerate(raw) if sym != TM_BLANK]
+    lo = min(non_blank + [pos])
+    hi = max(non_blank + [pos])
+    cells = [None if raw[i] == TM_BLANK else raw[i] for i in range(lo, hi + 1)]
+    return cells, pos - lo
+
+
+def tm_json(states, input_symbols, tape_symbols, start, finals, transitions):
+    ids = {name: i for i, name in enumerate(sorted(states))}
+    edges = []
+    for frm, row in transitions.items():
+        for read_sym, (to, write_sym, move) in row.items():
+            edges.append(
+                {
+                    "from": ids[frm],
+                    "to": ids[to],
+                    "actions": [
+                        {
+                            "read": None if read_sym == TM_BLANK else read_sym,
+                            "write": None if write_sym == TM_BLANK else write_sym,
+                            "move": "S" if move == "N" else move,
+                        }
+                    ],
+                }
+            )
+    return {
+        "schemaVersion": 1,
+        "kind": "tm",
+        "tapes": 1,
+        "headStart": "firstSymbol",
+        "inputAlphabet": sorted(input_symbols),
+        "tapeAlphabet": sorted(s for s in tape_symbols if s != TM_BLANK),
+        "states": sorted(ids.values()),
+        "start": ids[start],
+        "halting": sorted(ids[f] for f in finals),
+        "rejecting": [],
+        "transitions": edges,
+    }
+
+
+def random_dtm(rng):
+    input_symbols = ["a", "b"]
+    tape_symbols = ["a", "b", "X", TM_BLANK]
+    n = rng.randint(2, 5)
+    names = [f"q{i}" for i in range(n)]
+    final = names[-1]
+    transitions = {}
+    for s in names[:-1]:
+        row = {}
+        for sym in tape_symbols:
+            if rng.random() < 0.75:
+                target = rng.choice(names)
+                write_sym = rng.choice(tape_symbols)
+                move = rng.choice(["L", "R", "N"])
+                row[sym] = (target, write_sym, move)
+        transitions[s] = row
+    return DTM(
+        states=set(names),
+        input_symbols=set(input_symbols),
+        tape_symbols=set(tape_symbols),
+        transitions=transitions,
+        initial_state=names[0],
+        blank_symbol=TM_BLANK,
+        final_states={final},
+    )
+
+
+def run_dtm(dtm, word):
+    """Runs `dtm` on `word` up to TM_STEP_LIMIT steps; matches engine firstSymbol semantics."""
+    gen = dtm.read_input_stepwise(word)
+    steps = 0
+    cfg = None
+    try:
+        cfg = next(gen)
+        if cfg.state in dtm.final_states:
+            cells, rel_head = tm_tape_snapshot(cfg.tape)
+            return {"outcome": "accepted", "steps": 0, "cells": cells, "relHead": rel_head}
+        while True:
+            next_cfg = next(gen)
+            if steps >= TM_STEP_LIMIT:
+                cells, rel_head = tm_tape_snapshot(cfg.tape)
+                return {"outcome": "stopped", "steps": steps, "cells": cells, "relHead": rel_head}
+            cfg = next_cfg
+            steps += 1
+            if cfg.state in dtm.final_states:
+                cells, rel_head = tm_tape_snapshot(cfg.tape)
+                return {"outcome": "accepted", "steps": steps, "cells": cells, "relHead": rel_head}
+    except StopIteration:
+        cells, rel_head = tm_tape_snapshot(cfg.tape)
+        return {"outcome": "accepted", "steps": steps, "cells": cells, "relHead": rel_head}
+    except RejectionException:
+        cells, rel_head = tm_tape_snapshot(cfg.tape)
+        return {"outcome": "crashed", "steps": steps, "cells": cells, "relHead": rel_head}
+
+
+def tm_cases(rng):
+    """1-tape deterministic TM simulation against `automata.tm.dtm.DTM` (firstSymbol, L/R/N->S)."""
+    cases = []
+    # Include two structured machines (left-extension and a->b rewriter) plus random DTMs.
+    structured = [
+        DTM(
+            states={"q0", "q1", "q2", "h"},
+            input_symbols={"a", "b"},
+            tape_symbols={"a", "b", "X", TM_BLANK},
+            transitions={
+                "q0": {"a": ("q1", "X", "L"), "b": ("q0", "b", "R"), TM_BLANK: ("h", TM_BLANK, "N")},
+                "q1": {TM_BLANK: ("q2", "a", "R")},
+                "q2": {"X": ("q0", "b", "R")},
+            },
+            initial_state="q0",
+            blank_symbol=TM_BLANK,
+            final_states={"h"},
+        ),
+        DTM(
+            states={"q0", "q1", "h"},
+            input_symbols={"a", "b"},
+            tape_symbols={"a", "b", TM_BLANK},
+            transitions={
+                "q0": {"a": ("q0", "b", "R"), "b": ("q0", "b", "R"), TM_BLANK: ("q1", TM_BLANK, "L")},
+                "q1": {"b": ("q1", "b", "L"), TM_BLANK: ("h", TM_BLANK, "N")},
+            },
+            initial_state="q0",
+            blank_symbol=TM_BLANK,
+            final_states={"h"},
+        ),
+    ]
+    machines = structured + [random_dtm(rng) for _ in range(TM_COUNT - len(structured))]
+    for dtm in machines:
+        words = [
+            "".join(rng.choice(["a", "b"]) for _ in range(rng.randint(0, 6)))
+            for _ in range(TM_STRINGS)
+        ]
+        if "" not in words:
+            words[0] = ""
+        cases.append(
+            {
+                "machine": tm_json(
+                    dtm.states,
+                    dtm.input_symbols,
+                    dtm.tape_symbols,
+                    dtm.initial_state,
+                    dtm.final_states,
+                    dtm.transitions,
+                ),
+                "runs": [{"input": w, **run_dtm(dtm, w)} for w in words],
+            }
+        )
+    return cases
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     for name, make in [
@@ -372,6 +536,7 @@ def main():
         ("intersection", intersection_cases),
         ("complement", complement_cases),
         ("regex", regex_cases),
+        ("tm", tm_cases),
     ]:
         rng = random.Random(f"{SEED}-{name}")
         cases = make(rng)

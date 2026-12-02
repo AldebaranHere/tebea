@@ -208,6 +208,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "engine-tm-wasm"
+version = "0.0.0"
+dependencies = [
+ "engine-core",
+ "wasm-bindgen",
+ "wasm-bindgen-test",
+]
+
+[[package]]
 name = "engine-wasm"
 version = "0.0.0"
 dependencies = [

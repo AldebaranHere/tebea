@@ -25,6 +25,14 @@ mod regex_machine;
 mod regex_simplify;
 mod simulate;
 mod stop;
+#[cfg(feature = "tm")]
+pub mod tm;
+#[cfg(feature = "tm")]
+pub mod tm_api;
+#[cfg(feature = "tm")]
+pub mod tm_jff;
+#[cfg(feature = "tm")]
+pub mod tm_simulate;
 mod trace;
 #[cfg(feature = "ts")]
 mod ts;
