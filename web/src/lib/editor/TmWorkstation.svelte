@@ -6,11 +6,22 @@
 	import { library } from '#lib/storage/library.svelte.ts';
 	import { t } from '#lib/i18n/index.svelte.ts';
 	import { createMemoryStore } from '#lib/storage/memory.ts';
+	import type { Problem } from '#lib/storage/library.ts';
+	import { isTmRecord } from '#lib/storage/store.ts';
 	import type { MachineStore } from '#lib/storage/store.ts';
-	import { openLatestTm, placeTmExample, tmDocumentCodec } from '#lib/storage/tm-work.ts';
+	import {
+		createTmMachine,
+		duplicateTmMachine,
+		openLatestTm,
+		placeTmExample,
+		readStoredTm,
+		renameTmStored,
+		tmDocumentCodec
+	} from '#lib/storage/tm-work.ts';
 	import type { OpenedTm } from '#lib/storage/tm-work.ts';
 	import type { FirstRunRow } from './FirstRun.svelte';
 	import TmEditor from './TmEditor.svelte';
+	import { createTmDocument } from './tm-document.ts';
 	import { aToBSample, sameEndsSample, successorSample } from './tm-samples.ts';
 
 	const EXAMPLES = [
@@ -46,6 +57,7 @@
 		}))
 	);
 
+	let tmEditor = $state<ReturnType<typeof TmEditor> | undefined>();
 	let opened = $state<OpenedTm | null>(null);
 	let autosave = $state<TmAutosave | null>(null);
 	let persistent = $state(true);
@@ -66,7 +78,11 @@
 		void (async () => {
 			let result: OpenedTm;
 			try {
-				result = await openLatestTm(store, () => Date.now());
+				const all = store;
+				result = await openLatestTm(
+					{ ...all, list: async () => (await all.list()).filter((r) => !library.isPending(r.id)) },
+					() => Date.now()
+				);
 			} catch {
 				store = createMemoryStore();
 				isPersistent = false;
@@ -81,6 +97,9 @@
 				base: result.record,
 				codec: tmDocumentCodec
 			});
+			library.tmCurrentId = result.record.id;
+			// The record may have just been made, after the page read the list: read it again.
+			await library.refresh();
 		})();
 	});
 
@@ -90,7 +109,56 @@
 		opened = next;
 		autosave = createAutosave({ store, base: next.record, codec: tmDocumentCodec });
 		editorKey++;
+		library.tmCurrentId = next.record.id;
 	}
+
+	async function openById(id: string): Promise<Problem | null> {
+		const store = machineStore;
+		if (!store) return null;
+		if (opened?.record.id === id) return null;
+		const record = library.isPending(id) ? undefined : await store.get(id);
+		if (!record || !isTmRecord(record)) return { key: 'library.missing', params: {} };
+		const read = readStoredTm(record.doc);
+		if (!read.ok) return { key: 'library.unreadable', params: {} };
+		await autosave?.flush();
+		const next = { ...record, openedAt: Date.now() };
+		try {
+			await store.put(next);
+		} catch {
+			// A refused write does not stop it from opening.
+		}
+		show(store, { record: next, doc: read.doc, skipped: [] });
+		await library.refresh();
+		return null;
+	}
+
+	async function newMachine(): Promise<Problem | null> {
+		const store = machineStore;
+		if (!store) return null;
+		await autosave?.flush();
+		const doc = createTmDocument();
+		try {
+			const record = await createTmMachine(store, doc);
+			show(store, { record, doc, skipped: [] });
+		} catch {
+			return { key: 'storage.failed', params: {} };
+		}
+		await library.refresh();
+		return null;
+	}
+
+	$effect(() => {
+		library.tm = {
+			flush: async () => {
+				await autosave?.flush();
+			},
+			open: openById,
+			newMachine,
+			duplicate: duplicateTmMachine,
+			rename: renameTmStored
+		};
+		library.renameCurrent = (title) => tmEditor?.setTitle(title) ?? null;
+	});
 
 	/** Copies a sample into the record of the empty machine, or into a new one. */
 	async function openExample(id: string) {
@@ -119,15 +187,18 @@
 		active = false;
 		void autosave?.flush();
 		autosave?.dispose();
+		library.tmCurrentId = null;
 	});
 </script>
 
 {#if opened && autosave}
 	{#key editorKey}
 		<TmEditor
+			bind:this={tmEditor}
 			doc={opened.doc}
 			{autosave}
 			{persistent}
+			library={{ count: library.count, onopen: library.show }}
 			firstRun={{ examples, failed, onexample: (id) => void openExample(id) }}
 		/>
 	{/key}

@@ -32,6 +32,15 @@ export interface Current {
 	key: number;
 }
 
+/** What the list asks of the Turing workstation, which registers it: its code stays lazy. */
+export interface TmLibraryHooks {
+	flush: () => Promise<void>;
+	open: (id: string) => Promise<Problem | null>;
+	newMachine: () => Promise<Problem | null>;
+	duplicate: (store: MachineStore, id: string) => Promise<unknown>;
+	rename: (store: MachineStore, id: string, title: string) => Promise<Problem | null>;
+}
+
 class Library {
 	store = $state.raw<MachineStore | null>(null);
 	persistent = $state(true);
@@ -50,11 +59,18 @@ class Library {
 	/** ID of the currently open PDA machine (set by PdaWorkstation). */
 	pdaCurrentId = $state.raw<string | null>(null);
 	/** Which workstation mode is currently visible. */
-	mode = $state<'fsm' | 'pda'>('fsm');
-	/** Hides the header "Mesin saya" trigger in modes that have no library yet (TM-M2a). */
-	hideTrigger = $state(false);
+	mode = $state<'fsm' | 'pda' | 'tm'>('fsm');
+	/** ID of the open Turing machine and the hooks of its workstation, which sets both. */
+	tmCurrentId = $state.raw<string | null>(null);
+	tm: TmLibraryHooks | null = null;
 	/** ID of the open machine for the currently active mode. */
-	currentId = $derived(this.mode === 'pda' ? this.pdaCurrentId : this.current?.opened.record.id);
+	currentId = $derived(
+		this.mode === 'tm'
+			? this.tmCurrentId
+			: this.mode === 'pda'
+				? this.pdaCurrentId
+				: this.current?.opened.record.id
+	);
 
 	/** Every row, after the pending-delete filter. `entries` applies the mode to it. */
 	private rawEntries = $state.raw<Entry[]>([]);
@@ -236,16 +252,29 @@ class Library {
 
 	/** A new empty machine, saved and opened. */
 	async newMachine(keepOpen = false): Promise<Problem | null> {
-		if (this.mode === 'pda' && !keepOpen) {
-			const problem = await this.newPdaMachine();
+		if (this.mode !== 'fsm' && !keepOpen) {
+			const problem = await this.newOfMode();
 			if (!problem) this.hide();
 			return problem;
 		}
 		return this.openDocument(createDocument(), keepOpen);
 	}
 
+	/** A new empty machine of the PDA or the Turing mode, made by its workstation. */
+	private async newOfMode(): Promise<Problem | null> {
+		if (this.mode === 'pda') return this.newPdaMachine();
+		return (await this.tm?.newMachine()) ?? null;
+	}
+
 	/** Opens an entry from the list, switching mode if necessary. */
 	async openEntry(entry: Entry): Promise<Problem | null> {
+		if (entry.type === 'tm') {
+			// Listed in the Turing mode only, so there is no mode to switch.
+			const problem = (await this.tm?.open(entry.id)) ?? null;
+			if (problem) return this.fail(problem);
+			this.hide();
+			return null;
+		}
 		if (entry.type === 'pda') {
 			this.open = false;
 			return await this.openPda(entry.id);
@@ -262,9 +291,11 @@ class Library {
 		if (!store) return null;
 		const entry = this.entries.find((e) => e.id === id);
 		const copy =
-			entry?.type === 'pda'
-				? await this.duplicatePda(store, id)
-				: await duplicateMachine(store, id);
+			entry?.type === 'tm'
+				? await this.tm?.duplicate(store, id)
+				: entry?.type === 'pda'
+					? await this.duplicatePda(store, id)
+					: await duplicateMachine(store, id);
 		await this.refresh();
 		return copy ? null : this.fail({ key: 'library.unreadable', params: {} });
 	}
@@ -277,14 +308,18 @@ class Library {
 		if (this.currentId === id) {
 			const problem = this.renameCurrent(title);
 			if (problem) return problem;
-			if (this.mode === 'pda') {
+			if (this.mode === 'tm') {
+				await this.tm?.flush();
+			} else if (this.mode === 'pda') {
 				await this.flushPda();
 			} else {
 				await this.current?.autosave.flush();
 			}
 		} else {
 			let problem: Problem | null;
-			if (entry?.type === 'pda') {
+			if (entry?.type === 'tm') {
+				problem = (await this.tm?.rename(store, id, title)) ?? null;
+			} else if (entry?.type === 'pda') {
 				problem = await this.renamePda(store, id, title);
 			} else {
 				problem = await renameStored(store, id, title);
@@ -304,16 +339,16 @@ class Library {
 		if (!store || !this.pending) return;
 		const entry = this.entries.find((e) => e.id === id);
 		const shown = entry ? localizedTitle(entry.titles, entry.title, getLocale()) : '';
-		if (this.mode === 'pda' && this.pdaCurrentId === id) {
-			await this.flushPda();
-			const nextPda = this.entries.find((e) => e.id !== id && e.type === 'pda' && e.readable);
-			if (nextPda) {
-				const problem = await this.openPda(nextPda.id);
-				if (problem) return;
-			} else {
-				const problem = await this.newPdaMachine();
-				if (problem) return;
-			}
+		if (this.mode !== 'fsm' && this.currentId === id) {
+			const pda = this.mode === 'pda';
+			await (pda ? this.flushPda() : this.tm?.flush());
+			const next = this.entries.find((e) => e.id !== id && e.type === this.mode && e.readable);
+			const problem = !next
+				? await this.newOfMode()
+				: pda
+					? await this.openPda(next.id)
+					: await this.tm?.open(next.id);
+			if (problem) return;
 		} else if (this.current?.opened.record.id === id) {
 			const nextFsm = this.entries.find((e) => e.id !== id && e.type === 'fsm' && e.readable);
 			if (nextFsm) {

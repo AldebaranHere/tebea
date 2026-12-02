@@ -69,7 +69,7 @@ async function addEdgeTransitions(
 }
 
 test.describe('TM-M2a: hidden Turing editor and simulation', () => {
-	test('AC1: reachable only via ?mode=tm, never remembered, switcher item disabled, no Mesin saya leak', async ({
+	test('AC1: reachable only via ?mode=tm, never remembered, switcher item disabled', async ({
 		page,
 		isMobile
 	}) => {
@@ -88,13 +88,8 @@ test.describe('TM-M2a: hidden Turing editor and simulation', () => {
 		);
 		await page.keyboard.press('Escape');
 
-		// Only Simulasi tab is shown; no Tabel, Definisi, or Mesin saya button.
-		await expect(panel(page).getByRole('tab')).toHaveCount(1);
-		await expect(panel(page).getByRole('tab', { name: 'Simulasi' })).toHaveAttribute(
-			'aria-selected',
-			'true'
-		);
-		await expect(page.getByRole('button', { name: /^Mesin saya/ })).toHaveCount(0);
+		// The three tabs of the Turing mode (TM-M2b).
+		await expect(panel(page).getByRole('tab')).toHaveText(['Simulasi', 'Tabel', 'Definisi']);
 
 		// Navigating to /sandbox without ?mode=tm never restores 'tm'.
 		await page.goto('/sandbox');

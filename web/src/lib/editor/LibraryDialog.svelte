@@ -254,11 +254,11 @@
 									<button type="button" onclick={() => run(() => library.duplicate(entry.id))}>
 										{t('library.duplicate')}
 									</button>
-									{#if entry.type !== 'pda'}
+									{#if entry.type === 'fsm'}
 										<button type="button" onclick={() => library.share(entry.id)}>
 											{t('share.open_button')}
 										</button>
-									{:else}
+									{:else if entry.type === 'pda'}
 										<button type="button" onclick={() => void downloadPda(entry.id)}>
 											{t('library.download')}
 										</button>

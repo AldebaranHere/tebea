@@ -118,6 +118,9 @@
 			pdaOpenRequest = null;
 			await library.flushPda();
 		}
+		if (activeMode === 'tm' && mode !== 'tm') {
+			await library.tm?.flush();
+		}
 		if (activeMode === 'grammar' && mode !== 'grammar') {
 			grammarOpenRequest = null;
 		}
@@ -154,8 +157,7 @@
 	}
 
 	$effect(() => {
-		library.mode = activeMode === 'pda' ? 'pda' : 'fsm';
-		library.hideTrigger = activeMode === 'tm';
+		library.mode = activeMode === 'pda' || activeMode === 'tm' ? activeMode : 'fsm';
 		if (activeMode !== 'pda') {
 			library.openPda = openPdaRow;
 		}
