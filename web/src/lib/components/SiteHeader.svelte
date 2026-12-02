@@ -42,7 +42,7 @@
 			{/each}
 		</ul>
 	</nav>
-	{#if page.route.id === '/sandbox' && library.ready}
+	{#if page.route.id === '/sandbox' && library.ready && !library.hideTrigger}
 		<button type="button" class="machines" onclick={library.show}>
 			{t('library.open_button', { count: library.count })}
 		</button>

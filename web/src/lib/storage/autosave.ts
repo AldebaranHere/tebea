@@ -3,15 +3,17 @@
 import { serializeDocument } from '../editor/document.ts';
 import type { MachineDocument } from '../editor/document.ts';
 import type { PdaDocument } from '../editor/pda-document.ts';
+import type { TmDocument } from '../editor/tm-document.ts';
 import { readTests, sameList } from '../editor/test-list.ts';
 import { readProgress, sameProgress } from './progress.ts';
 import type { Progress } from './progress.ts';
-import { isPdaRecord } from './store.ts';
+import { isFsmRecord } from './store.ts';
 import type {
 	AnySavedMachine,
 	MachineStore,
 	SavedFsmMachine,
 	SavedPdaMachine,
+	SavedTmMachine,
 	Titles
 } from './store.ts';
 
@@ -54,6 +56,7 @@ export interface FsmAutosave extends BaseAutosave<MachineDocument> {
 }
 
 export type PdaAutosave = BaseAutosave<PdaDocument>;
+export type TmAutosave = BaseAutosave<TmDocument>;
 
 export type Autosave = FsmAutosave;
 
@@ -73,10 +76,24 @@ export interface PdaAutosaveOptions {
 	now?: () => number;
 }
 
-function isPdaOptions(
-	options: FsmAutosaveOptions | PdaAutosaveOptions
-): options is PdaAutosaveOptions {
-	return isPdaRecord(options.base);
+export interface TmAutosaveOptions {
+	store: MachineStore;
+	base: SavedTmMachine;
+	codec: DocumentCodec<TmDocument, SavedTmMachine>;
+	delayMs?: number;
+	now?: () => number;
+}
+
+function isFsmOptions(
+	options: FsmAutosaveOptions | PdaAutosaveOptions | TmAutosaveOptions
+): options is FsmAutosaveOptions {
+	return isFsmRecord(options.base);
+}
+
+function isTmOptions(
+	options: PdaAutosaveOptions | TmAutosaveOptions
+): options is TmAutosaveOptions {
+	return options.base.type === 'tm';
 }
 
 interface CoreAutosave<D> extends BaseAutosave<D> {
@@ -133,7 +150,7 @@ function createAutosaveCore<D extends { readonly title: string }, R extends AnyS
 			try {
 				const record: R = { ...base, updatedAt: now(), doc: text };
 				if (doc) codec.apply(record, doc);
-				if (!isPdaRecord(record)) {
+				if (isFsmRecord(record)) {
 					if (doc) {
 						// The titles stay only while the title of the document is one of them.
 						if (titles && (doc.title === titles.id || doc.title === titles.en)) {
@@ -213,11 +230,23 @@ function createAutosaveCore<D extends { readonly title: string }, R extends AnyS
 
 export function createAutosave(options: FsmAutosaveOptions): FsmAutosave;
 export function createAutosave(options: PdaAutosaveOptions): PdaAutosave;
+export function createAutosave(options: TmAutosaveOptions): TmAutosave;
 export function createAutosave(
-	options: FsmAutosaveOptions | PdaAutosaveOptions
-): FsmAutosave | PdaAutosave {
+	options: FsmAutosaveOptions | PdaAutosaveOptions | TmAutosaveOptions
+): FsmAutosave | PdaAutosave | TmAutosave {
 	const { store, delayMs = 800, now = Date.now } = options;
-	if (isPdaOptions(options)) {
+	if (!isFsmOptions(options)) {
+		if (isTmOptions(options)) {
+			const core = createAutosaveCore(store, options.base, options.codec, delayMs, now);
+			const tmAutosave: TmAutosave = {
+				status: () => core.status(),
+				subscribe: (l) => core.subscribe(l),
+				schedule: (doc) => core.schedule(doc),
+				flush: () => core.flush(),
+				dispose: () => core.dispose()
+			};
+			return tmAutosave;
+		}
 		const core = createAutosaveCore(store, options.base, options.codec, delayMs, now);
 		const pdaAutosave: PdaAutosave = {
 			status: () => core.status(),

@@ -18,8 +18,13 @@ describe('readMode', () => {
 		// ('?mode=', 'language') -> 'language'
 		expect(readMode('?mode=', 'language')).toBe('language');
 
-		// ('', 'tm') -> 'fsm'
+		// ('', 'tm') -> 'fsm' (never restored from saved)
 		expect(readMode('', 'tm')).toBe('fsm');
+
+		// ('?mode=tm', null) and ('?mode=tm', 'pda') -> 'tm' (accepted from query only)
+		expect(readMode('?mode=tm', null)).toBe('tm');
+		expect(readMode('?mode=tm', 'pda')).toBe('tm');
+		expect(readMode('?mode=TM', null)).toBe('fsm');
 
 		// ('', null) -> 'fsm'
 		expect(readMode('', null)).toBe('fsm');

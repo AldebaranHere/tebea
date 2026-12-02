@@ -28,7 +28,19 @@ const CANARIES = ['lib/editor/history.ts', 'lib/editor/interaction/editor.ts'].m
 	resolve(SRC, path)
 );
 
-const FORBIDDEN = new Set(['pda-document.ts', 'pda-commands.ts', 'pda-history.ts']);
+const FORBIDDEN = new Set([
+	'pda-document.ts',
+	'pda-commands.ts',
+	'pda-history.ts',
+	'tm-document.ts',
+	'tm-commands.ts',
+	'tm-history.ts',
+	'tm-work.ts',
+	'tm-messages.ts',
+	'tm-client.ts',
+	'tm-worker.ts',
+	'TmWorkstation.svelte'
+]);
 
 const IMPORT = /\bimport\s+(type\s+)?([\s\S]*?)\bfrom\s*['"]([^'"]+)['"]/g;
 const SIDE_EFFECT = /\bimport\s*['"]([^'"]+)['"]/g;

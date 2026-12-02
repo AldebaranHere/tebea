@@ -51,6 +51,8 @@ class Library {
 	pdaCurrentId = $state.raw<string | null>(null);
 	/** Which workstation mode is currently visible. */
 	mode = $state<'fsm' | 'pda'>('fsm');
+	/** Hides the header "Mesin saya" trigger in modes that have no library yet (TM-M2a). */
+	hideTrigger = $state(false);
 	/** ID of the open machine for the currently active mode. */
 	currentId = $derived(this.mode === 'pda' ? this.pdaCurrentId : this.current?.opened.record.id);
 
@@ -313,7 +315,7 @@ class Library {
 				if (problem) return;
 			}
 		} else if (this.current?.opened.record.id === id) {
-			const nextFsm = this.entries.find((e) => e.id !== id && e.type !== 'pda' && e.readable);
+			const nextFsm = this.entries.find((e) => e.id !== id && e.type === 'fsm' && e.readable);
 			if (nextFsm) {
 				const problem = await this.openMachine(nextFsm.id, true);
 				if (problem) return;

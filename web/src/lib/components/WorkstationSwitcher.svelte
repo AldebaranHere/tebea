@@ -60,6 +60,8 @@
 				return t('sandbox.mode_grammar');
 			case 'pda':
 				return t('sandbox.mode_pda');
+			case 'tm':
+				return t('sandbox.mode_tm');
 			case 'fsm':
 			default:
 				return t('sandbox.mode_fsm');
