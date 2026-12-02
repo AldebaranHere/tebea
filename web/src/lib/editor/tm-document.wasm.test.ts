@@ -234,8 +234,8 @@ describe('TmDocument, commands, history, and real TM WASM integration', () => {
 		// Label form round-trip and symbol addition
 		const rows = tmRowsOf(doc, 1, 1);
 		expect(rows).toEqual([
-			{ read: 'a', write: 'b', move: 'R' },
-			{ read: 'b', write: 'b', move: 'R' }
+			{ tapes: [{ read: 'a', write: 'b', move: 'R' }] },
+			{ tapes: [{ read: 'b', write: 'b', move: 'R' }] }
 		]);
 		const emptyDoc = (
 			applyTmCommand(createTmDocument(), {
@@ -246,7 +246,7 @@ describe('TmDocument, commands, history, and real TM WASM integration', () => {
 				]
 			}) as { ok: true; doc: TmDocument }
 		).doc;
-		const cmds = tmRowCommands(emptyDoc, 0, 1, [{ read: 'a', write: 'b', move: 'R' }]);
+		const cmds = tmRowCommands(emptyDoc, 0, 1, [{ tapes: [{ read: 'a', write: 'b', move: 'R' }] }]);
 		expect(Array.isArray(cmds)).toBe(true);
 		const applied = applyTmCommand(emptyDoc, { type: 'batch', commands: cmds as TmCommand[] });
 		expect(applied.ok).toBe(true);

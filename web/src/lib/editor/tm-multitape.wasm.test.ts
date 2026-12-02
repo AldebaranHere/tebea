@@ -19,6 +19,7 @@ import {
 } from './tm-document.ts';
 import type { TmActionEntry, TmDocument, TmMove } from './tm-document.ts';
 import { createTmHistory } from './tm-history.ts';
+import { tmRowCommands, tmRowsOf } from './tm-label.ts';
 import { createTmRunner } from './tm-run.ts';
 import { aToBSample } from './tm-samples.ts';
 
@@ -189,5 +190,20 @@ describe('the run of a machine with several tapes', () => {
 		expect(last.label).toBe('❑,❑ / ❑,❑ / S,S');
 		expect(runner.announcement()!.params.head).toBe('2, 2');
 		runner.dispose();
+	});
+});
+
+describe('the label form with several tapes', () => {
+	it('gives back the same transitions, and adds a new symbol of any tape', () => {
+		const doc = copyMachine();
+		const rows = tmRowsOf(doc, 1, 1);
+		expect(rows.map((row) => row.tapes.length)).toEqual([2, 2]);
+		expect(tmRowCommands(doc, 1, 1, rows)).toEqual([]);
+		rows[0]!.tapes[1]!.write = 'X';
+		const commands = tmRowCommands(doc, 1, 1, rows);
+		if ('key' in commands) throw new Error(commands.key);
+		const next = apply(doc, { type: 'batch', commands });
+		expect(next.tapeAlphabet).toContain('X');
+		expect(next.transitions).toHaveLength(doc.transitions.length);
 	});
 });

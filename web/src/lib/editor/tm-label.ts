@@ -9,11 +9,25 @@ import type { TmCommand } from './tm-commands.ts';
 import { TM_BLANK } from './tm-document.ts';
 import type { TmActionEntry, TmDocument, TmMove } from './tm-document.ts';
 
-export interface TmRow {
+export interface TmTapeFields {
 	read: string;
 	write: string;
 	move: TmMove;
 }
+
+/** One transition in the form: what it does on each tape. */
+export interface TmRow {
+	tapes: TmTapeFields[];
+}
+
+/** A new row: tape 1 moves right, the others stay, every field is the blank. */
+export const emptyTmRow = (tapes: number): TmRow => ({
+	tapes: Array.from({ length: tapes }, (_, i) => ({
+		read: '',
+		write: '',
+		move: i === 0 ? 'R' : 'S'
+	}))
+});
 
 export const tmMenuLabels: Partial<Record<MenuAction, MessageKey>> = {
 	edit: 'tm_editor.menu_edit',
@@ -24,14 +38,13 @@ export const tmMenuLabels: Partial<Record<MenuAction, MessageKey>> = {
 export function tmRowsOf(doc: TmDocument, from: number, to: number): TmRow[] {
 	return doc.transitions
 		.filter((t) => t.from === from && t.to === to)
-		.map((t) => {
-			const a = t.actions[0]!;
-			return {
+		.map((t) => ({
+			tapes: t.actions.map((a) => ({
 				read: a.read ?? TM_BLANK,
 				write: a.write ?? TM_BLANK,
 				move: a.move
-			};
-		});
+			}))
+		}));
 }
 
 type SymbolResult = { ok: true; symbol: string | null } | { ok: false; refusal: Refusal };
@@ -62,25 +75,26 @@ function parseSymbolField(text: string): SymbolResult {
 	return { ok: true, symbol: trimmed };
 }
 
-function sameAction(a: TmActionEntry, b: TmActionEntry): boolean {
-	return a.read === b.read && a.write === b.write && a.move === b.move;
-}
+const sameActions = (a: readonly TmActionEntry[], b: readonly TmActionEntry[]): boolean =>
+	a.length === b.length &&
+	a.every((x, i) => x.read === b[i]!.read && x.write === b[i]!.write && x.move === b[i]!.move);
 
 /**
- * Parses form rows into unique 1-tape transition actions.
+ * Parses form rows into the unique transitions they stand for, one action for each tape.
  * Returns `Refusal` if any field is invalid.
  */
-export function parseTmRows(rows: readonly TmRow[]): TmActionEntry[] | Refusal {
-	const parsed: TmActionEntry[] = [];
+export function parseTmRows(rows: readonly TmRow[]): TmActionEntry[][] | Refusal {
+	const parsed: TmActionEntry[][] = [];
 	for (const row of rows) {
-		const r = parseSymbolField(row.read);
-		if (!r.ok) return r.refusal;
-		const w = parseSymbolField(row.write);
-		if (!w.ok) return w.refusal;
-		const entry: TmActionEntry = { read: r.symbol, write: w.symbol, move: row.move };
-		if (!parsed.some((p) => sameAction(p, entry))) {
-			parsed.push(entry);
+		const actions: TmActionEntry[] = [];
+		for (const tape of row.tapes) {
+			const r = parseSymbolField(tape.read);
+			if (!r.ok) return r.refusal;
+			const w = parseSymbolField(tape.write);
+			if (!w.ok) return w.refusal;
+			actions.push({ read: r.symbol, write: w.symbol, move: tape.move });
 		}
+		if (!parsed.some((p) => sameActions(p, actions))) parsed.push(actions);
 	}
 	return parsed;
 }
@@ -100,7 +114,7 @@ export function tmRowCommands(
 	if ('key' in parsed) return parsed;
 
 	const newSymbols: string[] = [];
-	for (const a of parsed) {
+	for (const a of parsed.flat()) {
 		for (const sym of [a.read, a.write]) {
 			if (sym !== null && !doc.tapeAlphabet.includes(sym) && !newSymbols.includes(sym)) {
 				newSymbols.push(sym);
@@ -108,23 +122,16 @@ export function tmRowCommands(
 		}
 	}
 
-	const commands: TmCommand[] = [];
-	for (const symbol of newSymbols) {
-		commands.push({ type: 'addInputSymbol', symbol });
-	}
-
+	const commands: TmCommand[] = newSymbols.map((symbol) => ({ type: 'addInputSymbol', symbol }));
 	const current = doc.transitions.filter((t) => t.from === from && t.to === to);
 
-	for (const wanted of parsed) {
-		const exists = current.some((c) => c.actions.length === 1 && sameAction(c.actions[0]!, wanted));
-		if (!exists) {
-			commands.push({ type: 'addTransition', from, to, actions: [wanted] });
+	for (const actions of parsed) {
+		if (!current.some((c) => sameActions(c.actions, actions))) {
+			commands.push({ type: 'addTransition', from, to, actions });
 		}
 	}
-
 	for (const c of current) {
-		const stillWanted = c.actions.length === 1 && parsed.some((p) => sameAction(p, c.actions[0]!));
-		if (!stillWanted) {
+		if (!parsed.some((p) => sameActions(p, c.actions))) {
 			commands.push({ type: 'removeTransition', from, to, actions: c.actions });
 		}
 	}

@@ -20,7 +20,8 @@
 	import { addTest, removeTest } from './test-list.ts';
 	import { createTester } from './tester.ts';
 	import { tmCheckItems } from './tm-checks.ts';
-	import { tmDocumentsEqual, toEngineTm } from './tm-document.ts';
+	import { tapeRemovalEffect } from './tm-commands.ts';
+	import { MAX_TM_TAPES, tmDocumentsEqual, toEngineTm } from './tm-document.ts';
 	import type { HeadStart, TmDocument } from './tm-document.ts';
 	import { tmMenuLabels } from './tm-label.ts';
 	import TmLabelForm from './TmLabelForm.svelte';
@@ -254,6 +255,26 @@
 		);
 	}
 
+	// The number of tapes is one command, so one Urungkan brings back what a removed tape held.
+	function chooseTapes(tapes: number) {
+		const before = editor.getState().doc;
+		const removing = tapes < before.tapes;
+		editor.apply(
+			{ type: 'setTapes', tapes },
+			removing
+				? {
+						say: {
+							key: 'tm_editor.tapes_removed',
+							params: { tapes, ...tapeRemovalEffect(before, tapes) }
+						},
+						toast: true
+					}
+				: { say: { key: 'tm_editor.tapes_set', params: { tapes } } }
+		);
+	}
+
+	const TAPE_COUNTS = Array.from({ length: MAX_TM_TAPES }, (_, i) => i + 1);
+
 	function toggleRejecting(id: number, name: string, rejecting: boolean) {
 		editor.apply(
 			{ type: 'setRejecting', id, rejecting },
@@ -318,6 +339,18 @@
 </script>
 
 {#snippet head(withHalting: boolean)}
+	<label class="tape-count">
+		<span>{t('tm_editor.tape_count')}</span>
+		<select
+			value={String(snapshot.doc.tapes)}
+			onchange={(e) => chooseTapes(Number(e.currentTarget.value))}
+		>
+			{#each TAPE_COUNTS as count (count)}
+				<option value={String(count)}>{count}</option>
+			{/each}
+		</select>
+	</label>
+
 	<fieldset class="head-start">
 		<legend>{t('tm_editor.head_start')}</legend>
 		<label class="radio">
@@ -558,6 +591,24 @@
 		font-weight: var(--weight-strong);
 		color: var(--color-muted);
 	}
+	.tape-count {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--space-2);
+		font-size: var(--text-sm);
+		font-weight: var(--weight-strong);
+	}
+	.tape-count select {
+		min-width: var(--target-min);
+		min-height: var(--target-min);
+		padding: 0 var(--space-2);
+		border: 1px solid var(--color-border-strong);
+		border-radius: var(--radius-md);
+		background: var(--color-surface);
+		color: var(--color-ink);
+		font: inherit;
+	}
 	.radio,
 	.reject-toggle {
 		display: inline-flex;
@@ -629,6 +680,7 @@
 			display: none;
 		}
 	}
+	.tape-count select:focus-visible,
 	.machines:focus-visible,
 	.files:focus-visible,
 	input:focus-visible {
