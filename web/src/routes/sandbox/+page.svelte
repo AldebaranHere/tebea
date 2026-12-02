@@ -126,9 +126,7 @@
 		}
 		activeMode = mode;
 		try {
-			if (mode !== 'tm') {
-				localStorage.setItem('tebea_sandbox_mode', mode);
-			}
+			localStorage.setItem('tebea_sandbox_mode', mode);
 			const url = new URL(window.location.href);
 			if (mode === 'fsm') {
 				url.searchParams.delete('mode');

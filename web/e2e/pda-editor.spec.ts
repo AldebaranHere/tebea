@@ -36,10 +36,6 @@ test.describe('E1: Mode switcher and URL persistence', () => {
 		await expect(pdaOption).not.toHaveClass(/disabled/);
 		await expect(pdaOption).not.toContainText('Segera Hadir');
 
-		// TM item remains disabled
-		const tmItem = popover.locator('.switcher-item.disabled');
-		await expect(tmItem).toContainText('Mesin Turing');
-
 		// Click PDA option
 		await pdaOption.click();
 		await expect(page).toHaveURL(/mode=pda/);
