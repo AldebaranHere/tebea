@@ -18,9 +18,21 @@ overrides:
   # @typescript-eslint/typescript-estree, and GHSA-g3hv-75wg-m249 is fixed in 11.0.1. The natural fix is a
   # newer @eslint/config-array, but 0.23.6 (2026-11-13) is younger than our two weeks, and the newest
   # eslint that is two weeks old (10.14.0) still wants minimatch 10. This entry is from 2026-11-23;
-  # 11.0.5 (2026-11-05) is the newest version that is two weeks old. It is an exact version. Remove the
-  # entry when a 14-day-old eslint or @eslint/config-array already needs minimatch 11 or later.
-  minimatch: 11.0.5
+  # 11.0.5 (2026-11-05) was then the newest version that is two weeks old. On 2026-12-02 it moved to
+  # 11.0.9 (2026-11-16) for GHSA-cf2h-pxjq-68xw, GHSA-c859-jr93-m5j4 and GHSA-hqmv-qgp3-jx75. It is an
+  # exact version. Remove the entry when a 14-day-old eslint or @eslint/config-array already needs
+  # minimatch 11.0.8 or later.
+  minimatch: 11.0.9
+  # GHSA-37g9-w4hg-h9qr: ws reaches us only through our tools (lighthouse, its puppeteer-core, and
+  # wrangler > miniflare), and each pins an older version. 7.5.14 and 8.23.0 (both 2026-11-12) are fixed
+  # and two weeks old. Entry from 2026-12-02. Remove each line when the pinned tools need it anyway.
+  'ws@7': 7.5.14
+  'ws@8': 8.23.0
+  # GHSA-ghv9-86vm-4v8m (critical, Windows batch files): cross-spawn reaches us only through eslint.
+  # 7.1.2 (2026-11-29) is younger than our two weeks. The owner decided on 2026-12-02 to take it anyway.
+  # Before that, its code was compared with 7.0.6: same publisher, same dependencies, no install script,
+  # and the changes are the escaping fix. Remove the entry when a pinned eslint needs 7.1.2 or later.
+  cross-spawn: 7.1.2
 
 # Advisories that we accept, with the reason and the date.
 # GHSA-gcqx-w48m-w2h4 (low): deepmerge 4.3.1 mergeObject() lets a crafted object poison prototypes. There is
