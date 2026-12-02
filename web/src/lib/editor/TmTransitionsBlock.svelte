@@ -7,6 +7,8 @@
 	import type { TmCommand } from './tm-commands.ts';
 	import { TM_BLANK } from './tm-document.ts';
 	import type { TmDocument, TmMove, TmTransitionEntry } from './tm-document.ts';
+	import { emptyTmRow } from './tm-label.ts';
+	import type { TmTapeFields } from './tm-label.ts';
 	import { draftCommand, editRowCommand, rowFields } from './tm-table.ts';
 	import type { TmRowFields } from './tm-table.ts';
 	import type { TmTableProps } from './tm-table-props.ts';
@@ -16,16 +18,34 @@
 	// sideways with the first column fixed.
 	let { doc, marked, onapply }: TmTableProps = $props();
 
-	type Field = keyof TmRowFields;
-	const COLUMN = {
+	type Part = keyof TmTapeFields;
+	/** One column of the table: Dari, Ke, or one part of the action of one tape. */
+	interface Column {
+		/** The name in class names: `from`, `to`, `read-0`, `move-1`, … */
+		id: string;
+		part: Part | 'from' | 'to';
+		tape: number;
+	}
+	const NAMES = {
 		from: 'tm_editor.col_from',
 		read: 'tm_editor.col_read',
 		write: 'tm_editor.col_write',
 		move: 'tm_editor.col_move',
 		to: 'tm_editor.col_to'
-	} as const satisfies Record<Field, MessageKey>;
-	const FIELDS: readonly Field[] = ['from', 'read', 'write', 'move', 'to'];
+	} as const satisfies Record<Column['part'], MessageKey>;
 	const MOVES: readonly TmMove[] = ['L', 'R', 'S'];
+
+	const columns = $derived<Column[]>([
+		{ id: 'from', part: 'from', tape: 0 },
+		...Array.from({ length: doc.tapes }, (_, tape) =>
+			(['read', 'write', 'move'] as const).map((part) => ({ id: `${part}-${tape}`, part, tape }))
+		).flat(),
+		{ id: 'to', part: 'to', tape: 0 }
+	]);
+	const nameOf = ({ part, tape }: Column) =>
+		doc.tapes === 1 || part === 'from' || part === 'to'
+			? t(NAMES[part])
+			: t('tm_editor.tape_field', { field: t(NAMES[part]), n: tape + 1 });
 
 	const uid = $props.id();
 	let container = $state<HTMLDivElement | null>(null);
@@ -42,7 +62,7 @@
 	);
 
 	// A draft survives the other edits of the document; a Dari or Ke whose state is gone goes back
-	// to empty, and a symbol that is gone goes back to the blank.
+	// to empty, a symbol that is gone goes back to the blank, and the tapes follow the machine.
 	const hasState = (id: number | null) => doc.states.some((state) => state.id === id);
 	const kept = (symbol: string) => (doc.tapeAlphabet.includes(symbol) ? symbol : '');
 	const shownDraft = $derived(
@@ -51,15 +71,16 @@
 			: {
 					from: hasState(draft.from) ? draft.from : null,
 					to: hasState(draft.to) ? draft.to : null,
-					read: kept(draft.read),
-					write: kept(draft.write),
-					move: draft.move
+					tapes: emptyTmRow(doc.tapes).tapes.map((blank, i) => {
+						const tape = draft!.tapes[i] ?? blank;
+						return { read: kept(tape.read), write: kept(tape.write), move: tape.move };
+					})
 				}
 	);
 
-	const optionsOf = (field: Field): readonly { value: string; text: string }[] => {
-		if (field === 'move') return MOVES.map((move) => ({ value: move, text: move }));
-		if (field === 'from' || field === 'to') {
+	const optionsOf = ({ part }: Column): readonly { value: string; text: string }[] => {
+		if (part === 'move') return MOVES.map((move) => ({ value: move, text: move }));
+		if (part === 'from' || part === 'to') {
 			return doc.states.map((state) => ({ value: String(state.id), text: state.name }));
 		}
 		return [
@@ -68,15 +89,22 @@
 		];
 	};
 
+	const valueOf = (fields: TmRowFields, { part, tape }: Column): string =>
+		part === 'from' || part === 'to'
+			? String(fields[part] ?? '')
+			: (fields.tapes[tape]?.[part] ?? '');
+
 	/** The fields with one control changed; the text of a `<select>` becomes the type of the field. */
-	function changed(fields: TmRowFields, field: Field, value: string): TmRowFields {
-		if (field === 'from' || field === 'to') {
-			return { ...fields, [field]: value === '' ? null : Number(value) };
+	function changed(fields: TmRowFields, { part, tape }: Column, value: string): TmRowFields {
+		if (part === 'from' || part === 'to') {
+			return { ...fields, [part]: value === '' ? null : Number(value) };
 		}
-		if (field === 'move') {
-			return { ...fields, move: MOVES.find((move) => move === value) ?? fields.move };
-		}
-		return { ...fields, [field]: value };
+		const tapes = fields.tapes.map((old, i) => {
+			if (i !== tape) return old;
+			if (part !== 'move') return { ...old, [part]: value };
+			return { ...old, move: MOVES.find((move) => move === value) ?? old.move };
+		});
+		return { ...fields, tapes };
 	}
 
 	const noteIdOf = (row: number | 'draft') => `${uid}-${row}`;
@@ -88,7 +116,7 @@
 		return after.transitions.findIndex((row) => !before.has(keyOf(row)));
 	}
 
-	async function focusRow(index: number, field: Field = 'from') {
+	async function focusRow(index: number, field = 'from') {
 		await tick();
 		const element = container?.querySelectorAll<HTMLElement>('tbody tr.row')[index];
 		element?.querySelector<HTMLElement>(`.f-${field}`)?.focus();
@@ -99,7 +127,7 @@
 		row: number | 'draft',
 		command: TmCommand,
 		say: MessageKey,
-		field: Field
+		field: string
 	): Promise<boolean> {
 		// The dry run gives the row's new number before the document reaches this component.
 		const after = applyTmCommand(doc, command);
@@ -115,22 +143,22 @@
 		return true;
 	}
 
-	async function edit(index: number, field: Field, select: HTMLSelectElement): Promise<void> {
+	async function edit(index: number, column: Column, select: HTMLSelectElement): Promise<void> {
 		const before = rowFields(doc, index);
 		if (!before) return;
-		const command = editRowCommand(doc, index, changed(before, field, select.value));
+		const command = editRowCommand(doc, index, changed(before, column, select.value));
 		if (command === null) return;
-		const done = await send(index, command, 'tm_editor.row_changed', field);
+		const done = await send(index, command, 'tm_editor.row_changed', column.id);
 		// A refused edit leaves the document as it was: the control shows the document again.
-		if (!done) select.value = String(before[field]);
+		if (!done) select.value = valueOf(before, column);
 	}
 
-	async function editDraft(field: Field, value: string) {
+	async function editDraft(column: Column, value: string) {
 		if (shownDraft === null) return;
-		draft = changed(shownDraft, field, value);
+		draft = changed(shownDraft, column, value);
 		const command = draftCommand(doc, draft);
-		// Only a choice of Dari or of Ke sends the row, so the other three can be chosen first.
-		if (command !== null && (field === 'from' || field === 'to')) {
+		// Only a choice of Dari or of Ke sends the row, so the others can be chosen first.
+		if (command !== null && (column.part === 'from' || column.part === 'to')) {
 			await send('draft', command, 'tm_editor.row_added', 'from');
 		}
 	}
@@ -154,27 +182,27 @@
 	}
 
 	function addDraft() {
-		draft = { from: null, to: null, read: '', write: '', move: 'R' };
+		draft = { from: null, to: null, tapes: emptyTmRow(doc.tapes).tapes };
 		refusal = null;
 		void focusRow(rows.length, 'from');
 	}
 </script>
 
-{#snippet control(field: Field, n: number, fields: TmRowFields, row: number | 'draft')}
+{#snippet control(column: Column, n: number, fields: TmRowFields, row: number | 'draft')}
 	<select
-		class="f-{field}"
-		aria-label={t('tm_editor.field_label', { n, field: t(COLUMN[field]) })}
+		class="f-{column.id}"
+		aria-label={t('tm_editor.field_label', { n, field: nameOf(column) })}
 		aria-describedby={describedBy(row)}
-		value={String(fields[field] ?? '')}
+		value={valueOf(fields, column)}
 		onchange={(event) =>
 			row === 'draft'
-				? void editDraft(field, event.currentTarget.value)
-				: void edit(row, field, event.currentTarget)}
+				? void editDraft(column, event.currentTarget.value)
+				: void edit(row, column, event.currentTarget)}
 	>
-		{#if row === 'draft' && (field === 'from' || field === 'to')}
+		{#if row === 'draft' && (column.part === 'from' || column.part === 'to')}
 			<option value="">{t('table.none')}</option>
 		{/if}
-		{#each optionsOf(field) as option (option.value)}
+		{#each optionsOf(column) as option (option.value)}
 			<option value={option.value}>{option.text}</option>
 		{/each}
 	</select>
@@ -186,12 +214,12 @@
 		class:marked={row !== 'draft' && marked.has(row)}
 		aria-current={row !== 'draft' && marked.has(row) ? 'true' : undefined}
 	>
-		{#each FIELDS as field (field)}
-			{#if field === 'from'}
-				<th scope="row" class="from">{@render control(field, n, fields, row)}</th>
-			{:else if field === 'to'}
+		{#each columns as column (column.id)}
+			{#if column.part === 'from'}
+				<th scope="row" class="from">{@render control(column, n, fields, row)}</th>
+			{:else if column.part === 'to'}
 				<td class="to">
-					{@render control(field, n, fields, row)}
+					{@render control(column, n, fields, row)}
 					<button
 						type="button"
 						class="delete"
@@ -209,13 +237,13 @@
 					</button>
 				</td>
 			{:else}
-				<td>{@render control(field, n, fields, row)}</td>
+				<td>{@render control(column, n, fields, row)}</td>
 			{/if}
 		{/each}
 	</tr>
 	{#if refusal?.row === row}
 		<tr class="note-row">
-			<td colspan="5">
+			<td colspan={columns.length}>
 				<p class="note" id={noteIdOf(row)} aria-live="polite">{t(refusal.key, refusal.params)}</p>
 			</td>
 		</tr>
@@ -235,8 +263,8 @@
 				</caption>
 				<thead>
 					<tr>
-						{#each FIELDS as field (field)}
-							<th scope="col" class={field}>{t(COLUMN[field])}</th>
+						{#each columns as column (column.id)}
+							<th scope="col" class={column.part}>{nameOf(column)}</th>
 						{/each}
 					</tr>
 				</thead>

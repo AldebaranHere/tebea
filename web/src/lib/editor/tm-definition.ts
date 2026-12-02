@@ -27,8 +27,12 @@ export function tmDefinitionOf(doc: TmDocument): TmDefinition {
 		],
 		rejecting: doc.rejecting.length === 0 ? null : setOf(doc.rejecting.map(nameOf)),
 		transitions: doc.transitions.map((t) => {
-			const a = t.actions[0]!;
-			return `((${nameOf(t.from)}, ${a.read ?? TM_BLANK}), (${nameOf(t.to)}, ${a.write ?? TM_BLANK}, ${a.move}))`;
+			// With several tapes the reads, the writes and the moves are each a tuple of their own.
+			const tuple = (items: string[]) => (items.length === 1 ? items[0]! : `(${items.join(', ')})`);
+			const reads = tuple(t.actions.map((a) => a.read ?? TM_BLANK));
+			const writes = tuple(t.actions.map((a) => a.write ?? TM_BLANK));
+			const moves = tuple(t.actions.map((a) => a.move));
+			return `((${nameOf(t.from)}, ${reads}), (${nameOf(t.to)}, ${writes}, ${moves}))`;
 		})
 	};
 }

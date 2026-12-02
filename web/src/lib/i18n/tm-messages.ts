@@ -131,7 +131,17 @@ export const tmId = {
 	'tm_files.download_jff': 'Unduh .jff',
 	'tm_files.download_json': 'Unduh JSON',
 	'tm_files.saved': '{name} disimpan.',
-	'tm_files.close': 'Tutup'
+	'tm_files.close': 'Tutup',
+
+	// Several tapes (TM-M3).
+	'tm.jff_multitape_unsupported':
+		'File .jff untuk mesin dengan lebih dari satu pita belum didukung.',
+	'tm_editor.tape_count': 'Jumlah pita',
+	'tm_editor.tape_n': 'Pita {n}',
+	'tm_editor.tape_field': '{field} pita {n}',
+	'tm_editor.tapes_set': 'Jumlah pita sekarang {tapes}.',
+	'tm_editor.tapes_removed':
+		'Jumlah pita sekarang {tapes}; isi pita yang dibuang ikut hilang. Transisi yang menjadi sama dan digabung: {merged}. Transisi yang sekarang bersaing: {competing}.'
 } as const;
 
 export const tmEn: Record<keyof typeof tmId, string> = {
@@ -259,7 +269,17 @@ export const tmEn: Record<keyof typeof tmId, string> = {
 	'tm_files.download_jff': 'Download .jff',
 	'tm_files.download_json': 'Download JSON',
 	'tm_files.saved': '{name} was saved.',
-	'tm_files.close': 'Close'
+	'tm_files.close': 'Close',
+
+	// Several tapes (TM-M3).
+	'tm.jff_multitape_unsupported':
+		'.jff files for machines with more than one tape are not supported yet.',
+	'tm_editor.tape_count': 'Number of tapes',
+	'tm_editor.tape_n': 'Tape {n}',
+	'tm_editor.tape_field': '{field} tape {n}',
+	'tm_editor.tapes_set': 'The machine now has {tapes} tapes.',
+	'tm_editor.tapes_removed':
+		'The machine now has {tapes} tapes; what the removed tapes held is gone. Transitions that became equal and were merged: {merged}. Transitions that now compete: {competing}.'
 };
 
 addMessages('id', tmId);

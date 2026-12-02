@@ -68,35 +68,25 @@ async function addEdgeTransitions(
 	await expect(form).toHaveCount(0);
 }
 
-test.describe('TM-M2a: hidden Turing editor and simulation', () => {
-	test('AC1: reachable only via ?mode=tm, never remembered, switcher item disabled', async ({
-		page,
-		isMobile
-	}) => {
+test.describe('Turing editor and simulation', () => {
+	test('the Turing mode has its three tabs and is remembered', async ({ page, isMobile }) => {
 		if (isMobile) await page.setViewportSize({ width: 360, height: 740 });
 		await openTm(page);
 
-		// Switcher displays Mesin Turing (TM), item stays disabled in popover.
-		const trigger = page.locator('.switcher-trigger');
-		await expect(trigger).toContainText('Mesin Turing (TM)');
-		await press(trigger, isMobile);
-		const popover = page.locator('.switcher-popover[role="listbox"]');
-		await expect(popover).toBeVisible();
-		await expect(popover.locator('.switcher-item.disabled')).toHaveAttribute(
-			'aria-disabled',
-			'true'
-		);
-		await page.keyboard.press('Escape');
+		await expect(page.locator('.switcher-trigger')).toContainText('Mesin Turing (TM)');
 
 		// The three tabs of the Turing mode (TM-M2b).
 		await expect(panel(page).getByRole('tab')).toHaveText(['Simulasi', 'Tabel', 'Definisi']);
 
-		// Navigating to /sandbox without ?mode=tm never restores 'tm'.
+		// The chosen mode is restored on the next visit, as for the other modes.
+		const trigger = page.locator('.switcher-trigger');
+		await press(trigger, isMobile);
+		await press(page.getByRole('option', { name: 'Mesin FSM' }), isMobile);
+		await press(trigger, isMobile);
+		await press(page.getByRole('option', { name: 'Mesin Turing (TM)' }), isMobile);
 		await page.goto('/sandbox');
 		await page.locator('.editor[data-ready]').waitFor();
-		await expect(page.locator('.switcher-trigger')).toContainText('Mesin FSM');
-		const savedMode = await page.evaluate(() => localStorage.getItem('tebea_sandbox_mode'));
-		expect(savedMode).not.toBe('tm');
+		await expect(page.locator('.switcher-trigger')).toContainText('Mesin Turing (TM)');
 	});
 
 	test('AC2 & AC3: build Machine A, reload, run ab (Diterima, bb), halting/rejecting, undo/redo, 44px targets, no 360px scroll, axe clean', async ({

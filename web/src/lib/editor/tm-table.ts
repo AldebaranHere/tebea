@@ -2,32 +2,28 @@
 // and the counts that a toast shows. No DOM, no editor. Mirrors `pda-table-edit.ts`; every symbol
 // of a row comes from a list of Γ, so there is no text to parse here.
 import type { TmCommand } from './tm-commands.ts';
-import type { TmDocument, TmMove } from './tm-document.ts';
+import type { TmDocument } from './tm-document.ts';
+import type { TmTapeFields } from './tm-label.ts';
 
-/** The five controls of a row as the student left them; an empty `read` or `write` is the blank. */
+/** The controls of a row as the student left them; an empty `read` or `write` is the blank. */
 export interface TmRowFields {
 	from: number | null;
 	to: number | null;
-	read: string;
-	write: string;
-	move: TmMove;
+	tapes: TmTapeFields[];
 }
 
 /** The fields of row `index`, or undefined when there is no such row. */
 export function rowFields(doc: TmDocument, index: number): TmRowFields | undefined {
 	const row = doc.transitions[index];
-	const action = row?.actions[0];
-	if (!row || !action) return undefined;
+	if (!row) return undefined;
 	return {
 		from: row.from,
 		to: row.to,
-		read: action.read ?? '',
-		write: action.write ?? '',
-		move: action.move
+		tapes: row.actions.map((a) => ({ read: a.read ?? '', write: a.write ?? '', move: a.move }))
 	};
 }
 
-const actionOf = (fields: TmRowFields) => ({
+const actionOf = (fields: TmTapeFields) => ({
 	read: fields.read === '' ? null : fields.read,
 	write: fields.write === '' ? null : fields.write,
 	move: fields.move
@@ -36,7 +32,12 @@ const actionOf = (fields: TmRowFields) => ({
 /** The command that sends the draft row: null while its Dari or its Ke is not chosen. */
 export function draftCommand(doc: TmDocument, fields: TmRowFields): TmCommand | null {
 	if (fields.from === null || fields.to === null) return null;
-	return { type: 'addTransition', from: fields.from, to: fields.to, actions: [actionOf(fields)] };
+	return {
+		type: 'addTransition',
+		from: fields.from,
+		to: fields.to,
+		actions: fields.tapes.map(actionOf)
+	};
 }
 
 /**
@@ -52,10 +53,7 @@ export function editRowCommand(
 	const before = rowFields(doc, index);
 	const added = draftCommand(doc, fields);
 	if (!old || !before || !added) return null;
-	const same = (Object.keys(before) as (keyof TmRowFields)[]).every(
-		(key) => before[key] === fields[key]
-	);
-	if (same) return null;
+	if (JSON.stringify(before) === JSON.stringify(fields)) return null;
 	return {
 		type: 'batch',
 		commands: [

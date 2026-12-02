@@ -195,7 +195,13 @@
 	{/if}
 
 	{#if ready && view}
-		<TmTapeStrip tape={view.tape} stateName={view.stateName} />
+		{#each view.tapes as tape, i (i)}
+			<TmTapeStrip
+				{tape}
+				stateName={view.stateName}
+				number={view.tapes.length > 1 ? i + 1 : undefined}
+			/>
+		{/each}
 
 		{#if view.verdict}
 			<div class="verdict" data-verdict={view.verdict.outcome}>
@@ -239,9 +245,9 @@
 						>
 							<span class="n">{row.index}</span>
 							<span class="config" translate="no">
-								({row.stateName}, {row.left.join('')}<u class="head-char">{row.headGlyph}</u><span
-									class="sr-only">{t('tm_sim.head_here')}</span
-								>{row.right.join('')})
+								({row.stateName}{#each row.parts as part, i (i)}, {part.left.join('')}<u
+										class="head-char">{part.headGlyph}</u
+									><span class="sr-only">{t('tm_sim.head_here')}</span>{part.right.join('')}{/each})
 							</span>
 							{#if row.label}<span class="label" translate="no">{row.label}</span>{/if}
 						</button>

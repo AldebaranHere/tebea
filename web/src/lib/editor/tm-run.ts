@@ -15,7 +15,7 @@ import type { MessageKey } from '#lib/i18n/id.ts';
 import type { Params } from '#lib/i18n/translate.ts';
 import { windowRows } from './list-window.ts';
 import { unknownSymbolText } from './run-text.ts';
-import { tmTransitionLabel } from './diagram/tm-diagram.ts';
+import { tmFullLabel } from './diagram/tm-diagram.ts';
 import { TM_BLANK } from './tm-document.ts';
 import type { TmDocument } from './tm-document.ts';
 
@@ -38,11 +38,7 @@ export interface TapeWindow {
 	head: number;
 }
 
-export interface TmCompRow {
-	index: number;
-	stateName: string;
-	/** Label of the transition that led to this step (`undefined` for step 0). */
-	label: string | undefined;
+export interface TmCompPart {
 	/** Symbols to the left of the head cell in the minimal non-blank+head span. */
 	left: string[];
 	/** Symbol under the head (`❑` when blank). */
@@ -50,6 +46,15 @@ export interface TmCompRow {
 	/** Symbols to the right of the head cell in the minimal non-blank+head span. */
 	right: string[];
 	head: number;
+}
+
+export interface TmCompRow {
+	index: number;
+	stateName: string;
+	/** Label of the transition that led to this step (`undefined` for step 0). */
+	label: string | undefined;
+	/** One for each tape. */
+	parts: TmCompPart[];
 }
 
 export interface TmVerdictView {
@@ -73,8 +78,10 @@ export interface TmRunView {
 	totalSteps: number;
 	state: number;
 	stateName: string;
+	/** The head of tape 1. */
 	head: number;
-	tape: TapeWindow;
+	/** One window for each tape, around its head. */
+	tapes: TapeWindow[];
 	used: { from: number; to: number } | undefined;
 	usedIndex: number | undefined;
 	rows: TmCompRow[];
@@ -227,15 +234,19 @@ export function tmAnnouncement(view: TmRunView | undefined): TmText | undefined 
 			position: view.stepsTaken,
 			total: view.totalSteps,
 			state: view.stateName,
-			head: view.head
+			head: view.tapes.map((tape) => tape.head).join(', ')
 		}
 	};
 }
 
-interface Snapshot {
-	state: number;
+interface TapeSnapshot {
 	head: number;
 	cells: Map<number, string>;
+}
+
+interface Snapshot {
+	state: number;
+	tapes: TapeSnapshot[];
 }
 
 function buildTapeWindow(cells: ReadonlyMap<number, string>, head: number): TapeWindow {
@@ -250,10 +261,7 @@ function buildTapeWindow(cells: ReadonlyMap<number, string>, head: number): Tape
 	return { cells: list, head };
 }
 
-function buildCompParts(
-	cells: ReadonlyMap<number, string>,
-	head: number
-): { left: string[]; headGlyph: string; right: string[] } {
+function buildCompPart({ cells, head }: TapeSnapshot): TmCompPart {
 	let min = head;
 	let max = head;
 	for (const pos of cells.keys()) {
@@ -269,7 +277,7 @@ function buildCompParts(
 	for (let pos = head + 1; pos <= max; pos++) {
 		right.push(cells.get(pos) ?? TM_BLANK);
 	}
-	return { left, headGlyph, right };
+	return { left, headGlyph, right, head };
 }
 
 interface ActiveRun {
@@ -335,24 +343,20 @@ export function createTmRunner(options: {
 			const stepIdx = run.snapshots.length - 1;
 			const prev = run.snapshots[stepIdx]!;
 			const traceStep = run.report.trace[stepIdx]!;
-			const nextCells = new Map(prev.cells);
-			const tapeStep = traceStep.tapes[0]!;
-			if (tapeStep.written === null) nextCells.delete(prev.head);
-			else nextCells.set(prev.head, tapeStep.written);
-			const snap: Snapshot = {
-				state: traceStep.state,
-				head: tapeStep.head,
-				cells: nextCells
-			};
-			run.snapshots.push(snap);
+			const tapes = prev.tapes.map((tape, i) => {
+				const step = traceStep.tapes[i]!;
+				const cells = new Map(tape.cells);
+				if (step.written === null) cells.delete(tape.head);
+				else cells.set(tape.head, step.written);
+				return { head: step.head, cells };
+			});
+			run.snapshots.push({ state: traceStep.state, tapes });
 			const transition = run.doc.transitions[traceStep.transition];
-			const parts = buildCompParts(snap.cells, snap.head);
 			run.rows.push({
 				index: stepIdx + 1,
-				stateName: nameOf(run.doc, snap.state),
-				label: transition ? tmTransitionLabel(transition) : undefined,
-				...parts,
-				head: snap.head
+				stateName: nameOf(run.doc, traceStep.state),
+				label: transition ? tmFullLabel(transition) : undefined,
+				parts: tapes.map(buildCompPart)
 			});
 		}
 	}
@@ -372,8 +376,8 @@ export function createTmRunner(options: {
 			totalSteps: run.report.trace.length,
 			state: snap.state,
 			stateName: nameOf(run.doc, snap.state),
-			head: snap.head,
-			tape: buildTapeWindow(snap.cells, snap.head),
+			head: snap.tapes[0]!.head,
+			tapes: snap.tapes.map(({ cells, head }) => buildTapeWindow(cells, head)),
 			used: usedTransition ? { from: usedTransition.from, to: usedTransition.to } : undefined,
 			usedIndex: usedTransition ? usedIndex : undefined,
 			rows: run.rows.slice(0, index + 1),
@@ -424,13 +428,12 @@ export function createTmRunner(options: {
 						initialCells.set(i, report.input[i]!);
 					}
 					const startHead = doc.headStart === 'blankBefore' ? -1 : 0;
+					// The input and the head start are those of tape 1; the others are blank, head at 0.
+					const startTapes: TapeSnapshot[] = Array.from({ length: doc.tapes }, (_, i) =>
+						i === 0 ? { head: startHead, cells: initialCells } : { head: 0, cells: new Map() }
+					);
 					const startState = doc.start ?? report.state;
-					const startSnap: Snapshot = {
-						state: startState,
-						head: startHead,
-						cells: initialCells
-					};
-					const startParts = buildCompParts(startSnap.cells, startSnap.head);
+					const startSnap: Snapshot = { state: startState, tapes: startTapes };
 					run = {
 						doc,
 						report,
@@ -448,8 +451,7 @@ export function createTmRunner(options: {
 								index: 0,
 								stateName: nameOf(doc, startState),
 								label: undefined,
-								...startParts,
-								head: startHead
+								parts: startTapes.map(buildCompPart)
 							}
 						]
 					};

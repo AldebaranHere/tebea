@@ -91,3 +91,56 @@ fn tm_simulation_matches_automata_lib() {
         "coverage check: accepted={accepted}, crashed={crashed}, stopped={stopped}"
     );
 }
+
+#[test]
+fn two_tape_simulation_matches_automata_lib() {
+    let file: Value = serde_json::from_str(include_str!("fixtures/tm2.json")).unwrap();
+    let cases = file["cases"].as_array().unwrap();
+    assert!(cases.len() >= 50);
+
+    let (mut accepted, mut crashed, mut stopped) = (0usize, 0usize, 0usize);
+    for (n, case) in cases.iter().enumerate() {
+        let tm = Tm::from_json(&case["machine"].to_string()).unwrap();
+        assert_eq!(tm.tapes, 2);
+        for run in case["runs"].as_array().unwrap() {
+            let input = run["input"].as_str().unwrap();
+            let symbols = tm.input.tokenize(input).unwrap();
+            let budget = TmBudget {
+                max_steps: 200,
+                max_cells: 1_000,
+            };
+            let report = simulate_tm(&tm, &symbols, budget).unwrap();
+            let outcome = match run["outcome"].as_str().unwrap() {
+                "accepted" => {
+                    accepted += 1;
+                    TmOutcome::Accepted
+                }
+                "crashed" => {
+                    crashed += 1;
+                    TmOutcome::Crashed
+                }
+                "stopped" => {
+                    stopped += 1;
+                    TmOutcome::Stopped
+                }
+                other => panic!("unexpected fixture outcome {other}"),
+            };
+            assert_eq!(report.outcome, outcome, "case {n} input={input:?}");
+            assert_eq!(report.trace.len() as u64, run["steps"].as_u64().unwrap());
+            for (i, want) in run["tapes"].as_array().unwrap().iter().enumerate() {
+                let snap = &report.tapes[i];
+                let cells: Vec<Value> = snap
+                    .cells
+                    .iter()
+                    .map(|c| c.clone().map_or(Value::Null, Value::String))
+                    .collect();
+                assert_eq!(&Value::Array(cells), &want["cells"], "case {n} tape {i}");
+                assert_eq!(snap.head - snap.start, want["relHead"].as_i64().unwrap());
+            }
+        }
+    }
+    assert!(
+        accepted >= 20 && crashed >= 20 && stopped >= 20,
+        "coverage check: accepted={accepted}, crashed={crashed}, stopped={stopped}"
+    );
+}

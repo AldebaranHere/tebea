@@ -6,7 +6,7 @@
 	import type { TmCommand } from './tm-commands.ts';
 	import { TM_BLANK } from './tm-document.ts';
 	import type { TmDocument, TmMove } from './tm-document.ts';
-	import { tmRowCommands, tmRowsOf } from './tm-label.ts';
+	import { emptyTmRow, tmRowCommands, tmRowsOf } from './tm-label.ts';
 	import type { TmRow } from './tm-label.ts';
 
 	let {
@@ -34,16 +34,17 @@
 
 	const initialRows = untrack(() => tmRowsOf(doc, labeling.from, labeling.to));
 	let rows = $state<TmRow[]>(
-		untrack(() =>
-			initialRows.length > 0
-				? initialRows.map((r) => ({ ...r }))
-				: [{ read: '', write: '', move: 'R' }]
-		)
+		untrack(() => (initialRows.length > 0 ? initialRows : [emptyTmRow(doc.tapes)]))
 	);
 
 	let activeInput = $state<HTMLInputElement | null>(null);
 	let activeRowIndex = $state(0);
 	let activeFieldName = $state<'read' | 'write'>('read');
+	let activeTape = $state(0);
+
+	/** "Baca", or "Baca pita 2" when the machine has several tapes. */
+	const fieldName = (field: MessageKey, tape: number) =>
+		doc.tapes === 1 ? t(field) : t('tm_editor.tape_field', { field: t(field), n: tape + 1 });
 
 	const fromName = $derived(
 		doc.states.find((s) => s.id === labeling.from)?.name ?? `q${labeling.from}`
@@ -77,7 +78,7 @@
 
 	async function insertBlank(): Promise<void> {
 		const input = activeInput;
-		const r = rows[activeRowIndex];
+		const r = rows[activeRowIndex]?.tapes[activeTape];
 		if (!input || !r) return;
 		r[activeFieldName] = TM_BLANK;
 		input.focus();
@@ -86,10 +87,10 @@
 	}
 
 	function addRow(): void {
-		rows.push({ read: '', write: '', move: 'R' });
+		rows.push(emptyTmRow(doc.tapes));
 		void tick().then(() => {
-			const inputs = container.querySelectorAll<HTMLInputElement>('.row-inputs input');
-			const lastFirst = inputs[inputs.length - 2];
+			const inputs = container.querySelectorAll<HTMLInputElement>('.row:last-child input');
+			const lastFirst = inputs[0];
 			lastFirst?.focus();
 			lastFirst?.scrollIntoView({ block: 'nearest' });
 		});
@@ -115,6 +116,7 @@
 				baca.focus();
 				activeInput = baca;
 				activeRowIndex = targetIndex;
+				activeTape = 0;
 				activeFieldName = 'read';
 				return;
 			}
@@ -159,93 +161,111 @@
 	<div class="rows">
 		{#each rows as row, i (row)}
 			<div class="row">
-				<div class="row-inputs">
-					<label class="field">
-						<span class="field-head">{t('tm_editor.col_read')}</span>
-						<input
-							type="text"
-							enterkeyhint="done"
-							autocomplete="off"
-							autocapitalize="off"
-							spellcheck="false"
-							placeholder={TM_BLANK}
-							bind:value={row.read}
-							aria-label={t('tm_editor.field_label', { n: i + 1, field: t('tm_editor.col_read') })}
-							aria-invalid={refusalText !== null}
-							aria-describedby={refusalText !== null ? problemId : undefined}
-							onfocus={(e) => {
-								activeInput = e.currentTarget;
-								activeRowIndex = i;
-								activeFieldName = 'read';
-							}}
-							{onkeydown}
-						/>
-					</label>
-					<label class="field">
-						<span class="field-head">{t('tm_editor.col_write')}</span>
-						<input
-							type="text"
-							enterkeyhint="done"
-							autocomplete="off"
-							autocapitalize="off"
-							spellcheck="false"
-							placeholder={TM_BLANK}
-							bind:value={row.write}
-							aria-label={t('tm_editor.field_label', { n: i + 1, field: t('tm_editor.col_write') })}
-							aria-invalid={refusalText !== null}
-							aria-describedby={refusalText !== null ? problemId : undefined}
-							onfocus={(e) => {
-								activeInput = e.currentTarget;
-								activeRowIndex = i;
-								activeFieldName = 'write';
-							}}
-							{onkeydown}
-						/>
-					</label>
-				</div>
+				{#each row.tapes as tape, k (k)}
+					{#if doc.tapes > 1}
+						<span class="field-head">{t('tm_editor.tape_n', { n: k + 1 })}</span>
+					{/if}
+					<div class="row-inputs">
+						<label class="field">
+							<span class="field-head">{t('tm_editor.col_read')}</span>
+							<input
+								type="text"
+								enterkeyhint="done"
+								autocomplete="off"
+								autocapitalize="off"
+								spellcheck="false"
+								placeholder={TM_BLANK}
+								bind:value={tape.read}
+								aria-label={t('tm_editor.field_label', {
+									n: i + 1,
+									field: fieldName('tm_editor.col_read', k)
+								})}
+								aria-invalid={refusalText !== null}
+								aria-describedby={refusalText !== null ? problemId : undefined}
+								onfocus={(e) => {
+									activeInput = e.currentTarget;
+									activeRowIndex = i;
+									activeTape = k;
+									activeFieldName = 'read';
+								}}
+								{onkeydown}
+							/>
+						</label>
+						<label class="field">
+							<span class="field-head">{t('tm_editor.col_write')}</span>
+							<input
+								type="text"
+								enterkeyhint="done"
+								autocomplete="off"
+								autocapitalize="off"
+								spellcheck="false"
+								placeholder={TM_BLANK}
+								bind:value={tape.write}
+								aria-label={t('tm_editor.field_label', {
+									n: i + 1,
+									field: fieldName('tm_editor.col_write', k)
+								})}
+								aria-invalid={refusalText !== null}
+								aria-describedby={refusalText !== null ? problemId : undefined}
+								onfocus={(e) => {
+									activeInput = e.currentTarget;
+									activeRowIndex = i;
+									activeTape = k;
+									activeFieldName = 'write';
+								}}
+								{onkeydown}
+							/>
+						</label>
+					</div>
 
-				<div class="row-move">
-					<span class="field-head">{t('tm_editor.col_move')}</span>
-					<div
-						class="move-group"
-						role="group"
-						aria-label={t('tm_editor.field_label', { n: i + 1, field: t('tm_editor.col_move') })}
-					>
-						{#each MOVES as dir (dir)}
+					<div class="row-move">
+						<span class="field-head">{t('tm_editor.col_move')}</span>
+						<div
+							class="move-group"
+							role="group"
+							aria-label={t('tm_editor.field_label', {
+								n: i + 1,
+								field: fieldName('tm_editor.col_move', k)
+							})}
+						>
+							{#each MOVES as dir (dir)}
+								<button
+									type="button"
+									class="move-btn"
+									class:selected={tape.move === dir}
+									aria-pressed={tape.move === dir}
+									aria-label={t(MOVE_LABELS[dir])}
+									onmousedown={keep}
+									onclick={() => (tape.move = dir)}
+								>
+									{dir}
+								</button>
+							{/each}
+						</div>
+						{#if k === 0}
 							<button
 								type="button"
-								class="move-btn"
-								class:selected={row.move === dir}
-								aria-pressed={row.move === dir}
-								aria-label={t(MOVE_LABELS[dir])}
+								class="delete-btn"
+								aria-label={t('tm_editor.row_delete', { n: i + 1 })}
 								onmousedown={keep}
-								onclick={() => (row.move = dir)}
+								onclick={() => void deleteRow(i)}
 							>
-								{dir}
+								<svg
+									width="18"
+									height="18"
+									viewBox="0 0 24 24"
+									fill="none"
+									stroke="currentColor"
+									stroke-width="2"
+									aria-hidden="true"
+								>
+									<line x1="18" y1="6" x2="6" y2="18" />
+									<line x1="6" y1="6" x2="18" y2="18" />
+								</svg>
 							</button>
-						{/each}
+						{/if}
 					</div>
-					<button
-						type="button"
-						class="delete-btn"
-						aria-label={t('tm_editor.row_delete', { n: i + 1 })}
-						onmousedown={keep}
-						onclick={() => void deleteRow(i)}
-					>
-						<svg
-							width="18"
-							height="18"
-							viewBox="0 0 24 24"
-							fill="none"
-							stroke="currentColor"
-							stroke-width="2"
-							aria-hidden="true"
-						>
-							<line x1="18" y1="6" x2="6" y2="18" />
-							<line x1="6" y1="6" x2="18" y2="18" />
-						</svg>
-					</button>
-				</div>
+				{/each}
 			</div>
 		{/each}
 	</div>

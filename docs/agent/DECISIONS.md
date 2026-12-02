@@ -15,6 +15,15 @@ Format:
 
 ---
 
+## 2026-12-02 — The Turing mode is public
+
+- Decider: owner
+- Context: the one-tape and multi-tape editor is built, and the deadline is tonight.
+- Decision: the "Mesin Turing" item is enabled, and the mode is remembered like the other modes. The owner asked not to rerun the test suites locally first; CI is the check.
+- Alternatives considered: keeping the mode behind `?mode=tm`.
+- Reversible? yes
+- Affects: `WorkstationSwitcher.svelte`, `workstation-mode.ts`, `routes/sandbox/+page.svelte`, switcher and Turing browser tests
+
 ## 2026-12-02 — Macro notation is dropped
 
 - Decider: owner

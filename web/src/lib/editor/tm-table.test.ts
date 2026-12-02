@@ -4,7 +4,7 @@ import type { TmCommand } from './tm-commands.ts';
 import { tmDefinitionOf } from './tm-definition.ts';
 import { createTmDocument } from './tm-document.ts';
 import type { TmDocument } from './tm-document.ts';
-import { draftCommand, editRowCommand, symbolUseCount } from './tm-table.ts';
+import { draftCommand, editRowCommand, rowFields, symbolUseCount } from './tm-table.ts';
 
 function apply(doc: TmDocument, command: TmCommand): TmDocument {
 	const result = applyTmCommand(doc, command);
@@ -25,7 +25,8 @@ const base = apply(createTmDocument(), {
 	]
 });
 
-const fields = { from: 0, to: 1, read: '', write: '', move: 'R' as const };
+const tape = (read: string, write: string, move: 'L' | 'R' | 'S') => ({ read, write, move });
+const fields = { from: 0, to: 1, tapes: [tape('', '', 'R')] };
 
 describe('the rows of the Turing table', () => {
 	it('changes nothing when the fields are the row itself', () => {
@@ -33,7 +34,7 @@ describe('the rows of the Turing table', () => {
 	});
 
 	it('replaces a row in one command', () => {
-		const command = editRowCommand(base, 0, { ...fields, read: 'a', write: 'X', move: 'L' });
+		const command = editRowCommand(base, 0, { ...fields, tapes: [tape('a', 'X', 'L')] });
 		const next = apply(base, command!);
 		expect(next.transitions).toEqual([
 			{ from: 0, to: 1, actions: [{ read: 'a', write: 'X', move: 'L' }] }
@@ -41,7 +42,7 @@ describe('the rows of the Turing table', () => {
 	});
 
 	it('refuses a row that would merge with another one', () => {
-		const two = apply(base, draftCommand(base, { ...fields, read: 'a' })!);
+		const two = apply(base, draftCommand(base, { ...fields, tapes: [tape('a', '', 'R')] })!);
 		const result = applyTmCommand(two, editRowCommand(two, 1, fields)!);
 		expect(result.ok).toBe(false);
 		expect(two.transitions).toHaveLength(2);
@@ -53,7 +54,7 @@ describe('the rows of the Turing table', () => {
 	});
 
 	it('counts the transitions that use a symbol', () => {
-		const next = apply(base, draftCommand(base, { ...fields, read: 'a', write: 'a' })!);
+		const next = apply(base, draftCommand(base, { ...fields, tapes: [tape('a', 'a', 'R')] })!);
 		expect(symbolUseCount(next, 'a')).toBe(1);
 		expect(symbolUseCount(next, 'X')).toBe(0);
 	});
@@ -78,5 +79,25 @@ describe('the formal definition of a Turing machine', () => {
 		]);
 		expect(def.rejecting).toBe('{h}');
 		expect(def.transitions).toEqual(['((q0, ❑), (h, ❑, R))']);
+	});
+});
+
+describe('the table and the definition with several tapes', () => {
+	const two = apply(base, { type: 'setTapes', tapes: 2 });
+
+	it('edits the action of one tape and keeps the others', () => {
+		const row = rowFields(two, 0)!;
+		expect(row.tapes).toEqual([tape('', '', 'R'), tape('', '', 'S')]);
+		const next = apply(
+			two,
+			editRowCommand(two, 0, { ...row, tapes: [row.tapes[0]!, tape('X', 'a', 'L')] })!
+		);
+		expect(next.transitions[0]!.actions[1]).toEqual({ read: 'X', write: 'a', move: 'L' });
+		expect(next.transitions[0]!.actions[0]).toEqual({ read: null, write: null, move: 'R' });
+		expect(symbolUseCount(next, 'X')).toBe(1);
+	});
+
+	it('writes the tuples with every tape', () => {
+		expect(tmDefinitionOf(two).transitions).toEqual(['((q0, (❑, ❑)), (h, (❑, ❑), (R, S)))']);
 	});
 });

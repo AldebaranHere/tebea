@@ -1,5 +1,5 @@
 // Adapter turning a `TmDocument` into `DiagramInput` for `diagramGeometry`.
-// Mirrors `pda-diagram.ts`: formats each 1-tape transition as `a/b/R` (blank `❑`),
+// Mirrors `pda-diagram.ts`: formats each transition as `a/b/R`, or per tape for several (blank `❑`),
 // shows up to 3 lines per edge or 2 lines + `+ n lagi` when more than 3.
 import { TM_BLANK } from '../tm-document.ts';
 import type { TmDocument, TmTransitionEntry } from '../tm-document.ts';
@@ -9,41 +9,62 @@ const MAX_EDGE_LINES = 3;
 
 const glyph = (symbol: string | null): string => symbol ?? TM_BLANK;
 
-/** Formats one Turing transition as `read/write/move` (blank `❑`). */
+/**
+ * Every tape of a transition: `read/write/move` for one tape, `reads / writes / moves` for more
+ * (blank `❑`).
+ */
+export function tmFullLabel(transition: TmTransitionEntry): string {
+	const [reads, writes, moves] = [
+		transition.actions.map((a) => glyph(a.read)),
+		transition.actions.map((a) => glyph(a.write)),
+		transition.actions.map((a) => a.move)
+	].map((part) => part.join(','));
+	return transition.actions.length === 1
+		? `${reads}/${writes}/${moves}`
+		: `${reads} / ${writes} / ${moves}`;
+}
+
+/** The label on the diagram: from three tapes on only the reads fit (the table has the full row). */
 export function tmTransitionLabel(transition: TmTransitionEntry): string {
-	const a = transition.actions[0];
-	if (!a) return '';
-	return `${glyph(a.read)}/${glyph(a.write)}/${a.move}`;
+	if (transition.actions.length < 3) return tmFullLabel(transition);
+	return `${transition.actions.map((a) => glyph(a.read)).join(',')} / …`;
 }
 
 /** Text of all transitions between `from` and `to` in `doc.transitions` order, joined by `; `. */
 export function tmEdgeText(doc: TmDocument, from: number, to: number): string {
 	return doc.transitions
 		.filter((t) => t.from === from && t.to === to)
-		.map(tmTransitionLabel)
+		.map(tmFullLabel)
 		.join('; ');
 }
 
 /** Turns a `TmDocument` into a neutral `DiagramInput`. */
 export function tmDiagram(doc: TmDocument, more: (count: number) => string): DiagramInput {
-	const groups = new Map<string, { from: number; to: number; allLines: string[] }>();
+	const groups = new Map<
+		string,
+		{ from: number; to: number; allLines: string[]; full: string[] }
+	>();
 	for (const t of doc.transitions) {
 		const key = `${t.from}>${t.to}`;
 		const label = tmTransitionLabel(t);
+		const full = tmFullLabel(t);
 		const group = groups.get(key);
-		if (group) group.allLines.push(label);
-		else groups.set(key, { from: t.from, to: t.to, allLines: [label] });
+		if (group) {
+			group.allLines.push(label);
+			group.full.push(full);
+		} else groups.set(key, { from: t.from, to: t.to, allLines: [label], full: [full] });
 	}
 
 	const sortedGroups = [...groups.values()].sort((a, b) => a.from - b.from || a.to - b.to);
-	const edges: DiagramEdgeInput[] = sortedGroups.map(({ from, to, allLines }) => {
+	const edges: DiagramEdgeInput[] = sortedGroups.map(({ from, to, allLines, full }) => {
 		const overflow = allLines.length > MAX_EDGE_LINES;
 		const lines = !overflow ? allLines : [allLines[0]!, allLines[1]!, more(allLines.length - 2)];
 		return {
 			from,
 			to,
 			lines,
-			text: allLines.join('; '),
+			// An edge with one line is drawn from `text`; the other edges use it as their full name.
+			text: allLines.length === 1 ? allLines[0]! : full.join('; '),
 			...(overflow ? { overflow: true } : {})
 		};
 	});

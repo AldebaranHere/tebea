@@ -514,53 +514,91 @@ fn max_cells_clamping_and_input_byte_limit() {
     assert_eq!(ans["error"]["key"], "machine.limit_exceeded");
 }
 
+/// The two-tape copy machine of TM-M3: it copies the input from tape 1 to tape 2.
+const COPY: &str = r#"{"schemaVersion":1,"kind":"tm","tapes":2,"headStart":"blankBefore","inputAlphabet":["a","b"],"tapeAlphabet":["a","b"],"states":[0,1,2],"start":0,"halting":[2],"rejecting":[],"transitions":[
+{"from":0,"to":1,"actions":[{"read":null,"write":null,"move":"R"},{"read":null,"write":null,"move":"S"}]},
+{"from":1,"to":1,"actions":[{"read":"a","write":"a","move":"R"},{"read":null,"write":"a","move":"R"}]},
+{"from":1,"to":1,"actions":[{"read":"b","write":"b","move":"R"},{"read":null,"write":"b","move":"R"}]},
+{"from":1,"to":2,"actions":[{"read":null,"write":null,"move":"S"},{"read":null,"write":null,"move":"S"}]}]}"#;
+
+#[test]
+fn the_copy_machine_leaves_the_input_on_the_second_tape() {
+    let tm = Tm::from_json(COPY).unwrap();
+    let input = tm.input.tokenize("ab").unwrap();
+    let report = simulate_tm(&tm, &input, TmBudget::default()).unwrap();
+    assert_eq!(report.outcome, TmOutcome::Accepted);
+    assert_eq!(report.trace.len(), 4);
+    assert!(!report.clean);
+    let a = Some("a".to_owned());
+    let b = Some("b".to_owned());
+    assert_eq!(report.tapes.len(), 2);
+    assert_eq!(report.tapes[1].cells, vec![a, b, None]);
+    assert_eq!((report.tapes[1].start, report.tapes[1].head), (0, 2));
+
+    // `maxCells` is the width of one tape: tape 1 spans -1..=2, tape 2 spans 0..=2.
+    let budget = |max_cells| TmBudget {
+        max_steps: 100,
+        max_cells,
+    };
+    assert_eq!(
+        simulate_tm(&tm, &input, budget(4)).unwrap().outcome,
+        TmOutcome::Accepted
+    );
+    let narrow = simulate_tm(&tm, &input, budget(3)).unwrap();
+    assert_eq!(narrow.reason, Some(TmStopReason::MaxCells));
+}
+
 fn arb_tm_and_input() -> impl Strategy<Value = (Tm, Vec<SymbolId>)> {
     (
         prop_oneof![Just(HeadStart::BlankBefore), Just(HeadStart::FirstSymbol)],
+        1usize..=5,
         2usize..=5,
-        prop::collection::vec((0u32..5, 0u32..5, 0usize..3, 0usize..3, 0u8..3), 0..15),
+        prop::collection::vec(
+            (
+                0u32..5,
+                0u32..5,
+                prop::collection::vec((0usize..3, 0usize..3, 0u8..3), 5),
+            ),
+            0..40,
+        ),
         prop::collection::vec(0u16..2, 0..6),
     )
-        .prop_map(|(head_start, n_states, raw_edges, input)| {
+        .prop_map(|(head_start, tapes, n_states, raw_edges, input)| {
             let input_alpha = Alphabet::new(vec!["a".into(), "b".into()]).unwrap();
             let tape_alpha = Alphabet::new(vec!["a".into(), "b".into()]).unwrap();
             let states: Vec<StateId> = (0..n_states as u32).map(StateId).collect();
             let halting = vec![StateId((n_states - 1) as u32)];
-            // Build deterministic transitions (at most one per (from, read), none from halting)
+            let symbol = |n: usize| n.checked_sub(1).map(|i| SymbolId(i as u16));
+            // Build deterministic transitions (at most one per (from, reads), none from halting)
             let mut used = std::collections::HashSet::new();
             let mut transitions = Vec::new();
-            for (f, t, r, w, m) in raw_edges {
+            for (f, t, raw) in raw_edges {
                 let from = StateId(f % (n_states as u32));
                 if halting.contains(&from) {
                     continue;
                 }
                 let to = StateId(t % (n_states as u32));
-                let read = if r == 0 {
-                    None
-                } else {
-                    Some(SymbolId((r - 1) as u16))
-                };
-                if !used.insert((from, read)) {
+                let actions: Vec<TmAction> = raw
+                    .into_iter()
+                    .take(tapes)
+                    .map(|(r, w, m)| TmAction {
+                        read: symbol(r),
+                        write: symbol(w),
+                        dir: match m {
+                            0 => TmMove::L,
+                            1 => TmMove::R,
+                            _ => TmMove::S,
+                        },
+                    })
+                    .collect();
+                let reads: Vec<_> = actions.iter().map(|a| a.read).collect();
+                if !used.insert((from, reads)) {
                     continue;
                 }
-                let write = if w == 0 {
-                    None
-                } else {
-                    Some(SymbolId((w - 1) as u16))
-                };
-                let dir = match m {
-                    0 => TmMove::L,
-                    1 => TmMove::R,
-                    _ => TmMove::S,
-                };
-                transitions.push(TmTransition {
-                    from,
-                    to,
-                    actions: vec![TmAction { read, write, dir }],
-                });
+                transitions.push(TmTransition { from, to, actions });
             }
             let tm = Tm::new(
-                1,
+                tapes,
                 head_start,
                 input_alpha,
                 tape_alpha,
@@ -580,37 +618,42 @@ proptest! {
     #[test]
     fn replaying_trace_equals_final_tapes((tm, input) in arb_tm_and_input()) {
         let report = simulate_tm(&tm, &input, TmBudget { max_steps: 100, max_cells: 50 }).unwrap();
-        // Independently replay trace on a fresh BTreeMap tape
-        let mut cells: BTreeMap<i64, String> = BTreeMap::new();
+        // Independently replay the trace on fresh BTreeMap tapes
+        let mut cells: Vec<BTreeMap<i64, String>> = vec![BTreeMap::new(); tm.tapes];
         for (i, &sym) in input.iter().enumerate() {
-            cells.insert(i as i64, tm.input.name(sym).unwrap().to_owned());
+            cells[0].insert(i as i64, tm.input.name(sym).unwrap().to_owned());
         }
-        let mut head: i64 = match tm.head_start {
-            HeadStart::BlankBefore => -1,
-            HeadStart::FirstSymbol => 0,
-        };
+        let mut heads = vec![0i64; tm.tapes];
+        if tm.head_start == HeadStart::BlankBefore {
+            heads[0] = -1;
+        }
         let mut state = tm.start.unwrap();
         for step in &report.trace {
             let t = &tm.transitions[step.transition];
             prop_assert_eq!(t.from, state);
-            let expected_read = t.actions[0].read.map(|s| tm.tape.name(s).unwrap().to_owned());
-            prop_assert_eq!(cells.get(&head).cloned(), expected_read);
-            let ts = &step.tapes[0];
-            match &ts.written {
-                Some(w) => { cells.insert(head, w.clone()); }
-                None => { cells.remove(&head); }
+            prop_assert_eq!(step.tapes.len(), tm.tapes);
+            for (i, ts) in step.tapes.iter().enumerate() {
+                let expected = t.actions[i].read.map(|s| tm.tape.name(s).unwrap().to_owned());
+                prop_assert_eq!(cells[i].get(&heads[i]).cloned(), expected);
+                match &ts.written {
+                    Some(w) => { cells[i].insert(heads[i], w.clone()); }
+                    None => { cells[i].remove(&heads[i]); }
+                }
+                heads[i] = ts.head;
             }
-            head = ts.head;
             state = step.state;
         }
         prop_assert_eq!(state, report.state);
-        let snap = &report.tapes[0];
-        prop_assert_eq!(head, snap.head);
-        let min_idx = cells.keys().next().copied().map_or(head, |k| k.min(head));
-        let max_idx = cells.keys().next_back().copied().map_or(head, |k| k.max(head));
-        prop_assert_eq!(snap.start, min_idx);
-        let expected_cells: Vec<Option<String>> =
-            (min_idx..=max_idx).map(|i| cells.get(&i).cloned()).collect();
-        prop_assert_eq!(&snap.cells, &expected_cells);
+        prop_assert_eq!(report.tapes.len(), tm.tapes);
+        for (i, snap) in report.tapes.iter().enumerate() {
+            let head = heads[i];
+            prop_assert_eq!(head, snap.head);
+            let min_idx = cells[i].keys().next().copied().map_or(head, |k| k.min(head));
+            let max_idx = cells[i].keys().next_back().copied().map_or(head, |k| k.max(head));
+            prop_assert_eq!(snap.start, min_idx);
+            let expected: Vec<Option<String>> =
+                (min_idx..=max_idx).map(|c| cells[i].get(&c).cloned()).collect();
+            prop_assert_eq!(&snap.cells, &expected);
+        }
     }
 }

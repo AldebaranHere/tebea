@@ -32,7 +32,7 @@ fn check_tape_attr(node: Node, bad: &dyn Fn(&str, Node) -> Message) -> Result<()
     if let Some(raw) = node.attribute("tape") {
         let n: usize = raw.trim().parse().map_err(|_| bad("tape", node))?;
         if n != 1 {
-            return Err(Message::new("tm.unsupported_tapes").with("tapes", n));
+            return Err(Message::new("tm.jff_multitape_unsupported"));
         }
     }
     Ok(())
@@ -64,7 +64,7 @@ fn element_is_empty(node: Node) -> bool {
         .all(|c| !c.is_element() && c.text().is_none_or(|t| t.trim().is_empty()))
 }
 
-/// Reads a `.jff` file of type `turing` (one tape only).
+/// Reads a `.jff` file of type `turing` (one tape only; more tapes are refused).
 pub fn parse_tm_jff(xml: &str) -> Result<TmJff, Message> {
     let doc = parse_document(xml)?;
     let bad = |element: &str, node: Node| invalid_structure(&doc, element, node);
@@ -91,7 +91,7 @@ pub fn parse_tm_jff(xml: &str) -> Result<TmJff, Message> {
             .parse()
             .map_err(|_| bad("tapes", tapes_node))?;
         if n != 1 {
-            return Err(Message::new("tm.unsupported_tapes").with("tapes", n));
+            return Err(Message::new("tm.jff_multitape_unsupported"));
         }
     }
 
@@ -104,7 +104,7 @@ pub fn parse_tm_jff(xml: &str) -> Result<TmJff, Message> {
             .parse()
             .map_err(|_| bad("tapes", tapes_node))?;
         if n != 1 {
-            return Err(Message::new("tm.unsupported_tapes").with("tapes", n));
+            return Err(Message::new("tm.jff_multitape_unsupported"));
         }
     }
 
@@ -184,8 +184,7 @@ pub fn parse_tm_jff(xml: &str) -> Result<TmJff, Message> {
         let moves: Vec<Node> = children(node, "move").collect();
 
         if reads.len() > 1 || writes.len() > 1 || moves.len() > 1 {
-            let tapes = reads.len().max(writes.len()).max(moves.len());
-            return Err(Message::new("tm.unsupported_tapes").with("tapes", tapes));
+            return Err(Message::new("tm.jff_multitape_unsupported"));
         }
 
         let read_node = reads.first().copied().ok_or_else(|| bad("read", node))?;
@@ -314,7 +313,7 @@ fn write_transition(
 /// Writes a single-tape Turing machine as comment-free JFLAP `.jff` XML.
 pub fn to_tm_jff(tm: &Tm, layout: &[JffState]) -> Result<TmJffExport, Message> {
     if tm.tapes != 1 {
-        return Err(Message::new("tm.unsupported_tapes").with("tapes", tm.tapes));
+        return Err(Message::new("tm.jff_multitape_unsupported"));
     }
     if let Some(symbol) = tm.tape.names().iter().find(|n| n.chars().count() != 1) {
         return Err(Message::new("jff.symbol_not_single_character").with("symbol", symbol.as_str()));

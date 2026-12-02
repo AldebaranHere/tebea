@@ -94,7 +94,7 @@ fn import_turing_and_refusals() {
     let multi_tapes = r#"<?xml version="1.0"?><structure><type>turing</type><tapes>2</tapes><automaton/></structure>"#;
     assert_eq!(
         parse_tm_jff(multi_tapes).unwrap_err().key,
-        "tm.unsupported_tapes"
+        "tm.jff_multitape_unsupported"
     );
 
     // tape="2" attribute refused
@@ -105,7 +105,7 @@ fn import_turing_and_refusals() {
 </automaton></structure>"#;
     assert_eq!(
         parse_tm_jff(tape_attr).unwrap_err().key,
-        "tm.unsupported_tapes"
+        "tm.jff_multitape_unsupported"
     );
 
     // multi-char read/write refused
@@ -231,4 +231,12 @@ proptest! {
     fn arbitrary_xml_never_panics(s in ".*") {
         let _ = parse_tm_jff(&s);
     }
+}
+
+#[test]
+fn a_machine_with_two_tapes_is_not_exported() {
+    let json = r#"{"schemaVersion":1,"kind":"tm","tapes":2,"headStart":"blankBefore","inputAlphabet":[],"tapeAlphabet":[],"states":[],"start":null,"halting":[],"rejecting":[],"transitions":[]}"#;
+    let tm = engine_core::tm::Tm::from_json(json).unwrap();
+    let error = engine_core::tm_jff::to_tm_jff(&tm, &[]).unwrap_err();
+    assert_eq!(error.key, "tm.jff_multitape_unsupported");
 }

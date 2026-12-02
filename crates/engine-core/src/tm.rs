@@ -16,7 +16,7 @@ use std::collections::{HashSet, VecDeque};
 
 const SCHEMA_VERSION: u32 = 1;
 pub(crate) const BLANK_SYMBOL: &str = "❑";
-pub(crate) const MAX_TM_TAPES: usize = 1;
+pub(crate) const MAX_TM_TAPES: usize = 5;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
