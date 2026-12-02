@@ -51,13 +51,13 @@ pub struct PdaJff {
     pub states: Vec<JffState>,
 }
 
-fn limit_exceeded(what: &str, limit: usize) -> Message {
+pub(crate) fn limit_exceeded(what: &str, limit: usize) -> Message {
     Message::new("machine.limit_exceeded")
         .with("what", what)
         .with("limit", limit)
 }
 
-fn parse_document(xml: &str) -> Result<Document<'_>, Message> {
+pub(crate) fn parse_document(xml: &str) -> Result<Document<'_>, Message> {
     if xml.len() > MAX_JFF_BYTES {
         return Err(limit_exceeded("bytes", MAX_JFF_BYTES));
     }
@@ -74,7 +74,7 @@ fn parse_document(xml: &str) -> Result<Document<'_>, Message> {
     })
 }
 
-fn invalid_structure(doc: &Document, element: &str, node: Node) -> Message {
+pub(crate) fn invalid_structure(doc: &Document, element: &str, node: Node) -> Message {
     Message::new("jff.invalid_structure")
         .with("element", element)
         .with("line", doc.text_pos_at(node.range().start).row)
@@ -97,18 +97,21 @@ fn check_structure_and_type<'a, 'i>(
     child(root, "automaton").ok_or_else(|| invalid_structure(doc, "automaton", root))
 }
 
-fn child<'a, 'i>(node: Node<'a, 'i>, name: &str) -> Option<Node<'a, 'i>> {
+pub(crate) fn child<'a, 'i>(node: Node<'a, 'i>, name: &str) -> Option<Node<'a, 'i>> {
     node.children()
         .find(|c| c.is_element() && c.tag_name().name() == name)
 }
 
-fn children<'a, 'i>(node: Node<'a, 'i>, name: &'a str) -> impl Iterator<Item = Node<'a, 'i>> + 'a {
+pub(crate) fn children<'a, 'i>(
+    node: Node<'a, 'i>,
+    name: &'a str,
+) -> impl Iterator<Item = Node<'a, 'i>> + 'a {
     node.children()
         .filter(move |c| c.is_element() && c.tag_name().name() == name)
 }
 
 /// Reads a text element as `T`, or says which element is wrong.
-fn number<T: FromStr>(
+pub(crate) fn number<T: FromStr>(
     parent: Node,
     name: &str,
     bad: &dyn Fn(&str, Node) -> Message,
@@ -121,7 +124,11 @@ fn number<T: FromStr>(
         .map_err(|_| bad(name, node))
 }
 
-fn coordinate(node: Node, name: &str, bad: &dyn Fn(&str, Node) -> Message) -> Result<f64, Message> {
+pub(crate) fn coordinate(
+    node: Node,
+    name: &str,
+    bad: &dyn Fn(&str, Node) -> Message,
+) -> Result<f64, Message> {
     match child(node, name) {
         None => Ok(0.0),
         Some(c) => match c.text().unwrap_or("").trim().parse::<f64>() {
@@ -293,7 +300,7 @@ fn xml_char(c: char) -> bool {
 
 /// Escapes text for an element or an attribute. Characters that XML cannot hold become `?`, and
 /// tabs and line breaks in names become spaces.
-fn escape(text: &str) -> String {
+pub(crate) fn escape(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
     for c in text.chars() {
         match c {
@@ -310,7 +317,7 @@ fn escape(text: &str) -> String {
     out
 }
 
-fn write_states(
+pub(crate) fn write_states(
     out: &mut String,
     states: &[StateId],
     start: Option<StateId>,

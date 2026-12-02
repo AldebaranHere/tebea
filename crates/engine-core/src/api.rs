@@ -128,7 +128,7 @@ struct Failure<'a> {
 }
 
 /// Turns an answer into the envelope.
-fn finish<T: Serialize>(answer: Result<T, Message>) -> String {
+pub(crate) fn finish<T: Serialize>(answer: Result<T, Message>) -> String {
     let text = match &answer {
         Ok(value) => serde_json::to_string(&Success { ok: true, value }),
         Err(error) => serde_json::to_string(&Failure { ok: false, error }),
@@ -143,7 +143,7 @@ fn machine(text: &str) -> Result<Fsm, Message> {
     Fsm::from_json(text)
 }
 
-fn too_long(text: &str, what: &str, limit: usize) -> Result<(), Message> {
+pub(crate) fn too_long(text: &str, what: &str, limit: usize) -> Result<(), Message> {
     if text.len() > limit {
         return Err(limit_exceeded(what, limit));
     }
@@ -151,7 +151,7 @@ fn too_long(text: &str, what: &str, limit: usize) -> Result<(), Message> {
 }
 
 /// A budget from text. Missing or empty text means the defaults.
-fn budget<T: DeserializeOwned + Default>(text: Option<&str>) -> Result<T, Message> {
+pub(crate) fn budget<T: DeserializeOwned + Default>(text: Option<&str>) -> Result<T, Message> {
     let Some(text) = text.filter(|t| !t.trim().is_empty()) else {
         return Ok(T::default());
     };
