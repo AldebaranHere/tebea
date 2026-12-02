@@ -68,13 +68,13 @@ Status legend: `proposed` | `todo` | `in-progress` | `blocked` | `done` | `rejec
 
 ## Task TM-M3 — Multi-tape, 2 to 5
 
-**Status:** todo
+**Status:** in-progress
 **Owner:** worker
 **Branch:** `task/TM-M3-multitape`
 **Goal:** the same engine and screens for up to five tapes.
 **Scope (in):** `tapes` 1 to 5 in model, validation, simulation and document; tape count control; one tape row each; label and table per `tm-editor.md` E.
 **Non-goals (out):** multi-tape `.jff` (refused until the owner gives a sample).
-**Files expected to touch:** the files of TM-M1 and TM-M2.
+**Files expected to touch:** the files of TM-M1 and TM-M2, and `crates/engine-core/tests/fixtures/tm2.json`, `tools/gen_fixtures.py`, `web/src/lib/editor/tm-*`, `Tm*.svelte`, `diagram/tm-diagram.ts`, `i18n/tm-messages.ts`, `web/e2e/tm-*.spec.ts`, `docs/agent/reports/TM-M3.md`.
 **Design reference:** ADR 0073, `design/screens/tm-editor.md` E.
 **Acceptance criteria:**
 - AC1: counts 0 and 6 refused, 1 and 5 accepted; a wrong action count refused.
