@@ -17,6 +17,12 @@ use crate::pda::{Competition, PdaKind, PdaWire, PdaWireTransition};
 use crate::pda_cfg::{CfgVariable, PdaCfgStep, PdaToCfg};
 use crate::pda_rnf::{RnfResult, RnfStep};
 use crate::pda_simulate::{PdaBudget, PdaSimulation, PdaStep};
+use crate::tm::{HeadStart, TmKind, TmMove, TmWire, TmWireAction, TmWireTransition};
+use crate::tm_api::{self, TmStringOutcome};
+use crate::tm_jff::{TmJff, TmJffExport};
+use crate::tm_simulate::{
+    TmBudget, TmOutcome, TmSimulationReport, TmStep, TmStopReason, TmTapeSnapshot, TmTapeStep,
+};
 use crate::{
     Budget, Change, Compiled, Conversion, ConversionBudget, ConversionStep, Counterexample,
     Equivalence, EquivalenceBudget, FsmKind, FsmToRegexBudget, Intersection, Issue, Jff, JffState,
@@ -34,6 +40,8 @@ const A_STAR: &str = r#"{"schemaVersion":1,"kind":"dfsm","alphabet":["a","b"],"s
 const EVEN_MOD_4: &str = r#"{"schemaVersion":1,"kind":"dfsm","alphabet":["a","b"],"states":[0,1,2,3],"start":0,"accepting":[0,2],"transitions":[{"from":0,"on":"a","to":1},{"from":0,"on":"b","to":1},{"from":1,"on":"a","to":2},{"from":1,"on":"b","to":2},{"from":2,"on":"a","to":3},{"from":2,"on":"b","to":3},{"from":3,"on":"a","to":0},{"from":3,"on":"b","to":0}]}"#;
 const AB: &str = r#"["a","b"]"#;
 const JFF: &str = r#"<?xml version="1.0"?><structure><type>fa</type><automaton><state id="0" name="q0"><x>10.0</x><y>20.0</y><initial/></state><state id="1" name="q1"><x>30.0</x><y>20.0</y><final/></state><transition><from>0</from><to>1</to><read>ab</read></transition></automaton></structure>"#;
+const TM_A: &str = r#"{"schemaVersion":1,"kind":"tm","tapes":1,"headStart":"blankBefore","inputAlphabet":["a","b"],"tapeAlphabet":["a","b"],"states":[0,1,2,3],"start":0,"halting":[3],"rejecting":[],"transitions":[{"from":0,"to":1,"actions":[{"read":null,"write":null,"move":"R"}]},{"from":1,"to":1,"actions":[{"read":"a","write":"b","move":"R"}]},{"from":1,"to":1,"actions":[{"read":"b","write":"b","move":"R"}]},{"from":1,"to":2,"actions":[{"read":null,"write":null,"move":"L"}]},{"from":2,"to":2,"actions":[{"read":"b","write":"b","move":"L"}]},{"from":2,"to":3,"actions":[{"read":null,"write":null,"move":"S"}]}]}"#;
+const TM_JFF: &str = r#"<?xml version="1.0"?><structure><type>turing</type><automaton><state id="0" name="q0"><x>10.0</x><y>20.0</y><initial/></state><state id="1" name="q1"><x>30.0</x><y>20.0</y><final/></state><transition><from>0</from><to>1</to><read>a</read><write>b</write><move>R</move></transition></automaton></structure>"#;
 
 /// The answer of every API function, once as a success and, for some, as a stopped run or an
 /// error. Each sample is `(constant name, TypeScript type of the value, answer text)`.
@@ -215,6 +223,33 @@ fn samples() -> Vec<(&'static str, &'static str, String)> {
                 r##"{"schemaVersion":1,"kind":"ndpda","inputAlphabet":["a"],"stackAlphabet":["#"],"states":[0,1,2],"start":0,"accepting":[2],"transitions":[{"from":0,"read":null,"pop":[],"push":["#"],"to":1},{"from":1,"read":null,"pop":["#"],"push":[],"to":2}]}"##,
             ),
         ),
+        ("sampleLoadTm", "Tm", tm_api::load_tm(TM_A)),
+        (
+            "sampleValidateTm",
+            "Array<Issue>",
+            tm_api::validate_tm(TM_A),
+        ),
+        (
+            "sampleSimulateTm",
+            "TmSimulationReport",
+            tm_api::simulate_tm(TM_A, "ab", None),
+        ),
+        (
+            "sampleSimulateTmStopped",
+            "TmSimulationReport",
+            tm_api::simulate_tm(TM_A, "ab", tiny),
+        ),
+        (
+            "sampleSimulateTmMany",
+            "Array<TmStringOutcome>",
+            tm_api::simulate_tm_many(TM_A, r#"["ab","","c"]"#, None),
+        ),
+        ("sampleImportTmJff", "TmJff", tm_api::import_tm_jff(TM_JFF)),
+        (
+            "sampleExportTmJff",
+            "TmJffExport",
+            tm_api::export_tm_jff(TM_A, &layout),
+        ),
     ]
 }
 
@@ -297,6 +332,22 @@ pub fn declarations() -> String {
         CfgVariable,
         PdaCfgStep,
         PdaToCfg,
+        TmKind,
+        HeadStart,
+        TmMove,
+        TmWireAction,
+        TmWireTransition,
+        TmWire,
+        TmStopReason,
+        TmBudget,
+        TmOutcome,
+        TmTapeStep,
+        TmStep,
+        TmTapeSnapshot,
+        TmSimulationReport,
+        TmStringOutcome,
+        TmJff,
+        TmJffExport,
     );
 
     // The envelope of every API function (see `api`).

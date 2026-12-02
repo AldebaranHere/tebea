@@ -18,7 +18,8 @@ flowchart LR
 | Layer         | Where                | Rule                                                                                                                                                                                                               |
 | ------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `engine-core` | `crates/engine-core` | Pure Rust, no browser or OS code, no `unsafe`. Returns data and message keys, never sentences. Its `api` module is the API for the web app: text in, one JSON envelope out.                                        |
-| `engine-wasm` | `crates/engine-wasm` | Thin `wasm-bindgen` layer: one line for each function of `engine_core::api`.                                                                                                                                       |
+| `engine-wasm` | `crates/engine-wasm` | Thin `wasm-bindgen` layer: one line for each function of `engine_core::api`. |
+| `engine-tm-wasm` | `crates/engine-tm-wasm` | Second `wasm-bindgen` layer over `engine_core::tm_api` for Turing machines (ADR 0073), loaded in its own worker (`tm-worker.ts`) only by Turing code so `engine-wasm` stays unchanged. |
 | Engine client | `web/src/lib/engine` | Only `worker.ts` imports the WASM package (ESLint enforces it). The UI talks to the worker through `client.ts`, which is typed with `types.ts` (generated from the Rust types).                                    |
 | UI            | `web/src`            | SvelteKit, prerendered by `adapter-static`.                                                                                                                                                                        |
 | Content       | `content/`           | Questions and guides as plain files, compiled at build time.                                                                                                                                                       |
@@ -36,6 +37,7 @@ One WASM call for each user action. Every function takes text and returns one te
 | Regular expressions | `regexToFsm(text, alphabet, budget?)`, `fsmToRegex`, `simplify(text, alphabet, budget?)`, `simplifyViaMachine(text, alphabet, budget?)`          |
 | Closure             | `complement`, `union`, `intersection`, `xor`                                                                                                     |
 | JFLAP               | `importJff(xml)`, `exportJff(machine, layout)`                                                                                                   |
+| Turing (`engine-tm-wasm`) | `loadTm`, `validateTm`, `simulateTm(machine, input, budget?)`, `simulateTmMany(machine, inputs, budget?)`, `importTmJff(xml)`, `exportTmJff(machine, layout)`, `version` |
 | Other               | `version`                                                                                                                                        |
 
 - **Machines** are the machine file (`schemaVersion` 1). **Budgets** are partial JSON objects: a missing field keeps the default, and an unknown field is an error. The web client adds smaller budgets than the engine defaults (`WEB_BUDGETS` in `client.ts`) so that a cheap phone does not work for long.

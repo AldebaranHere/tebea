@@ -60,7 +60,7 @@ test.describe('workstation mode switcher - keyboard, mouse, and state', () => {
 		await expect(fsmOption).toBeFocused();
 	});
 
-	test('ArrowDown and ArrowUp navigate enabled items and wrap around', async ({ page }) => {
+	test('ArrowDown and ArrowUp navigate the items and wrap around', async ({ page }) => {
 		await page.setViewportSize({ width: 1280, height: 800 });
 		const trigger = await openSandbox(page);
 
@@ -69,76 +69,34 @@ test.describe('workstation mode switcher - keyboard, mouse, and state', () => {
 		const popover = page.locator('.switcher-popover[role="listbox"]');
 		await expect(popover).toBeVisible();
 
-		const enabledOptions = popover.locator('button.switcher-item[role="option"]');
-		await expect(enabledOptions).toHaveCount(4);
+		const options = popover.locator('button.switcher-item[role="option"]');
+		await expect(options).toHaveCount(5);
+		await expect(options.nth(0)).toBeFocused();
 
-		const optFsm = enabledOptions.nth(0); // Mesin FSM
-		const optPda = enabledOptions.nth(1); // Otomata Pushdown (PDA)
-		const optLanguage = enabledOptions.nth(2); // Bahasa & Enumerasi
-		const optGrammar = enabledOptions.nth(3); // Tata Bahasa (CFG & CNF)
+		// ArrowDown goes through every item and wraps to the first
+		for (const next of [1, 2, 3, 4, 0]) {
+			await page.keyboard.press('ArrowDown');
+			await expect(options.nth(next)).toBeFocused();
+		}
 
-		await expect(optFsm).toBeFocused();
-
-		// ArrowDown moves to PDA
-		await page.keyboard.press('ArrowDown');
-		await expect(optPda).toBeFocused();
-
-		// ArrowDown moves to Language
-		await page.keyboard.press('ArrowDown');
-		await expect(optLanguage).toBeFocused();
-
-		// ArrowDown moves to Grammar
-		await page.keyboard.press('ArrowDown');
-		await expect(optGrammar).toBeFocused();
-
-		// ArrowDown wraps to FSM
-		await page.keyboard.press('ArrowDown');
-		await expect(optFsm).toBeFocused();
-
-		// ArrowUp wraps backwards to Grammar
-		await page.keyboard.press('ArrowUp');
-		await expect(optGrammar).toBeFocused();
-
-		// ArrowUp moves to Language
-		await page.keyboard.press('ArrowUp');
-		await expect(optLanguage).toBeFocused();
-
-		// ArrowUp moves to PDA
-		await page.keyboard.press('ArrowUp');
-		await expect(optPda).toBeFocused();
-
-		// ArrowUp moves to FSM
-		await page.keyboard.press('ArrowUp');
-		await expect(optFsm).toBeFocused();
+		// ArrowUp goes back through every item and wraps to the first
+		for (const next of [4, 3, 2, 1, 0]) {
+			await page.keyboard.press('ArrowUp');
+			await expect(options.nth(next)).toBeFocused();
+		}
 	});
 
-	test('disabled item (TM) is never focused and clicking it does nothing', async ({ page }) => {
+	test('the Turing item opens the Turing mode', async ({ page }) => {
 		await page.setViewportSize({ width: 1280, height: 800 });
 		const trigger = await openSandbox(page);
 
 		await trigger.click();
 		const popover = page.locator('.switcher-popover[role="listbox"]');
-		await expect(popover).toBeVisible();
+		await expect(popover.locator('.switcher-item.disabled')).toHaveCount(0);
+		await popover.getByRole('option', { name: 'Mesin Turing (TM)' }).click();
 
-		const disabledItems = popover.locator('.switcher-item.disabled');
-		await expect(disabledItems).toHaveCount(1);
-
-		// Disabled item has aria-disabled="true"
-		await expect(disabledItems.nth(0)).toHaveAttribute('aria-disabled', 'true');
-
-		// ArrowDown moves through enabled items only, skipping disabled item
-		const optFsm = popover.locator('button.switcher-item[role="option"]').nth(0);
-		const optPda = popover.locator('button.switcher-item[role="option"]').nth(1);
-		await expect(optFsm).toBeFocused();
-		await page.keyboard.press('ArrowDown');
-		await expect(optPda).toBeFocused();
-
-		// Disabled item should not be focused
-		await expect(disabledItems.nth(0)).not.toBeFocused();
-
-		// Clicking disabled item does nothing: popover remains open and mode does not change
-		await disabledItems.nth(0).click({ force: true });
-		await expect(popover).toBeVisible();
+		await expect(trigger).toContainText('Mesin Turing (TM)');
+		await expect(page).toHaveURL(/mode=tm/);
 		await expect(page.locator('.editor[data-ready]')).toBeVisible();
 	});
 
@@ -292,7 +250,7 @@ test.describe('workstation mode switcher - phone targets and responsive layout',
 
 		const allItems = popover.locator('.switcher-item');
 		const itemCount = await allItems.count();
-		expect(itemCount).toBe(5); // 4 enabled + 1 disabled
+		expect(itemCount).toBe(5);
 
 		for (let i = 0; i < itemCount; i++) {
 			const itemBox = (await allItems.nth(i).boundingBox())!;

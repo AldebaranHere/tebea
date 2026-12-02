@@ -1,5 +1,3 @@
-TODO(owner): sections 1 and 2 describe the prototype for tebea; rewrite them for tebea
-
 # Claude / Planner
 
 You are the PLANNER on a two-agent team. Read `AGENTS.md` first, in full.
@@ -24,49 +22,54 @@ The project rules start below the line. They are the rules of the whole reposito
 
 - Sections 1 to 9 and 11 apply to the planner and to the worker.
 - Section 10 ("How to work in this repo") is the procedure of the worker. In the team setup, the human names a task, the planner writes it into `docs/agent/PLAN.md`, the worker does it, and the planner reviews it.
-- `MD_FILES/` and `REFERENCES/` are private. They live on the owner's laptop and are git-ignored. Read them, but never copy their text into a commit.
+- `REFERENCES/`, when the owner provides it, is private and git-ignored. Read it, but never copy its text into a commit.
 - Where `AGENTS.md` and the project rules differ, the project rules win, and the planner logs the difference in `docs/agent/DECISIONS.md`.
 
 ---
 
 # CLAUDE.md
 
-Instructions for Claude Code in this repository. Read this file and `MD_FILES/ROADMAP.md` at the start of every session.
+Instructions for Claude Code in this repository. Read this file and `docs/agent/PLAN.md` at the start of every session.
 
 ## 1. What we are building
 
-A free, open-source web tool for learning finite state machines, in **Indonesian first**, for Theory of Computation (ToC) students at any Indonesian computer science program. First users: Fasilkom UI students (course textbook: Elaine Rich, *Automata, Computability and Complexity*). It is also a portfolio project, but the quality of the website comes first.
+**Tebea** is a free, open-source, **Indonesian-first** web platform for learning Theory of Computation (starting with finite state machines), built for Computer Science / Informatics students and lecturers across Indonesia.
 
-v1 scope (see `MD_FILES/ROADMAP.md`): DFSM and NDFSM (with ε), simulation with traces, NDFSM → DFSM, minimization, equivalence with witness strings, regex → NDFSM, FSM → regex (state elimination), practice questions with feedback, and guides.
+**Competition target (SEVENT X — Website Category):**
+Tebea is engineered to win SEVENT X under the theme *"Tech for Society: Building Smart, Scalable and Intuitive Solutions"* / *"Developing Sustainable Tech Solutions for Society"*, directly addressing **SDG 4: Quality Education**.
 
-**Priorities:** quality over deadline (the launch target is about 1 February 2027; a week early or late is fine). v1 comes first; topics beyond v1 follow in course order (see `MD_FILES/VISION.md`).
+- **Problem urgency (15%):** Theory of Computation is a core, high-failure CS course across Indonesian universities, yet existing tools (such as JFLAP) are legacy desktop Java apps: English-only, unusable on phones, hard to install, and opaque (pass/fail without showing *why* a machine is wrong).
+- **Smart (20% Innovation + 25% Theme):** A real formal-methods engine in the browser—step-by-step simulation traces, NDFSM → DFSM, minimization, regex ↔ FSM conversions, and automated **equivalence checking with counterexample witness strings**—not a static quiz app.
+- **Scalable & Sustainable (25% Theme):** 100% client-side Rust → WebAssembly engine inside a static, offline-first PWA. Zero backend and zero running cost mean Tebea scales from 10 to 100,000+ Indonesian students with no server bills and continues operating sustainably after the competition.
+- **Intuitive & Accessible (10% UI/UX + Website core):** Zero-login entry with instant examples ("Coba contoh"), three synchronized views (diagram, transition table, formal definition), mobile-first touch controls, and full keyboard/screen-reader accessibility.
 
-The site has three sections that share one editor and one engine:
+**MVP scope:** DFSM and NDFSM (with ε), step-by-step simulation with traces, NDFSM → DFSM, minimization, equivalence checking with witness strings, regex → NDFSM, FSM → regex (state elimination), interactive practice questions with diagnostic feedback, and Indonesian guides. Course methods follow standard Indonesian ToC curricula (Elaine Rich, *Automata, Computability and Complexity*, and Michael Sipser as secondary reference).
 
-- **Sandbox** — free building, simulation, conversions, "compare with" a regex or a machine.
-- **Soal** (questions) — build to a spec; get structure checks, a verdict, and wrong-string lists.
-- **Panduan** (guides) — Indonesian guides on design patterns; examples open in the editor.
+The site has three sections sharing one editor and one engine:
 
-**Out of scope until the human says otherwise:** AI features, accounts, a backend server, classrooms, payments, analytics that track individuals.
+- **Sandbox** — free building, step-by-step simulation, conversions, and "compare with" a regex or another machine.
+- **Soal** (questions) — build a machine to spec; receive structural checks, a verdict, and concrete counterexample strings.
+- **Panduan** (guides) — Indonesian guides on automata design patterns with runnable examples that open directly in the editor.
 
-**Course scope (decided by the owner on 2026-10-27):** in the end Tebea provides everything that the Theory of Computation course at Fasilkom UI needs: regular grammars, context-free grammars, pushdown automata, Turing machines, the pumping tools and decidability, after the finite-state v1. v1 still comes first, and each new topic is a task in `MD_FILES/ROADMAP.md` that the human names (its "Later" list gives the order, which follows the slides). Until the human names such a task, do not start it, but keep the engine, the document formats and the editor open for it: versioned plain data, edits as commands, no browser code in the engine.
+**Priorities:** **Ship a rock-solid, live-deployed MVP early.** SEVENT X uses submission time as a tiebreaker and weights working functionality, clean code, architecture, and live deployment at 30% (plus 15% live simulation in the Final). Every milestone must leave the production site working end-to-end. Topics beyond the finite-state MVP (regular/context-free grammars, pushdown automata, Turing machines, pumping tools, decidability) remain strictly post-MVP unless explicitly scheduled by the owner, though data formats and engine boundaries stay extensible for them.
 
-**Keep the door open for a lecturer mode (possible v2):** do not build it now, but avoid choices that would force a big refactor later. Keep machine and question formats versioned and plain data, edits as command objects, and the engine free of browser code.
+**Out of scope until the human says otherwise:** AI features, user accounts, a backend server, classrooms, payments, or any analytics that track individuals.
+
+**Keep the door open for future growth (post-competition / v2):** do not build a lecturer mode or extra automata families yet, but keep machine and question formats versioned plain data, edits as command objects, and `engine-core` free of browser code.
 
 ## 2. Non-negotiable principles
 
-1. **Code is a cost.** Every line must earn its place. Prefer deleting, fixing and simplifying over adding. Do not add a feature, abstraction or dependency that the current task does not need.
-2. **Correctness first in the engine.** A wrong answer from the engine destroys trust. Engine changes need tests that prove them.
-3. **Fast on cheap phones.** Assume a mid-range Android phone on mobile data. Respect the performance budgets in section 7.
-4. **No account, no tracking.** Everything works in the browser and saves on the device. No cookies, no third-party trackers, no fingerprinting.
-5. **Indonesian first.** Every user-facing string goes through i18n. Default locale `id`, second locale `en`.
-6. **The engine never produces sentences.** It returns data and message keys with parameters. The UI turns keys into text.
-7. **Teach patterns, not homework answers.** Never add content that solves current Fasilkom UI homework.
-8. **Open source, AGPL-3.0.** Never copy code from JFLAP (its license forbids charging for derived work). Reading and writing the `.jff` file format is allowed.
-9. **Zero running cost.** v1 is a static site: no backend, no database, no paid service, no API key. Everything must run on free tiers (Cloudflare static hosting, GitHub Actions for a public repo). Never add a dependency or service that needs payment, a credit card, or a server. If a task seems to need one, stop and ask the human.
-10. **Small, swappable pieces.** Prefer small libraries over large all-in-one frameworks or runtimes. Keep the core simple and in one place; split it only when measurements show a need.
+1. **Always deployable, always demo-ready.** The main/live URL must stay active, fast, and crash-free at all times. Every core flow must work in a 5-minute live demo with zero setup, zero login walls, and preloaded examples ready in one click.
+2. **Correctness first, backed by evidence.** A wrong answer destroys educational trust and fails technical Q&A. Every engine algorithm requires textbook unit tests, property tests (`proptest`), and differential checks—giving the team concrete verification data to defend in the Final Q&A.
+3. **Clean, judge-readable public code.** The GitHub repository is public and evaluated directly. Code is a cost: every line, module, and dependency must earn its place. Prefer deleting, fixing, and simplifying over adding speculative abstractions.
+4. **Responsive and accessible by default.** Assume a mid-range Android phone on mobile data as well as a desktop judge. Meet the Lighthouse and bundle budgets in section 7, enforce 44 × 44 px touch targets, keyboard navigation, and axe-clean accessibility (the transition table serves as the accessible counterpart to the SVG diagram).
+5. **Strict originality and clean licensing.** Open source under **AGPL-3.0**. All code, questions, guides, and examples must be 100% original work created for this project—never copy code from JFLAP (reading/writing `.jff` files is allowed) and never copy or paraphrase university homework or exams.
+6. **Indonesian first (SDG 4 accessibility).** Every user-facing string goes through i18n with default locale `id` (clear, proper Indonesian) and second locale `en`. Terminology follows `docs/glossary.md`.
+7. **The engine never produces sentences.** `engine-core` returns structured data and message keys with parameters; the UI renders localized, calm, pedagogical copy.
+8. **Zero running cost, zero tracking, offline-first.** Everything runs locally in the browser and persists to IndexedDB; sharing uses compressed URL fragments (`#`). No backend, no database, no paid API, no cookies, no user tracking—guaranteeing long-term sustainability on free static hosting.
+9. **Small, swappable pieces.** Prefer focused, audited libraries over heavy all-in-one frameworks. Keep the core simple and cohesive; split only when measurements prove a need.
 
-These principles follow the Lichess philosophy: free forever with no ads or tracking, open source with a share-alike license, code treated as a cost, extreme efficiency, light and fast frontend, and a community that can contribute (questions and guides are plain files added by pull request).
+These principles follow the Lichess philosophy: free forever with no ads or tracking, open source with a share-alike license, extreme client-side efficiency, and plain-file community contributions (questions and guides via pull request) so the platform stays sustainable long after SEVENT X.
 
 ## 3. Decided stack
 
@@ -94,12 +97,12 @@ Change these only when the human approves it in this file first.
 ```
 /
 ├── CLAUDE.md, README.md, LICENSE (AGPL-3.0), CONTRIBUTING.md
-├── MD_FILES/        private planning notes (ROADMAP.md, COMPETITORS.md, LIGHTHOUSE1.md); git-ignored, never public
-├── REFERENCES/      private textbooks and course files; git-ignored, never public
+├── REFERENCES/      private textbooks and course files, if any; git-ignored, never public
 ├── docs/            ARCHITECTURE.md, glossary.md, notation.md, decisions/ (ADRs)
 ├── crates/
 │   ├── engine-core/ pure Rust: model, algorithms, traces, tests, benches
-│   └── engine-wasm/ thin wasm-bindgen layer over engine-core
+│   ├── engine-wasm/ thin wasm-bindgen layer over engine-core
+│   └── engine-tm-wasm/ the same for Turing machines: a second WASM module, loaded only in the Turing mode
 ├── web/             SvelteKit app
 │   ├── src/lib/engine/   worker + typed client for the WASM engine
 │   ├── src/lib/editor/   diagram, table and formal-definition views
@@ -185,7 +188,7 @@ Rules that keep the budgets:
 
 ## 10. How to work in this repo
 
-1. The human names one task from `MD_FILES/ROADMAP.md` (for example "do E3"). Work only on that task.
+1. The human names one task from `docs/agent/PLAN.md`. Work only on that task.
 2. **Plan first.** Read the relevant code, then state the plan, the files you will touch and the tests you will write. Wait for approval on anything that changes a decision in this file. For low-risk tasks (docs only, tests only, small refactors with no behavior change) the plan may be five lines, and no risk analysis is needed unless the human asks for one.
 3. Write tests first, then code. Keep the change small.
 4. Run all checks before you finish:
@@ -194,7 +197,7 @@ Rules that keep the budgets:
    - in `web/`: `pnpm lint && pnpm check && pnpm test && pnpm build`
    - Lighthouse CI and Playwright when UI changes
 5. One task = one branch = one pull request, with Conventional Commit messages (`feat(engine): …`, `fix(editor): …`). Write the title, the description and the commit messages by Google's guide for change descriptions (https://google.github.io/eng-practices/review/developer/cl-descriptions.html): the first line is a short imperative sentence that stands alone (`feat(editor): add a conversion tab`), and the body says the problem, why this approach, what is left out, and the context that a reader needs without following a link.
-6. In the same PR, tick the task in `MD_FILES/ROADMAP.md` and update docs if behavior changed.
+6. In the same PR, update the task status in `docs/agent/PLAN.md` and update docs if behavior changed.
 7. Record any significant decision as a short ADR in `docs/decisions/`.
 
 **Ask the human instead of guessing** when: a textbook method or notation is unclear; an Indonesian term is missing; a task needs a new dependency; a budget would be raised; scope seems to grow beyond the task.
@@ -203,9 +206,9 @@ Rules that keep the budgets:
 
 ## 11. Definition of done
 
-- Acceptance criteria in `MD_FILES/ROADMAP.md` are met.
+- Acceptance criteria in `docs/agent/PLAN.md` are met.
 - Tests cover the change; all checks and CI pass.
 - Budgets hold.
 - New strings exist in `id` and `en`.
-- Docs and `MD_FILES/ROADMAP.md` are updated.
+- Docs and `docs/agent/PLAN.md` are updated.
 - The diff is small enough for the human to review in one sitting.

@@ -5,8 +5,8 @@
 // stays open; a file that opens closes the list and clears an older failure.
 import type { MachineDocument } from '../editor/document.ts';
 import { engine } from '../engine/client.ts';
-import { id as idMessages } from '../i18n/id.ts';
 import type { MessageKey } from '../i18n/id.ts';
+import { hasMessage } from '../i18n/translate.ts';
 import type { Problem } from '../storage/library.ts';
 import { createPdaMachine } from '../storage/pda-work.ts';
 import type { MachineStore } from '../storage/store.ts';
@@ -31,6 +31,8 @@ export interface OpenFromFileContext {
 		problem: Problem | null;
 		hide: () => void;
 		openDocument: (doc: MachineDocument) => Promise<Problem | null>;
+		/** Set by the Turing workstation: opens a Turing record by id. */
+		tm?: { open: (id: string) => Promise<Problem | null> } | null;
 	};
 	mode: () => WorkstationMode;
 	selectMode: (mode: WorkstationMode) => Promise<void>;
@@ -40,17 +42,21 @@ export interface OpenFromFileContext {
 	untitled: string;
 }
 
-const known = (key: string) => Object.hasOwn(idMessages, key);
-
-/** A key that `known` found in the shared dictionary, as the type `t` takes. Safe by that check. */
+/** A key that `hasMessage` found (shared, or of a loaded mode), as the type `t` takes. */
 const asMessageKey = (key: string): MessageKey => key as MessageKey;
 
-/** Why a file was refused: its own words when the shared dictionary has them, else the calm "cannot". */
+/** Why a file was refused: its own words when a loaded dictionary has them, else the calm "cannot". */
 function problemOf(error: { key: string; params: Record<string, string | number> }): Problem {
-	return known(error.key)
+	return hasMessage(error.key)
 		? { key: error.key, params: error.params }
 		: { key: 'import.unreadable', params: {} };
 }
+
+/** The notes of an opened file that have words. */
+const shownNotes = (notes: readonly { key: string; params: Notice['params'] }[]): Notice[] =>
+	notes
+		.filter((note) => hasMessage(note.key))
+		.map((note) => ({ key: asMessageKey(note.key), params: note.params }));
 
 async function openFsm(file: ImportFile, context: OpenFromFileContext): Promise<void> {
 	const result = await openFile(file, engine);
@@ -61,12 +67,8 @@ async function openFsm(file: ImportFile, context: OpenFromFileContext): Promise<
 	const { doc, notes } = result.value;
 	const problem = await context.library.openDocument(doc);
 	if (problem) return;
-	context.notes(
-		notes
-			.filter((note) => known(note.key))
-			.map((note) => ({ key: asMessageKey(note.key), params: note.params }))
-	);
-	if (context.mode() === 'pda') await context.selectMode('fsm');
+	context.notes(shownNotes(notes));
+	if (context.mode() === 'pda' || context.mode() === 'tm') await context.selectMode('fsm');
 	context.notice({ key: 'import.opened', params: { title: doc.title || context.untitled } });
 }
 
@@ -98,8 +100,45 @@ async function openPda(file: ImportFile, context: OpenFromFileContext): Promise<
 	context.notice({ key: 'import.opened', params: { title: doc.title || context.untitled } });
 }
 
-/** Opens the chosen file: a PDA file in the PDA mode as a new record, anything else as an FSM file. */
+/**
+ * A Turing file, asked for in the Turing mode only: a new record, opened by the workstation. Returns
+ * false when the file is not a Turing file. The Turing code and its engine are imported here, so no
+ * other mode ever asks for them.
+ */
+async function openedAsTm(file: ImportFile, context: OpenFromFileContext): Promise<boolean> {
+	const files = await import('./tm-files.ts');
+	if (!(await files.isTmFile(file))) return false;
+	const { tmEngine } = await import('../engine/tm-client.ts');
+	const result = await files.openTmFile(file, tmEngine);
+	if (!result.ok) {
+		context.library.problem = problemOf(result.error);
+		return true;
+	}
+	const { doc, notes } = result.value;
+	const { createTmMachine } = await import('../storage/tm-work.ts');
+	const store = context.library.store;
+	let problem: Problem | null = { key: 'storage.failed', params: {} };
+	try {
+		if (store && context.library.tm) {
+			problem = await context.library.tm.open((await createTmMachine(store, doc)).id);
+		}
+	} catch {
+		// The refused write is told below.
+	}
+	context.library.problem = problem;
+	if (problem) return true;
+	context.library.hide();
+	context.notes(shownNotes(notes));
+	context.notice({ key: 'import.opened', params: { title: doc.title || context.untitled } });
+	return true;
+}
+
+/**
+ * Opens the chosen file: in the Turing mode a Turing file as a new record; a PDA file in the PDA
+ * mode as a new record; anything else as an FSM file (which refuses a Turing file elsewhere).
+ */
 export async function openFromFile(file: ImportFile, context: OpenFromFileContext): Promise<void> {
+	if (context.mode() === 'tm' && (await openedAsTm(file, context))) return;
 	if (await isPdaFile(file)) return openPda(file, context);
 	return openFsm(file, context);
 }

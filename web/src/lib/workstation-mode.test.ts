@@ -18,8 +18,13 @@ describe('readMode', () => {
 		// ('?mode=', 'language') -> 'language'
 		expect(readMode('?mode=', 'language')).toBe('language');
 
-		// ('', 'tm') -> 'fsm'
-		expect(readMode('', 'tm')).toBe('fsm');
+		// ('', 'tm') -> 'tm' (restored from saved)
+		expect(readMode('', 'tm')).toBe('tm');
+
+		// ('?mode=tm', null) and ('?mode=tm', 'pda') -> 'tm' (query wins)
+		expect(readMode('?mode=tm', null)).toBe('tm');
+		expect(readMode('?mode=tm', 'pda')).toBe('tm');
+		expect(readMode('?mode=TM', null)).toBe('fsm');
 
 		// ('', null) -> 'fsm'
 		expect(readMode('', null)).toBe('fsm');
@@ -40,7 +45,7 @@ describe('readMode', () => {
 		}
 	});
 
-	it('never throws and always returns one of the four modes on random strings', () => {
+	it('never throws and always returns a known mode on random strings', () => {
 		const chars = [
 			'a',
 			'b',

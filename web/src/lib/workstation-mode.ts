@@ -1,9 +1,15 @@
 // Workstation mode definitions and query/storage reader.
 // See docs/agent/PLAN.md (Task T-057).
 
-export type WorkstationMode = 'fsm' | 'pda' | 'language' | 'grammar';
+export type WorkstationMode = 'fsm' | 'pda' | 'language' | 'grammar' | 'tm';
 
-export const WORKSTATION_MODES: readonly WorkstationMode[] = ['fsm', 'pda', 'language', 'grammar'];
+export const WORKSTATION_MODES: readonly WorkstationMode[] = [
+	'fsm',
+	'pda',
+	'tm',
+	'language',
+	'grammar'
+];
 
 function isWorkstationMode(val: unknown): val is WorkstationMode {
 	return typeof val === 'string' && (WORKSTATION_MODES as readonly string[]).includes(val);

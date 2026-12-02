@@ -13,6 +13,8 @@ roxmltree = "=0.21.1"
 ts-rs = { version = "=12.0.1", optional = true, default-features = false, features = ["serde-compat", "no-serde-warnings"] }
 
 [features]
+default = ["tm"]
+tm = []
 ts = ["dep:ts-rs"]
 
 [dev-dependencies]

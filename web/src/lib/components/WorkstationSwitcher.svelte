@@ -39,7 +39,7 @@
 			items: [
 				{ id: 'fsm', mode: 'fsm', labelKey: 'sandbox.mode_fsm' },
 				{ id: 'pda', mode: 'pda', labelKey: 'sandbox.mode_pda' },
-				{ id: 'tm', labelKey: 'sandbox.mode_tm', disabled: true }
+				{ id: 'tm', mode: 'tm', labelKey: 'sandbox.mode_tm' }
 			]
 		},
 		{
@@ -60,6 +60,8 @@
 				return t('sandbox.mode_grammar');
 			case 'pda':
 				return t('sandbox.mode_pda');
+			case 'tm':
+				return t('sandbox.mode_tm');
 			case 'fsm':
 			default:
 				return t('sandbox.mode_fsm');

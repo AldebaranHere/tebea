@@ -12,6 +12,10 @@ import type { MachineStore } from '../storage/store.ts';
 import type { Problem } from '../storage/library.ts';
 import type { OpenFromFileContext } from './open-from-file.ts';
 import { openFromFile } from './open-from-file.ts';
+import '../i18n/tm-messages.ts';
+import { serializeTmDocument } from '../editor/tm-document.ts';
+import { aToBSample } from '../editor/tm-samples.ts';
+import { isTmRecord } from '../storage/store.ts';
 import { FILE_BYTE_LIMIT } from './open-file.ts';
 
 const engineMock = vi.hoisted(() => ({
@@ -20,6 +24,8 @@ const engineMock = vi.hoisted(() => ({
 	exportPdaJff: vi.fn()
 }));
 vi.mock('../engine/client.ts', () => ({ engine: engineMock }));
+const tmImport = vi.hoisted(() => vi.fn());
+vi.mock('../engine/tm-client.ts', () => ({ tmEngine: { importTmJff: tmImport } }));
 
 const pdaJffText = `<structure><type>pda</type><automaton><state id="0" name="q0"><initial/></state></automaton></structure>`;
 const fsmJffText = `<structure><type>fa</type><automaton/></structure>`;
@@ -275,5 +281,58 @@ describe('openFromFile: a refusal writes nothing (F4)', () => {
 		expect(selectMode).not.toHaveBeenCalled();
 		expect(requestPda).not.toHaveBeenCalled();
 		expect(notice).not.toHaveBeenCalled();
+	});
+});
+
+describe('openFromFile: a Turing file (TM-M2b AC2)', () => {
+	const tmFile = () => file('m.json', serializeTmDocument(aToBSample()));
+
+	it('in the Turing mode makes one Turing record and opens it', async () => {
+		const store = createMemoryStore();
+		const open = vi.fn(async (): Promise<Problem | null> => null);
+		const library = { ...fakeLibrary(store), tm: { open } };
+		const { context, selectMode, notice } = fakeContext(library, 'tm');
+
+		await openFromFile(tmFile(), context);
+
+		const records = await store.list();
+		expect(records.filter(isTmRecord)).toHaveLength(1);
+		expect(open).toHaveBeenCalledWith(records[0]!.id);
+		expect(selectMode).not.toHaveBeenCalled();
+		expect(notice).toHaveBeenCalledWith({
+			key: 'import.opened',
+			params: { title: 'Ubah a menjadi b' }
+		});
+	});
+
+	it('shows the words of a Turing refusal and writes nothing', async () => {
+		const store = createMemoryStore();
+		const library = fakeLibrary(store);
+		const { context } = fakeContext(library, 'tm');
+		tmImport.mockResolvedValue({ ok: false, error: { key: 'tm.jff_wildcard', params: {} } });
+
+		await openFromFile(file('w.jff', '<structure><type>turing</type></structure>'), context);
+
+		expect(library.problem).toEqual({ key: 'tm.jff_wildcard', params: {} });
+		expect(await store.list()).toHaveLength(0);
+	});
+
+	it('in another mode is refused as before, and the Turing engine is not asked', async () => {
+		for (const mode of ['fsm', 'pda'] as const) {
+			const store = createMemoryStore();
+			// The hooks of the Turing workstation stay registered after the student leaves its mode.
+			const open = vi.fn(async (): Promise<Problem | null> => null);
+			const library = { ...fakeLibrary(store), tm: { open } };
+			const { context, notice } = fakeContext(library, mode);
+			tmImport.mockReset();
+
+			await openFromFile(tmFile(), context);
+
+			expect(library.problem).not.toBeNull();
+			expect(await store.list()).toHaveLength(0);
+			expect(tmImport).not.toHaveBeenCalled();
+			expect(open).not.toHaveBeenCalled();
+			expect(notice).not.toHaveBeenCalled();
+		}
 	});
 });

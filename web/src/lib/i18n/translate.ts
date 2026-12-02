@@ -19,6 +19,11 @@ export function addMessages(locale: Locale, dictionary: Partial<Record<MessageKe
 	Object.assign(extra[locale], dictionary);
 }
 
+/** True when `key` is an own property of the shared or registered message dictionary. */
+export function hasMessage(key: string): boolean {
+	return Object.hasOwn(MESSAGES.id, key) || Object.hasOwn(extra.id, key);
+}
+
 export type Params = Record<string, string | number>;
 
 /** Replaces {name} with the parameter. A parameter that is missing stays visible as {name}. */

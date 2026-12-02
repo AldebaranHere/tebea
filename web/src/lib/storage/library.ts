@@ -9,15 +9,22 @@ import { readTests } from '../editor/test-list.ts';
 import { readStoredDocument } from './migrate.ts';
 import { isQuestionRecord } from './question-work.ts';
 import type { Unreadable } from './migrate.ts';
-import { isFsmRecord, isPdaRecord, newId } from './store.ts';
-import type { MachineStore, SavedFsmMachine, SavedMachine, Titles } from './store.ts';
+import { isFsmRecord, isPdaRecord, isTmRecord, newId } from './store.ts';
+import type {
+	MachineStore,
+	SavedFsmMachine,
+	SavedMachine,
+	SavedPdaMachine,
+	SavedTmMachine,
+	Titles
+} from './store.ts';
 
 /** What a row of the list needs. */
 export interface Entry {
 	id: string;
-	type?: 'fsm' | 'pda';
+	type?: 'fsm' | 'pda' | 'tm';
 	title: string;
-	kind: Kind | PdaKind;
+	kind: Kind | PdaKind | 'tm';
 	updatedAt: number;
 	openedAt: number;
 	/** Set for a machine from our content: the page shows the title of its language. */
@@ -27,7 +34,7 @@ export interface Entry {
 	reason?: Unreadable;
 	/**
 	 * A readable FSM with no state and no transition: a machine that the student has not touched.
-	 * Always false for a PDA record (T-084).
+	 * Always false for a PDA or a Turing record (T-084).
 	 */
 	empty: boolean;
 }
@@ -38,7 +45,8 @@ export interface Problem {
 	params: Record<string, string | number>;
 }
 
-function checkStoredPda(text: string): { ok: true } | { ok: false; reason: Unreadable } {
+/** The cheap check of a PDA or Turing record for its row; opening it parses it whole. */
+function checkStoredShape(text: string): { ok: true } | { ok: false; reason: Unreadable } {
 	if (typeof text !== 'string' || text.length > LIMITS.documentBytes) {
 		return { ok: false, reason: 'corrupt' };
 	}
@@ -67,14 +75,19 @@ function checkStoredPda(text: string): { ok: true } | { ok: false; reason: Unrea
 /** The machines, the one opened last first. A machine that cannot be read is in the list, marked. */
 export async function listEntries(store: MachineStore): Promise<Entry[]> {
 	// The machines of the questions are not in the list of the student (question-work.ts).
-	const records = (await store.list()).filter((record) => !isQuestionRecord(record.id));
+	// Build rows only for known types; unknown types are left untouched.
+	const records = (await store.list()).filter(
+		(record): record is SavedFsmMachine | SavedPdaMachine | SavedTmMachine =>
+			!isQuestionRecord(record.id) &&
+			(isFsmRecord(record) || isPdaRecord(record) || isTmRecord(record))
+	);
 	return records
 		.map((record): Entry => {
-			if (isPdaRecord(record)) {
-				const read = checkStoredPda(record.doc);
+			if (isPdaRecord(record) || isTmRecord(record)) {
+				const read = checkStoredShape(record.doc);
 				return {
 					id: record.id,
-					type: 'pda',
+					type: record.type,
 					title: record.title,
 					kind: record.kind,
 					updatedAt: record.updatedAt,
@@ -103,17 +116,18 @@ export async function listEntries(store: MachineStore): Promise<Entry[]> {
 }
 
 /**
- * The rows the list shows. In the PDA mode it leaves out the FSM record that is the library's current
- * one while the student has not touched it: a student who only uses the PDA never made it (T-084).
- * The FSM mode hides nothing, and an empty FSM that is not the current one is listed as always.
+ * The rows the list shows. Turing records are listed in the Turing mode only, and it lists nothing
+ * else. In the PDA mode it leaves out the FSM record that is the library's current one while the
+ * student has not touched it: a student who only uses the PDA never made it (T-084).
  */
 export function visibleEntries(
 	entries: readonly Entry[],
-	mode: 'fsm' | 'pda',
+	mode: 'fsm' | 'pda' | 'tm',
 	currentFsmId: string | undefined
 ): Entry[] {
-	if (mode !== 'pda') return [...entries];
-	return entries.filter(
+	const shown = entries.filter((entry) => (entry.type === 'tm') === (mode === 'tm'));
+	if (mode !== 'pda') return shown;
+	return shown.filter(
 		(entry) => !(entry.type !== 'pda' && entry.id === currentFsmId && entry.empty)
 	);
 }

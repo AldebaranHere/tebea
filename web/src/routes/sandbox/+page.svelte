@@ -46,6 +46,7 @@
 		onhelp?: () => void;
 		onopengrammar?: (title: string, text: string) => void;
 	}> | null>(null);
+	let TmWorkstation = $state<Component | null>(null);
 	$effect(() => {
 		if (activeMode === 'language' && !LanguageWorkstation) {
 			void import('#lib/language/LanguageWorkstation.svelte').then(
@@ -60,6 +61,11 @@
 		if (activeMode === 'pda' && !PdaWorkstation) {
 			void import('#lib/editor/PdaWorkstation.svelte').then(
 				(module) => (PdaWorkstation = module.default)
+			);
+		}
+		if (activeMode === 'tm' && !TmWorkstation) {
+			void import('#lib/editor/TmWorkstation.svelte').then(
+				(module) => (TmWorkstation = module.default)
 			);
 		}
 	});
@@ -112,6 +118,9 @@
 			pdaOpenRequest = null;
 			await library.flushPda();
 		}
+		if (activeMode === 'tm' && mode !== 'tm') {
+			await library.tm?.flush();
+		}
 		if (activeMode === 'grammar' && mode !== 'grammar') {
 			grammarOpenRequest = null;
 		}
@@ -146,7 +155,7 @@
 	}
 
 	$effect(() => {
-		library.mode = activeMode === 'pda' ? 'pda' : 'fsm';
+		library.mode = activeMode === 'pda' || activeMode === 'tm' ? activeMode : 'fsm';
 		if (activeMode !== 'pda') {
 			library.openPda = openPdaRow;
 		}
@@ -255,7 +264,7 @@
 	// The other saved machines, for the second machine of a union.
 	const others = $derived(
 		library.entries
-			.filter((entry) => entry.type !== 'pda' && entry.id !== library.current?.opened.record.id)
+			.filter((entry) => entry.type === 'fsm' && entry.id !== library.current?.opened.record.id)
 			.map((entry) => ({
 				id: entry.id,
 				title: localizedTitle(entry.titles, entry.title, getLocale()) || t('editor.untitled'),
@@ -333,6 +342,12 @@
 {:else if activeMode === 'grammar'}
 	{#if GrammarWorkstation}
 		<GrammarWorkstation openRequest={grammarOpenRequest} onopenpda={(id) => void openPdaRow(id)} />
+	{:else}
+		<div class="frame" aria-busy="true"></div>
+	{/if}
+{:else if activeMode === 'tm'}
+	{#if TmWorkstation}
+		<TmWorkstation />
 	{:else}
 		<div class="frame" aria-busy="true"></div>
 	{/if}
