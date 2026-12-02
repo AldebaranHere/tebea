@@ -15,6 +15,15 @@ Format:
 
 ---
 
+## 2026-12-02 — A new symbol typed on the canvas joins both alphabets
+
+- Decider: planner (review of TM-M2a)
+- Context: `tm-editor.md` B says a new symbol joins Γ, but TM-M2a has no alphabet editor, so a machine drawn on the canvas would have an empty Σ and could read no input.
+- Decision: a symbol that is not yet in Γ joins Σ and Γ; a symbol already in Γ is left as it is. TM-M2b lets the student take a work symbol out of Σ in the Tabel tab.
+- Alternatives considered: asking for the alphabet in the label form.
+- Reversible? yes
+- Affects: `tm-label.ts`, TM-M2b
+
 ## 2026-12-02 — `engine-core` default feature `tm` (off in `engine-wasm`)
 
 - Decider: owner / planner
