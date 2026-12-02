@@ -15,7 +15,7 @@ Status legend: `proposed` | `todo` | `in-progress` | `blocked` | `done` | `rejec
 ## Task TM-M1 — One-tape engine, second WASM module, `.jff`
 
 **Status:** done
-**Owner:** worker
+**Owner:** worke
 **Branch:** `task/TM-M1-engine`
 **Goal:** a tested one-tape Turing engine, served by its own WASM module and worker, reading and writing `.jff`.
 **Scope (in):** ADR 0073 in full for one tape.
@@ -34,13 +34,13 @@ Status legend: `proposed` | `todo` | `in-progress` | `blocked` | `done` | `rejec
 
 ## Task TM-M2a — One-tape editor and simulation, hidden
 
-**Status:** in-progress
-**Owner:** worker
+**Status:** done
+**Owner:** worke
 **Branch:** `task/TM-M2a-editor`
 **Goal:** at `/sandbox?mode=tm` a student draws a one-tape machine, it is saved on the device, and they run strings on it.
 **Scope (in):** `TmDocument`, commands and history on the shared editor core; canvas, label form (popover and sheet), kind of start switch, checks, autosave of the open record, Simulasi tab with tape, computation, verdict, reading switch and test list.
 **Non-goals (out):** table editing, "Mesin saya", files, examples, any link to the mode, a change to the switcher item.
-**Files expected to touch:** `crates/engine-core/src/tm_jff.rs`, `crates/engine-core/tests/tm_jff.rs`, `web/src/lib/editor/tm-*`, `web/src/lib/editor/Tm*.svelte`, `web/src/lib/editor/EditorCanvas.svelte`, `web/src/lib/editor/diagram/DiagramDrawing.svelte`, `web/src/lib/editor/interaction/editor.ts`, `interaction/tm-editor.ts`, `diagram/tm-diagram.ts`, `web/src/lib/components/WorkstationSwitcher.svelte`, `web/src/lib/i18n/translate.ts`, `storage/tm-work.ts`, `storage/store.ts`, `storage/autosave.ts`, `storage/library.ts`, `storage/library.svelte.ts`, `workstation-mode.ts`, `routes/sandbox/+page.svelte`, `i18n/tm-messages.ts`, `first-load.test.ts`, `web/e2e/tm-*.spec.ts`, `docs/agent/DECISIONS.md`.
+**Files expected to touch:** `crates/engine-core/src/tm_jff.rs`, `crates/engine-core/tests/tm_jff.rs`, `web/src/lib/editor/tm-*`, `web/src/lib/editor/Tm*.svelte`, `web/src/lib/editor/EditorCanvas.svelte`, `web/src/lib/editor/diagram/DiagramDrawing.svelte`, `web/src/lib/editor/interaction/editor.ts`, `interaction/tm-editor.ts`, `diagram/tm-diagram.ts`, `web/src/lib/components/WorkstationSwitcher.svelte`, `web/src/lib/components/SiteHeader.svelte`, `web/src/lib/i18n/translate.ts`, `storage/tm-work.ts`, `storage/store.ts`, `storage/autosave.ts`, `storage/library.ts`, `storage/library.svelte.ts`, `workstation-mode.ts`, `routes/sandbox/+page.svelte`, `i18n/tm-messages.ts`, `first-load.test.ts`, `web/e2e/tm-*.spec.ts`, `docs/agent/DECISIONS.md`.
 **Design reference:** `design/screens/tm-editor.md` A, B, D.
 **Acceptance criteria:**
 - AC1: the mode is reachable only by `?mode=tm`; it is never remembered; no other screen shows a Turing record or word that it did not show before.
@@ -52,7 +52,7 @@ Status legend: `proposed` | `todo` | `in-progress` | `blocked` | `done` | `rejec
 ## Task TM-M2b — Table, definition, "Mesin saya", files, examples
 
 **Status:** todo
-**Owner:** worker
+**Owner:** worke
 **Branch:** `task/TM-M2b-files`
 **Goal:** the Turing mode is complete enough to reveal.
 **Scope (in):** Tabel (editable) and Definisi tabs; "Mesin saya" in the Turing mode; `.jff` and JSON open and download; the three examples.
@@ -69,7 +69,7 @@ Status legend: `proposed` | `todo` | `in-progress` | `blocked` | `done` | `rejec
 ## Task TM-M3 — Multi-tape, 2 to 5
 
 **Status:** todo
-**Owner:** worker
+**Owner:** worke
 **Branch:** `task/TM-M3-multitape`
 **Goal:** the same engine and screens for up to five tapes.
 **Scope (in):** `tapes` 1 to 5 in model, validation, simulation and document; tape count control; one tape row each; label and table per `tm-editor.md` E.
@@ -86,7 +86,7 @@ Status legend: `proposed` | `todo` | `in-progress` | `blocked` | `done` | `rejec
 ## Task TM-M4 — Macro notation without variables
 
 **Status:** todo
-**Owner:** worker
+**Owner:** worke
 **Branch:** `task/TM-M4-macro`
 **Goal:** a student writes a macro diagram as a list and turns it into a standard Turing machine.
 **Scope (in):** ADR 0074; list editor at `?mode=tm-macro`; autosave; "Ubah ke mesin Turing".
