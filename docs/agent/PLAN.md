@@ -51,7 +51,7 @@ Status legend: `proposed` | `todo` | `in-progress` | `blocked` | `done` | `rejec
 
 ## Task TM-M2b — Table, definition, "Mesin saya", files, examples
 
-**Status:** in-progress
+**Status:** done
 **Owner:** worker
 **Branch:** `task/TM-M2b-files`
 **Goal:** the Turing mode is complete enough to reveal.
