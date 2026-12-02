@@ -108,8 +108,8 @@ fn refusal_keys_all_covered() {
     let wrong_kind = r#"{"schemaVersion":1,"kind":"dfsm","tapes":1,"headStart":"blankBefore","inputAlphabet":[],"tapeAlphabet":[],"states":[],"start":null,"halting":[],"rejecting":[],"transitions":[]}"#;
     assert_eq!(parse_err_key(wrong_kind), "machine.invalid_structure");
 
-    // tm.unsupported_tapes (0 and 2)
-    for tapes in [0, 2, 5] {
+    // tm.unsupported_tapes (0 and 6)
+    for tapes in [0, 6, 100] {
         let j = format!(
             r#"{{"schemaVersion":1,"kind":"tm","tapes":{tapes},"headStart":"blankBefore","inputAlphabet":[],"tapeAlphabet":[],"states":[],"start":null,"halting":[],"rejecting":[],"transitions":[]}}"#
         );
@@ -462,5 +462,25 @@ proptest! {
         let _ = Tm::from_json(&s);
         let _ = tm_api::load_tm(&s);
         let _ = tm_api::validate_tm(&s);
+    }
+}
+
+#[test]
+fn one_to_five_tapes_are_accepted_and_each_transition_needs_one_action_per_tape() {
+    let action = r#"{"read":null,"write":null,"move":"S"}"#;
+    for tapes in 1usize..=5 {
+        let json = |count: usize| {
+            format!(
+                r#"{{"schemaVersion":1,"kind":"tm","tapes":{tapes},"headStart":"blankBefore","inputAlphabet":[],"tapeAlphabet":[],"states":[0,1],"start":0,"halting":[1],"rejecting":[],"transitions":[{{"from":0,"to":1,"actions":[{}]}}]}}"#,
+                vec![action; count].join(",")
+            )
+        };
+        let tm = Tm::from_json(&json(tapes)).unwrap();
+        assert_eq!(tm.tapes, tapes);
+        assert_eq!(Tm::from_json(&tm.to_json()).unwrap(), tm);
+        for wrong in [tapes - 1, tapes + 1] {
+            let error = Tm::from_json(&json(wrong)).unwrap_err();
+            assert_eq!(error.key, "tm.wrong_action_count");
+        }
     }
 }
