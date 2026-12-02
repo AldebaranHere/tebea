@@ -28,6 +28,11 @@ overrides:
   # and two weeks old. Entry from 2026-12-02. Remove each line when the pinned tools need it anyway.
   'ws@7': 7.5.14
   'ws@8': 8.23.0
+  # GHSA-ghv9-86vm-4v8m (critical, Windows batch files): cross-spawn reaches us only through eslint.
+  # 7.1.2 (2026-11-29) is younger than our two weeks. The owner decided on 2026-12-02 to take it anyway.
+  # Before that, its code was compared with 7.0.6: same publisher, same dependencies, no install script,
+  # and the changes are the escaping fix. Remove the entry when a pinned eslint needs 7.1.2 or later.
+  cross-spawn: 7.1.2
 
 # Advisories that we accept, with the reason and the date.
 # GHSA-gcqx-w48m-w2h4 (low): deepmerge 4.3.1 mergeObject() lets a crafted object poison prototypes. There is
