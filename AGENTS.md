@@ -33,7 +33,7 @@ No agent may change code before it has restated the current state to the human.
 - `docs/decisions/` — ADRs; `docs/ux/` — wireframes and interaction specs; `docs/glossary.md` — Indonesian terms
 - `design/` — design artifacts (tokens, components, per-screen specs)
 - `docs/agent/` — the state machine of this team (handoff, plan, report, decisions)
-- `MD_FILES/` and `REFERENCES/` — private files on the owner's laptop, git-ignored. The one real copy is in the WSL clone `~/tebea` (the planner reads it as `\\wsl.localhost\Ubuntu\home\Aldebaran64\tebea`). Read them, never commit them or copy their text.
+- `REFERENCES/` — private course files, git-ignored, present only if the owner provides them. Read them, never commit them or copy their text.
 
 Update this section as the project evolves.
 
@@ -62,7 +62,7 @@ The worker runs **every command** in **WSL Ubuntu**, in the clone `~/tebea` (`/h
 
 Why: Windows blocks `wasm-pack` (Device Guard), so the WASM build and the WASM tests fail there. The CI runs on Linux, and WSL is Linux, so a local pass is a better sign of a CI pass.
 
-1. **Where.** Work only in `~/tebea`, on the WSL disk. Never in `/mnt/c` or `/mnt/d` (slow, and file locks break builds). Never in the Windows folder `D:\dev\tebea`: it belongs to the owner and the planner. The two clones meet only through GitHub.
+1. **Where.** Work only in `~/tebea`, on the WSL disk. Never in `/mnt/c` or `/mnt/d` (slow, and file locks break builds). Never in the Windows folder `D:\dev\tebea`: it belongs to the owner. The planner works in its own clone, `~/tebea-planner`, and may `git fetch` the worker's branches from `~/tebea`. Neither agent runs anything else in the other's clone.
 2. **Two ways to run.**
    - **Mode A (best):** your shell is Linux. Run the commands below as written.
    - **Mode B (the owner's setup today):** your shell is Windows PowerShell and the folder is open as `\\wsl.localhost\Ubuntu\home\Aldebaran64\tebea`. Then **every command that is not a file edit** goes through the bridge. Never run `node`, `pnpm`, `cargo`, `wasm-pack` or `git` directly in PowerShell.
@@ -78,12 +78,12 @@ Why: Windows blocks `wasm-pack` (Device Guard), so the WASM build and the WASM t
    ```
    Then check: `node --version` prints `v24.21.0` (the project needs 24.x), and `cargo --version` and `wasm-pack --version` print versions. If a check fails, stop and tell the owner. Do not install tools. Do not use `sudo`.
 5. **Start of a task.** First `git status --short` must print nothing. If it prints anything, **stop** and tell the owner; do not switch branch, stash or discard. Then `cd ~/tebea && git fetch origin && git switch staging && git pull --ff-only && pnpm install --frozen-lockfile`. Before a web test that loads the engine, run `pnpm build:wasm`.
-6. **Git.** Commit and push from WSL (in Mode B, through the bridge). `git remote -v` must show `https://github.com/AldebaranHere/tebea.git`. If a push asks for a password or a token, stop. Never type a secret, and never ask the owner to paste one. The pre-push hook `.git/hooks/pre-push` must exist in the WSL clone. If it is missing, stop and tell the owner. Never push without it, and never use `--no-verify`.
-7. **Pull request.** `gh` is not installed in WSL. Use the Windows `gh.exe`, which is already signed in. Mode A: `cat body.md | gh.exe pr create --repo AldebaranHere/tebea --base staging --head <branch> --title "<title>" --body-file -`. Mode B: run `gh` directly in PowerShell, with `--repo AldebaranHere/tebea --base staging --head <branch> --title '<title>' --body-file \\wsl.localhost\Ubuntu\home\Aldebaran64\tmp\body.md`. Keep temporary files (PR text, scripts) in `~/tmp`, not in the repository.
+6. **Git.** The worker commits locally from WSL (in Mode B, through the bridge) and **never pushes**. `git remote -v` must show `https://github.com/AldebaranHere/tebea.git`. `git config user.email` must be a GitHub noreply address. Never type a secret, and never ask the owner to paste one. There is no pre-push hook: run the checks of the task yourself.
+7. **Pull request.** The planner pushes the reviewed branch and opens the pull request. Keep temporary files (scripts, notes) in `~/tmp`, not in the repository.
 8. **E2E tests** need the Playwright browsers in WSL. Check `ls ~/.cache/ms-playwright`. If it is empty and the task needs e2e, stop and tell the owner. Do not run `playwright install --with-deps` yourself. Engine, documentation and unit-test tasks do not need e2e.
 9. **What you cannot run** (a phone, the live site) is the owner's. Say in the report what you did not run and why.
 10. **Line endings.** Files must have LF line endings and no byte-order mark. In Mode B your editor writes through a Windows path, so run `pnpm format` before the checks, and look at `git diff --stat` for files that you did not mean to change.
-11. **Private folders.** `MD_FILES/`, `REFERENCES/` and `.agents/` in `~/tebea` are the one real copy that the owner and the planner read. They are git-ignored, so git keeps no history of them. (a) Treat them as read-only: never edit, move or delete a file in them; if one is wrong, tell the owner. (b) Never run `git clean -x`, `git clean -X` or `git clean -fdx`: they delete ignored files. (c) Never replace one of these folders by a link; the editor does not follow a link that leaves the workspace.
+11. **Private folders.** `REFERENCES/` and `.agents/` in `~/tebea`, when they exist, may be the only copy. They are git-ignored, so git keeps no history of them. (a) Treat them as read-only: never edit, move or delete a file in them; if one is wrong, tell the owner. (b) Never run `git clean -x`, `git clean -X` or `git clean -fdx`: they delete ignored files. (c) Never replace one of these folders by a link; the editor does not follow a link that leaves the workspace.
 12. **Searching, and commands that can hang (both modes).** (a) Search and read with the editor's own search and read tools. Use shell `grep` only for what they cannot do, and in Mode B only through a script file. (b) A one-liner in the bridge contains no `"`, `|`, `&&`, `;` or `$(...)`: anything with those goes in a script file. (c) A command that could read standard input (`grep`, `cat` or `xargs` with no file, anything at the end of a pipe) ends with `< /dev/null`, and a command that could run long is wrapped with `timeout` (for example `timeout 120`). (d) A search or a short command that has run for more than 30 seconds is stuck, not slow: stop it, look at the exact command line that bash received (`set -x`, or print the script), fix the quoting and run it again. Do not wait for it, and do not poll a background task more than twice without reading its output.
 
 ## Coding standards
@@ -107,7 +107,7 @@ Why: Windows blocks `wasm-pack` (Device Guard), so the WASM build and the WASM t
 ## Branch and commit policy
 
 - Worker works on branches: `task/<plan-task-id>-<short-slug>`, cut from `staging`.
-- One task is one pull request, to `staging`. Never to `main`. Never push to `staging` or `main`.
+- One task is one pull request, to `staging`, opened by the planner. Never to `main`. The worker never pushes.
 - One commit per logical change. Conventional Commits format (`feat(engine): ...`).
 - The PR title and body follow Google's guide for change descriptions: a short imperative first line that stands alone; the body says the problem, why this approach, what is left out, and the checks that were run. No attribution lines in commits or PRs.
 - The worker does **not** merge. The human merges after planner review.

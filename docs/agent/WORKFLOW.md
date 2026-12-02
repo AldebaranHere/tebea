@@ -4,7 +4,9 @@ Three roles:
 
 - **Owner** (the human). Names the goals, approves plans and designs, tests on a phone, merges every PR.
 - **Planner** (Claude). Writes tasks in `PLAN.md`, draws wireframes in `design/` and `docs/ux/`, reviews every PR, logs decisions. Does not build features.
-- **Worker** (Gemini, in Antigravity). Does exactly one task at a time, on its own branch, and opens a PR. Does not merge, and does not decide.
+- **Worker** (Gemini, in Antigravity). Does exactly one task at a time, on its own branch, and commits locally. Does not push, merge, or decide.
+
+When the owner asks for one prompt that covers several milestones, the worker still does one task at a time, on one branch with one report each, and stops after each for the planner's review.
 
 ## The loop
 
@@ -15,12 +17,12 @@ Three roles:
 5. **While it codes**, the worker:
    - makes the branch `task/T-xxx-<slug>` from `staging`, and sets the task to `in-progress` in its first commit;
    - writes the tests first and shows a deliberate break of each new rule;
-   - runs the checks of the task (the pre-push hook also runs the fast CI checks);
+   - runs the checks of the task itself (there is no pre-push hook);
    - stops and writes a `blocked` entry in `PLAN.md` if the plan is wrong or a decision is needed. It never improvises. The owner takes a `blocked` task back to the planner.
-6. **After it codes**, the worker pushes the branch, opens a PR to `staging` (title and body in Google's change-description style), writes `docs/agent/reports/<task id>.md` with the **real pasted output** of every verification command, sets the task status in `PLAN.md`, adds any decision to `DECISIONS.md`, and lists out-of-scope findings as `proposed` entries. It does not merge, and it does not start the next task.
-7. **The worker is done** when all four are true: the PR is open, the required CI checks are green, the report has the pasted output, and `PLAN.md` shows the new status. The owner then tells the planner: "T-xxx is ready for review: PR NN."
-8. **The planner reviews** the diff and the actual command output, not only the summary. The verdict is one of:
-   - **Accepted.** The owner merges the PR and says "NN merged".
+6. **After it codes**, the worker commits locally (no push), writes `docs/agent/reports/<task id>.md` with the **real pasted output** of every verification command, sets the task status in `PLAN.md`, adds any decision to `DECISIONS.md`, and lists out-of-scope findings as `proposed` entries. It does not merge, and it does not start the next task.
+7. **The worker is done** when the work is committed, the report has the pasted output, and `PLAN.md` shows the new status. The owner then tells the planner: "T-xxx is done."
+8. **The planner reviews** the branch, fetched from the worker's clone: the diff and the actual command output, not only the summary. The verdict is one of:
+   - **Accepted.** The planner pushes and opens the PR to `staging`; the owner merges it when CI is green and says "NN merged".
    - **Fix task.** The planner writes a fix task (`T-xxx-fix`, `todo`). Go back to step 3 with it.
    - **Planner is wrong.** The planner corrects the plan and logs it.
 9. **The planner is done** when the next task is `todo` and the planner has said which one to start, or when a design is ready for the owner to approve. Then the owner moves to the worker. The loop repeats from step 3.
@@ -33,7 +35,7 @@ If Antigravity already loads `.antigravity/rules.md` on its own, reading it agai
 
 ## Prompt for the planner
 
-> T-xxx is ready for review: PR NN.
+> T-xxx is done: review it.
 
 or, to start a new task:
 
@@ -43,7 +45,7 @@ or, to start a new task:
 
 | Question | Answer |
 |---|---|
-| Is the worker done? | PR open, required checks green, the report filled with real output, `PLAN.md` status updated. |
+| Is the worker done? | Work committed locally, the report filled with real output, `PLAN.md` status updated. |
 | Is the task accepted? | Only when the planner says "Accepted". The worker's word is not enough. |
 | Can the PR be merged? | After "Accepted" and green CI. Only the owner merges. |
 | Can the next task start? | When the owner names it in the start prompt. It must be `todo`, and the tasks it depends on must be merged. |
