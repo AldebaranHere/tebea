@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount, untrack } from 'svelte';
+	import type { Component } from 'svelte';
 	import { tmEngine } from '#lib/engine/tm-client.ts';
 	import type { TmStringOutcome } from '#lib/engine/types.ts';
 	import { t } from '#lib/i18n/index.svelte.ts';
@@ -12,6 +13,7 @@
 	import EditorCanvas, { type LabelSlot } from './EditorCanvas.svelte';
 	import EditorFrame from './EditorFrame.svelte';
 	import { createTmEditor } from './interaction/tm-editor.ts';
+	import { readTab, saveTab } from './panel-tab.ts';
 	import type { PanelTab } from './panel-tab.ts';
 	import SidePanel from './SidePanel.svelte';
 	import { addTest, removeTest } from './test-list.ts';
@@ -25,6 +27,7 @@
 	import { createTmRunner } from './tm-run.ts';
 	import type { TmReadingMode, TmText } from './tm-run.ts';
 	import TmRunPanel from './TmRunPanel.svelte';
+	import type { TmTableProps } from './tm-table-props.ts';
 	import TmTestList from './TmTestList.svelte';
 
 	let {
@@ -168,9 +171,47 @@
 	);
 	const runTaken = $derived(new Set(runTakenLines ? runTakenLines.keys() : []));
 
-	// M2a: Simulasi tab only.
-	const tabs: readonly PanelTab[] = ['simulation'];
-	let tab = $state<PanelTab>('simulation');
+	const tabs: readonly PanelTab[] = ['simulation', 'table', 'definition'];
+	let tab = $state<PanelTab>(untrack(() => readTab(undefined, tabs)));
+	let sidePanel = $state<ReturnType<typeof SidePanel>>();
+	function chooseTab(next: PanelTab) {
+		tab = next;
+		saveTab(next);
+	}
+
+	// Table and Definition views are loaded on demand when their tab opens.
+	let Table = $state<Component<TmTableProps> | null>(null);
+	let Definition = $state<Component<{ doc: TmDocument }> | null>(null);
+	$effect(() => {
+		if (tab === 'table' && !Table) {
+			void import('./TmTableView.svelte').then((module) => (Table = module.default));
+		}
+		if (tab === 'definition' && !Definition) {
+			void import('./TmDefinitionView.svelte').then((module) => (Definition = module.default));
+		}
+	});
+
+	// The rows that "+ n lagi" on the diagram asked for. They go when the document changes.
+	let marked = $state.raw<ReadonlySet<number>>(new Set());
+	$effect(() => {
+		let last = untrack(() => editor.getState().doc);
+		return editor.subscribe(() => {
+			const next = editor.getState().doc;
+			if (next === last) return;
+			last = next;
+			marked = new Set();
+		});
+	});
+	function handleMore(from: number, to: number) {
+		editor.selectEdge(from, to);
+		chooseTab('table');
+		sidePanel?.show();
+		marked = new Set(
+			editor
+				.getState()
+				.doc.transitions.flatMap((row, i) => (row.from === from && row.to === to ? [i] : []))
+		);
+	}
 
 	function chooseHeadStart(headStart: HeadStart) {
 		editor.apply(
@@ -242,7 +283,7 @@
 	});
 </script>
 
-{#snippet head()}
+{#snippet head(withHalting: boolean)}
 	<fieldset class="head-start">
 		<legend>{t('tm_editor.head_start')}</legend>
 		<label class="radio">
@@ -267,7 +308,7 @@
 		</label>
 	</fieldset>
 
-	{#if haltingStates.length > 0}
+	{#if withHalting && haltingStates.length > 0}
 		<fieldset class="halting-list">
 			<legend>{t('tm_editor.halting_states')}</legend>
 			{#each haltingStates as state (state.id)}
@@ -329,6 +370,7 @@
 			rejecting={rejectingSet}
 			rejectingFlag="tm_editor.flag_rejecting"
 			{flags}
+			onmore={handleMore}
 			active={runActive}
 			taken={runTaken}
 			takenLines={runTakenLines}
@@ -358,9 +400,9 @@
 				<TmLabelForm {editor} doc={snapshot.doc} labeling={currentLabeling} />
 			</aside>
 		{:else}
-			<SidePanel {tab} {tabs} ontab={(next) => (tab = next)}>
+			<SidePanel bind:this={sidePanel} {tab} {tabs} ontab={chooseTab}>
 				{#snippet simulation()}
-					{@render head()}
+					{#if tab === 'simulation'}{@render head(true)}{/if}
 					<TmRunPanel
 						doc={snapshot.doc}
 						status={run.status}
@@ -391,6 +433,22 @@
 						onrun={(text) => void startRun(text, false)}
 						onretry={() => tester.retry()}
 					/>
+				{/snippet}
+				{#snippet table()}
+					{@render head(false)}
+					{#if Table}
+						<Table
+							doc={snapshot.doc}
+							{marked}
+							onapply={(command, note) => editor.apply(command, note)}
+						/>
+					{/if}
+				{/snippet}
+				{#snippet definition()}
+					{@render head(false)}
+					{#if Definition}
+						<Definition doc={snapshot.doc} />
+					{/if}
 				{/snippet}
 			</SidePanel>
 		{/if}
