@@ -51,13 +51,13 @@ Status legend: `proposed` | `todo` | `in-progress` | `blocked` | `done` | `rejec
 
 ## Task TM-M2b — Table, definition, "Mesin saya", files, examples
 
-**Status:** todo
+**Status:** in-progress
 **Owner:** worker
 **Branch:** `task/TM-M2b-files`
 **Goal:** the Turing mode is complete enough to reveal.
-**Scope (in):** Tabel (editable) and Definisi tabs; "Mesin saya" in the Turing mode; `.jff` and JSON open and download; the three examples.
+**Scope (in):** Tabel (editable) and Definisi tabs; "Mesin saya" in the Turing mode; `.jff` and JSON open and download; the three examples; in the Turing test list, a stop by the shared step total does not claim the per-string limit, and the head cell of the tape stays visible in a narrow panel.
 **Non-goals (out):** share links, reveal.
-**Files expected to touch:** `web/src/lib/editor/tm-*`, `Tm*.svelte`, `LibraryDialog.svelte`, `storage/library*.ts`, `share/open-from-file.ts`, `share/tm-files.ts`, `i18n/tm-messages.ts`, `web/e2e/tm-*.spec.ts`.
+**Files expected to touch:** `web/src/lib/editor/tm-*`, `Tm*.svelte`, `LibraryDialog.svelte`, `storage/library*.ts`, `storage/tm-work*.ts`, `share/open-from-file.ts`, `share/tm-files*.ts`, `share/TmFileDialog.svelte`, `i18n/tm-messages.ts`, `components/SiteHeader.svelte`, `routes/sandbox/+page.svelte`, `first-load.test.ts`, `web/e2e/tm-*.spec.ts`, `docs/agent/reports/TM-M2b.md`.
 **Design reference:** `design/screens/tm-editor.md` C, D.
 **Acceptance criteria:**
 - AC1: the table does everything the canvas does, by keyboard.
