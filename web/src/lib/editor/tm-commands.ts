@@ -16,6 +16,7 @@ import {
 	TM_BLANK,
 	compareTmTransitions,
 	freezeTmDocument,
+	isTapeCount,
 	tmTransitionEntry
 } from './tm-document.ts';
 import type {
@@ -42,6 +43,7 @@ export type TmCommand =
 	| { type: 'addTapeSymbol'; symbol: string }
 	| { type: 'removeTapeSymbol'; symbol: string }
 	| { type: 'setHeadStart'; headStart: HeadStart }
+	| { type: 'setTapes'; tapes: number }
 	| { type: 'setTitle'; title: string }
 	| { type: 'batch'; commands: readonly TmCommand[] };
 
@@ -99,6 +101,8 @@ function wellFormed(command: unknown): command is TmCommand {
 			return typeof c.symbol === 'string';
 		case 'setHeadStart':
 			return c.headStart === 'blankBefore' || c.headStart === 'firstSymbol';
+		case 'setTapes':
+			return isNumber(c.tapes);
 		case 'setTitle':
 			return typeof c.title === 'string';
 		case 'batch':
@@ -135,6 +139,42 @@ function freeName(doc: TmDocument): string {
 	let k = 0;
 	while (used.has(`q${k}`)) k++;
 	return `q${k}`;
+}
+
+/**
+ * The transitions with `tapes` actions each: a new tape reads and writes the blank and stays, a
+ * removed tape is the last one. Transitions that become exactly the same are kept once; ones that
+ * only compete (same state and reads) are all kept, and the checks name them.
+ */
+function resized(doc: TmDocument, tapes: number): readonly TmTransitionEntry[] {
+	const added: TmActionEntry = { read: null, write: null, move: 'S' };
+	const sorted = doc.transitions
+		.map((t) =>
+			tmTransitionEntry(
+				t.from,
+				t.to,
+				Array.from({ length: tapes }, (_, i) => t.actions[i] ?? added)
+			)
+		)
+		.sort((a, b) => compareTmTransitions(doc.tapeAlphabet, a, b));
+	return sorted.filter(
+		(t, i) => i === 0 || compareTmTransitions(doc.tapeAlphabet, sorted[i - 1]!, t) !== 0
+	);
+}
+
+/** What going down to `tapes` tapes does to the transitions, to be told to the student. */
+export function tapeRemovalEffect(
+	doc: TmDocument,
+	tapes: number
+): { merged: number; competing: number } {
+	const next = resized(doc, tapes);
+	const groups = new Map<string, number>();
+	for (const t of next) {
+		const key = JSON.stringify([t.from, t.actions.map((a) => a.read)]);
+		groups.set(key, (groups.get(key) ?? 0) + 1);
+	}
+	const competing = [...groups.values()].filter((n) => n > 1).reduce((sum, n) => sum + n, 0);
+	return { merged: doc.transitions.length - next.length, competing };
 }
 
 function apply(doc: TmDocument, command: TmCommand, depth: number): TmApplyResult {
@@ -375,6 +415,16 @@ function apply(doc: TmDocument, command: TmCommand, depth: number): TmApplyResul
 					tapeAlphabet: doc.tapeAlphabet.filter((s) => s !== command.symbol),
 					transitions: transitions.length === doc.transitions.length ? doc.transitions : transitions
 				})
+			);
+		}
+
+		case 'setTapes': {
+			if (!isTapeCount(command.tapes)) {
+				return fail('tm.unsupported_tapes', { tapes: command.tapes });
+			}
+			if (command.tapes === doc.tapes) return done(doc);
+			return done(
+				withDocument(doc, { tapes: command.tapes, transitions: resized(doc, command.tapes) })
 			);
 		}
 

@@ -17,7 +17,10 @@ import type { HeadStart, JffState, Message, Tm, TmMove } from '../engine/types.t
 export type { HeadStart, TmMove };
 
 export const TM_BLANK = '❑';
-export const MAX_TM_TAPES = 1;
+export const MAX_TM_TAPES = 5;
+
+export const isTapeCount = (n: number): boolean =>
+	Number.isInteger(n) && n >= 1 && n <= MAX_TM_TAPES;
 
 export interface TmActionEntry {
 	readonly read: string | null;
@@ -35,7 +38,8 @@ export interface TmDocument {
 	readonly schemaVersion: 1;
 	readonly kind: 'tm';
 	readonly title: string;
-	readonly tapes: 1;
+	/** 1 to 5. Every transition has one action for each tape. */
+	readonly tapes: number;
 	readonly headStart: HeadStart;
 	readonly inputAlphabet: readonly string[];
 	readonly tapeAlphabet: readonly string[];
@@ -224,7 +228,7 @@ export function fromEngineTm(tm: Tm, layout: readonly JffState[] = []): TmDocume
 		schemaVersion: 1,
 		kind: 'tm',
 		title: '',
-		tapes: 1,
+		tapes: tm.tapes,
 		headStart: tm.headStart,
 		inputAlphabet,
 		tapeAlphabet,
@@ -334,7 +338,7 @@ export function parseTmDocument(value: unknown): Result<TmDocument> {
 	if (value.schemaVersion !== 1) return invalid('schemaVersion');
 	if (kind !== 'tm') return invalid('kind');
 	if (typeof title !== 'string' || !checkTitle(title).ok) return invalid('title');
-	if (tapes !== 1) {
+	if (typeof tapes !== 'number' || !isTapeCount(tapes)) {
 		return typeof tapes === 'number' && Number.isSafeInteger(tapes)
 			? refuse('tm.unsupported_tapes', { tapes })
 			: invalid('tapes');
@@ -456,7 +460,7 @@ export function parseTmDocument(value: unknown): Result<TmDocument> {
 			return invalid(`transitions[${i}]`);
 		}
 		if (!ids.has(t.from) || !ids.has(t.to)) return invalid(`transitions[${i}]`);
-		if (t.actions.length !== 1) {
+		if (t.actions.length !== tapes) {
 			return refuse('tm.wrong_action_count', { from: t.from, to: t.to });
 		}
 		const actions: TmActionEntry[] = [];
@@ -500,7 +504,7 @@ export function parseTmDocument(value: unknown): Result<TmDocument> {
 			schemaVersion: 1,
 			kind: 'tm',
 			title,
-			tapes: 1,
+			tapes,
 			headStart,
 			inputAlphabet: inputSymbols,
 			tapeAlphabet: tapeSymbols,
