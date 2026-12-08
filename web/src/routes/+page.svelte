@@ -313,7 +313,15 @@
 			<span class="faces" aria-hidden="true">
 				{#each TEAM as member (member.id)}
 					{#if member.photo}
-						<img class="face" src={member.photo} alt="" width="96" height="96" />
+						<img
+							class="face"
+							src={member.photo}
+							alt=""
+							width="96"
+							height="96"
+							decoding="async"
+							fetchpriority="low"
+						/>
 					{:else}
 						<span class="face"></span>
 					{/if}

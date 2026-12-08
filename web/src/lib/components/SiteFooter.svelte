@@ -8,10 +8,28 @@
 	let { scenic = false }: { scenic?: boolean } = $props();
 
 	let Hills = $state<Component | null>(null);
+	let placeholder = $state<HTMLElement>();
 	$effect(() => {
-		if (scenic && !Hills) {
-			void import('./SiteFooterHills.svelte').then((module) => (Hills = module.default));
+		if (!scenic || Hills || !placeholder) return;
+		const load = () => {
+			if (!Hills) {
+				void import('./SiteFooterHills.svelte').then((module) => (Hills = module.default));
+			}
+		};
+		if (typeof IntersectionObserver === 'undefined') {
+			load();
+			return;
 		}
+		const observer = new IntersectionObserver(
+			(entries) => {
+				if (!entries.some((e) => e.isIntersecting)) return;
+				observer.disconnect();
+				load();
+			},
+			{ rootMargin: '400px 0px' }
+		);
+		observer.observe(placeholder);
+		return () => observer.disconnect();
 	});
 </script>
 
@@ -20,7 +38,7 @@
 		{#if Hills}
 			<Hills />
 		{:else}
-			<div class="land-placeholder" aria-hidden="true"></div>
+			<div class="land-placeholder" bind:this={placeholder} aria-hidden="true"></div>
 		{/if}
 	{/if}
 	<div class="inner">
@@ -122,7 +140,7 @@
 	}
 	.land-placeholder {
 		height: clamp(16rem, 36vw, 30rem);
-		background: var(--color-ground);
+		background: var(--hills-to-shade), var(--color-ground);
 	}
 	.scenic .inner {
 		position: relative;

@@ -135,20 +135,13 @@
 			last = next;
 			checker.schedule(next);
 		});
-		// The first check, after the first draw (skip while the first-run card covers an empty canvas).
-		if (!untrack(() => showFirstRun)) {
-			checker.schedule(last);
-		}
+		// The first check, after the first draw.
+		checker.schedule(last);
 		return () => {
 			stop();
 			stopEditor();
 			checker.dispose();
 		};
-	});
-	$effect(() => {
-		if (!showFirstRun) {
-			checker.schedule(untrack(() => editor.getState().doc));
-		}
 	});
 	const flags = $derived(flagsOf(checks.items));
 

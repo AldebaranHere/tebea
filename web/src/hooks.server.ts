@@ -8,7 +8,6 @@ export const handle: Handle = ({ event, resolve }) =>
 			type === 'css' ||
 			(type === 'js' && event.url.pathname !== '/') ||
 			(type === 'font' &&
-				((event.url.pathname === '/' &&
-					(path.includes('space-grotesk-latin-700') || path.includes('inter-latin-400'))) ||
+				((event.url.pathname === '/' && path.includes('inter-latin-400')) ||
 					(event.url.pathname !== '/' && path.includes('plus-jakarta-sans-latin-'))))
 	});

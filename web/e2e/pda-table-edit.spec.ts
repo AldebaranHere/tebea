@@ -16,7 +16,7 @@ const status = (page: Page) => page.getByRole('status');
 
 async function addRailState(page: Page, x: number, y: number) {
 	await page.getByRole('button', { name: /^Tambah state/ }).click();
-	await page.locator('.stage svg').click({ position: { x, y } });
+	await page.locator('.stage svg.world').click({ position: { x, y } });
 }
 
 async function makeEdge(

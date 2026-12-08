@@ -9,8 +9,8 @@ export default defineConfig({
 				codeSplitting: {
 					groups: [
 						{
-							name: 'svelte-core',
-							test: /node_modules\/svelte\//
+							name: 'svelte-internal',
+							test: /node_modules\/svelte\/src\/internal\/client\//
 						},
 						{
 							name: 'app-storage',

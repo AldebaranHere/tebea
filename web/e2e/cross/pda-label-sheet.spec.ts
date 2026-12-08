@@ -17,7 +17,7 @@ async function openLabelSheet(page: Page, isMobile: boolean): Promise<void> {
 	await openPda(page);
 
 	await press(page.getByRole('button', { name: /^Tambah state/ }), isMobile);
-	const stage = page.locator('.stage svg');
+	const stage = page.locator('.stage svg.world');
 	if (isMobile) {
 		await stage.tap({ position: { x: 120, y: 100 } });
 		await stage.tap({ position: { x: 260, y: 100 } });

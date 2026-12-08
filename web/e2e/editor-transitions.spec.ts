@@ -10,7 +10,8 @@ const labels = (page: Page) => page.locator('svg.world text.label');
 const canvas = (page: Page) => page.getByRole('application', { name: 'Kanvas mesin' });
 const status = (page: Page) => page.getByRole('status');
 const box = (page: Page) => page.getByRole('textbox', { name: 'Simbol transisi' });
-const tool = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
+const tool = (page: Page, name: string) =>
+	page.getByRole('toolbar', { name: 'Alat editor' }).getByRole('button', { name, exact: true });
 
 async function center(node: Locator) {
 	const b = (await node.locator('circle.state').boundingBox())!;

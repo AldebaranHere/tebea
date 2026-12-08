@@ -49,7 +49,7 @@ test('S2: PDA change is saved on device and is there after reload', async ({ pag
 	if (isMobile) await addBtn.tap();
 	else await addBtn.click();
 
-	const stage = page.locator('.stage svg');
+	const stage = page.locator('.stage svg.world');
 	if (isMobile) await stage.tap({ position: { x: 200, y: 200 } });
 	else await stage.click({ position: { x: 200, y: 200 } });
 
@@ -142,7 +142,7 @@ test('S4: refused write shows Belum tersimpan warning and next save clears it', 
 	const addBtn = page.getByRole('button', { name: /^Tambah state/ });
 	if (isMobile) await addBtn.tap();
 	else await addBtn.click();
-	const stage = page.locator('.stage svg');
+	const stage = page.locator('.stage svg.world');
 	if (isMobile) await stage.tap({ position: { x: 180, y: 100 } });
 	else await stage.click({ position: { x: 220, y: 220 } });
 
@@ -183,7 +183,7 @@ test('S5: browser with no storage allows editor to work with warning', async ({
 	const addBtn = page.getByRole('button', { name: /^Tambah state/ });
 	if (isMobile) await addBtn.tap();
 	else await addBtn.click();
-	const stage = page.locator('.stage svg');
+	const stage = page.locator('.stage svg.world');
 	if (isMobile) await stage.tap({ position: { x: 180, y: 100 } });
 	else await stage.click({ position: { x: 180, y: 180 } });
 
