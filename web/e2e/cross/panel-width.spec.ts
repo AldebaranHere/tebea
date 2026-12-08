@@ -6,7 +6,8 @@ import type { Page } from '@playwright/test';
 const panel = (page: Page) => page.getByRole('complementary', { name: 'Panel' });
 const handle = (page: Page) => panel(page).getByRole('separator', { name: 'Ubah lebar panel' });
 const canvas = (page: Page) => page.getByRole('application', { name: 'Kanvas mesin' });
-const width = async (page: Page) => (await panel(page).boundingBox())!.width;
+const width = async (page: Page) =>
+	(await panel(page).boundingBox())?.width ?? Number.POSITIVE_INFINITY;
 
 async function pull(page: Page, dx: number) {
 	const box = (await handle(page).boundingBox())!;
