@@ -2,16 +2,11 @@
 	import { onMount, untrack } from 'svelte';
 	import type { MessageKey } from '#lib/i18n/id.ts';
 	import type { Params } from '#lib/i18n/translate.ts';
-	import type { Component, Snippet } from 'svelte';
+	import type { Component, ComponentProps, Snippet } from 'svelte';
 	import { getLocale, t } from '#lib/i18n/index.svelte.ts';
 	import { engine } from '#lib/engine/client.ts';
-	import ChecksList from './ChecksList.svelte';
-	import ConversionCanvas from './ConversionCanvas.svelte';
-	import DefinitionView from './DefinitionView.svelte';
 	import KindSwitch from './KindSwitch.svelte';
-	import RunPanel from './RunPanel.svelte';
 	import SidePanel from './SidePanel.svelte';
-	import TestList from './TestList.svelte';
 	import { createRunner } from './run.ts';
 	import type { Text } from './run-text.ts';
 	import { SANDBOX_TABS, readTab, saveTab } from './panel-tab.ts';
@@ -21,8 +16,6 @@
 	import type { Kind } from './document.ts';
 	import { addTest, readTests, removeTest } from './test-list.ts';
 	import { createTester } from './tester.ts';
-	import { LayoutCancelled, LayoutTimeout, layoutClient } from './layout-client.ts';
-	import { layoutGraph, placeAll, refusalOf } from './layout.ts';
 	import { createChecker } from './checker.ts';
 	import { flagsOf } from './checks.ts';
 	import type { Autosave } from '#lib/storage/index.ts';
@@ -37,9 +30,7 @@
 	import type { MachineDocument } from './document.ts';
 	import { createEditor } from './interaction/editor.ts';
 	import EditorFrame from './EditorFrame.svelte';
-	import GoalSteps from './GoalSteps.svelte';
 	import type { Step } from './GoalSteps.svelte';
-	import LayersPanel from './LayersPanel.svelte';
 	import { useAutosaveBinding } from './autosave-binding.svelte.ts';
 
 	// The editor of a machine: the tools, the canvas and the title bar. It starts from `doc`; later
@@ -144,13 +135,20 @@
 			last = next;
 			checker.schedule(next);
 		});
-		// The first check, after the first draw.
-		checker.schedule(last);
+		// The first check, after the first draw (skip while the first-run card covers an empty canvas).
+		if (!untrack(() => showFirstRun)) {
+			checker.schedule(last);
+		}
 		return () => {
 			stop();
 			stopEditor();
 			checker.dispose();
 		};
+	});
+	$effect(() => {
+		if (!showFirstRun) {
+			checker.schedule(untrack(() => editor.getState().doc));
+		}
 	});
 	const flags = $derived(flagsOf(checks.items));
 
@@ -264,14 +262,48 @@
 	// conversions. While a conversion is open, its machine covers the canvas (the editor stays under it).
 	let Table = $state<Component<TableProps> | null>(null);
 	let Conversion = $state<Component<ConversionProps> | null>(null);
+	let ConversionCanvas = $state<Component<
+		ComponentProps<typeof import('./ConversionCanvas.svelte').default>
+	> | null>(null);
+	let DefinitionView = $state<Component<
+		ComponentProps<typeof import('./DefinitionView.svelte').default>
+	> | null>(null);
+	let RunPanel = $state<Component<
+		ComponentProps<typeof import('./RunPanel.svelte').default>
+	> | null>(null);
+	let TestList = $state<Component<
+		ComponentProps<typeof import('./TestList.svelte').default>
+	> | null>(null);
+	let ChecksList = $state<Component<
+		ComponentProps<typeof import('./ChecksList.svelte').default>
+	> | null>(null);
 	let conversionView = $state.raw<ConversionShown | null>(null);
 	const covered = $derived(conversionView !== null && tab === 'conversion');
 	$effect(() => {
+		if (!showFirstRun) {
+			if (!RunPanel) {
+				void import('./RunPanel.svelte').then((module) => (RunPanel = module.default));
+			}
+			if (!TestList) {
+				void import('./TestList.svelte').then((module) => (TestList = module.default));
+			}
+			if (!ChecksList) {
+				void import('./ChecksList.svelte').then((module) => (ChecksList = module.default));
+			}
+		}
 		if (tab === 'table' && !Table) {
 			void import('./TableView.svelte').then((module) => (Table = module.default));
 		}
+		if (tab === 'definition' && !DefinitionView) {
+			void import('./DefinitionView.svelte').then((module) => (DefinitionView = module.default));
+		}
 		if (tab === 'conversion' && !Conversion) {
 			void import('./ConversionPanel.svelte').then((module) => (Conversion = module.default));
+		}
+		if (covered && !ConversionCanvas) {
+			void import('./ConversionCanvas.svelte').then(
+				(module) => (ConversionCanvas = module.default)
+			);
 		}
 	});
 
@@ -286,10 +318,14 @@
 		const timer = setTimeout(() => (layoutNote = null), 6000);
 		return () => clearTimeout(timer);
 	});
+	let cancelLayout: (() => void) | null = null;
 	async function autoLayout() {
 		if (laying) return;
 		const doc = editor.getState().doc;
 		if (doc.states.length === 0) return;
+		const [{ layoutGraph, placeAll, refusalOf }, { LayoutCancelled, LayoutTimeout, layoutClient }] =
+			await Promise.all([import('./layout.ts'), import('./layout-client.ts')]);
+		cancelLayout = () => layoutClient.cancel();
 		const refusal = refusalOf(doc);
 		if (refusal) {
 			layoutNote = refusal;
@@ -320,7 +356,7 @@
 			laying = false;
 		}
 	}
-	$effect(() => () => layoutClient.cancel());
+	$effect(() => () => cancelLayout?.());
 
 	const active = $derived(new Set(run.view?.active ?? []));
 	const taken = $derived(new Set(run.view?.taken.map((e) => `${e.from}>${e.to}`) ?? []));
@@ -427,19 +463,46 @@
 	});
 	const saveStatus = $derived(autosaveBinding.saveStatus);
 	const problem = $derived(autosaveBinding.problem);
+	// The sidebar (GoalSteps and LayersPanel) is only shown on wide screens (>= 64rem); lazy-load
+	// both so phones do not download or parse desktop-only sidebar JS and CSS on initial load.
+	let GoalStepsComponent = $state<Component<{ steps: readonly Step[] }> | null>(null);
+	let LayersPanelComponent = $state<Component<{
+		editor: typeof editor;
+		doc: MachineDocument;
+		selection: typeof snapshot.selection;
+		edge: typeof snapshot.edge;
+		allowed?: readonly string[];
+	}> | null>(null);
+	$effect(() => {
+		const query = window.matchMedia('(min-width: 64rem)');
+		const loadSidebar = () => {
+			if (!query.matches) return;
+			if (!GoalStepsComponent) {
+				void import('./GoalSteps.svelte').then((m) => (GoalStepsComponent = m.default));
+			}
+			if (!LayersPanelComponent) {
+				void import('./LayersPanel.svelte').then((m) => (LayersPanelComponent = m.default));
+			}
+		};
+		loadSidebar();
+		query.addEventListener('change', loadSidebar);
+		return () => query.removeEventListener('change', loadSidebar);
+	});
 </script>
 
 {#snippet goalSteps()}
-	<GoalSteps {steps} />
+	{#if GoalStepsComponent}<GoalStepsComponent {steps} />{/if}
 {/snippet}
 {#snippet layerList()}
-	<LayersPanel
-		{editor}
-		doc={snapshot.doc}
-		selection={snapshot.selection}
-		edge={snapshot.edge}
-		allowed={alphabet}
-	/>
+	{#if LayersPanelComponent}
+		<LayersPanelComponent
+			{editor}
+			doc={snapshot.doc}
+			selection={snapshot.selection}
+			edge={snapshot.edge}
+			allowed={alphabet}
+		/>
+	{/if}
 {/snippet}
 {#snippet primaryButton()}
 	{#if primary}
@@ -542,7 +605,7 @@
 		</EditorCanvas>
 	{/snippet}
 	{#snippet coveredContent()}
-		{#if conversionView && covered}
+		{#if conversionView && covered && ConversionCanvas}
 			<ConversionCanvas doc={conversionView.doc} active={conversionView.active} />
 		{/if}
 	{/snippet}
@@ -571,35 +634,41 @@
 		{#if !showFirstRun}
 			<SidePanel {tab} {tabs} ontab={chooseTab} feedback={feedbackSlot ? feedbackPane : undefined}>
 				{#snippet simulation()}
-					<RunPanel
-						status={run.status}
-						view={run.view}
-						refusal={run.refusal}
-						problem={run.problem}
-						said={run.said}
-						onstart={(input, play) => void startRun(input, play)}
-						onplay={() => runner.play()}
-						onpause={() => runner.pause()}
-						onstep={() => runner.step()}
-						onback={() => runner.back()}
-						onreset={() => runner.toStart()}
-						onedit={() => runner.clear()}
-					/>
-					<TestList
-						rows={testing.rows}
-						status={testing.status}
-						problem={testing.problem}
-						onadd={addString}
-						onremove={(text) => changeTests(removeTest(testList, text))}
-						onretry={() => tester.retry()}
-					/>
-					<ChecksList
-						status={checks.status}
-						items={checks.items}
-						problem={checks.problem}
-						onretry={() => checker.retry()}
-						onselect={(id) => editor.focusState(id, { keepSelection: false })}
-					/>
+					{#if RunPanel}
+						<RunPanel
+							status={run.status}
+							view={run.view}
+							refusal={run.refusal}
+							problem={run.problem}
+							said={run.said}
+							onstart={(input, play) => void startRun(input, play)}
+							onplay={() => runner.play()}
+							onpause={() => runner.pause()}
+							onstep={() => runner.step()}
+							onback={() => runner.back()}
+							onreset={() => runner.toStart()}
+							onedit={() => runner.clear()}
+						/>
+					{/if}
+					{#if TestList}
+						<TestList
+							rows={testing.rows}
+							status={testing.status}
+							problem={testing.problem}
+							onadd={addString}
+							onremove={(text) => changeTests(removeTest(testList, text))}
+							onretry={() => tester.retry()}
+						/>
+					{/if}
+					{#if ChecksList}
+						<ChecksList
+							status={checks.status}
+							items={checks.items}
+							problem={checks.problem}
+							onretry={() => checker.retry()}
+							onselect={(id) => editor.focusState(id, { keepSelection: false })}
+						/>
+					{/if}
 				{/snippet}
 				{#snippet table()}
 					<KindSwitch kind={snapshot.doc.kind} onchange={chooseKind} />
@@ -614,7 +683,9 @@
 				{/snippet}
 				{#snippet definition()}
 					<KindSwitch kind={snapshot.doc.kind} onchange={chooseKind} />
-					<DefinitionView doc={snapshot.doc} />
+					{#if DefinitionView}
+						<DefinitionView doc={snapshot.doc} />
+					{/if}
 				{/snippet}
 				{#snippet conversion()}
 					{#if Conversion}

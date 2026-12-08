@@ -105,9 +105,9 @@
 	/* The home page (landing). Its type follows the brand specimens: Space Grotesk for display,
 	   Inter for reading, IBM Plex Mono for notation (Greek letters fall back to JetBrains Mono).
 	   The faces are declared in base.css; a browser downloads one only where a page uses it. */
-	--font-display: 'Space Grotesk', system-ui, sans-serif;
-	--font-body: 'Inter', system-ui, sans-serif;
-	--font-notation: 'IBM Plex Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+	--font-display: 'Space Grotesk', 'Space Grotesk Fallback', system-ui, sans-serif;
+	--font-body: 'Inter', 'Inter Fallback', system-ui, sans-serif;
+	--font-notation: 'IBM Plex Mono', ui-monospace, Menlo, Consolas, 'JetBrains Mono', monospace;
 	--color-quiet: #80868f; /* the second voice of large text (24px and up) only: 3.4:1 on the ground */
 	/* The demo panel behind the machine: a teal sky (the brand ramp) with soft clouds lit from the
 	   top and a warm saffron glow, settling into deep teal at the foot. */

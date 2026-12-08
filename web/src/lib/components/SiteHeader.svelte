@@ -138,6 +138,12 @@
 		width: auto;
 		padding-inline: var(--space-4);
 	}
+	/* App routes (/sandbox, /soal/[id]) use the UI font for the wordmark so they do not download
+	   an extra display font face on initial load. */
+	.app .brand {
+		font-family: var(--font-ui);
+		font-weight: var(--weight-strong);
+	}
 
 	.brand {
 		justify-self: start;

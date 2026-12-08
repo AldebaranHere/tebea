@@ -267,7 +267,10 @@
 
 	onMount(() => {
 		reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-		const stopField = startField();
+		let stopField = () => {};
+		const startLater = setTimeout(() => {
+			stopField = startField();
+		}, 150);
 		// One orchestrated moment: the first time the demo comes into view, it runs 0110.
 		const once = new IntersectionObserver(
 			(e) => {
@@ -287,6 +290,7 @@
 		);
 		once.observe(demo);
 		return () => {
+			clearTimeout(startLater);
 			stopField();
 			once.disconnect();
 			stop();
@@ -897,7 +901,7 @@
 		border-radius: var(--radius-2xl);
 		background: var(--color-surface);
 		box-shadow: var(--shadow-stage-card);
-		font-family: var(--font-ui);
+		font-family: var(--font-body);
 		font-size: var(--text-base);
 		text-align: left;
 	}
@@ -916,7 +920,7 @@
 	}
 	.demo-top h2 {
 		margin: 0;
-		font: var(--weight-strong) var(--text-base) / var(--leading-tight) var(--font-ui);
+		font: var(--weight-strong) var(--text-base) / var(--leading-tight) var(--font-body);
 	}
 	.count {
 		color: var(--color-muted);
@@ -984,7 +988,7 @@
 		dominant-baseline: central;
 	}
 	.label {
-		font-family: var(--font-mono);
+		font-family: var(--font-notation);
 		font-size: var(--text-md);
 		fill: var(--color-ink);
 		/* A halo in the color of the canvas, so that a line never cuts the text. */
@@ -998,7 +1002,7 @@
 		font-weight: var(--weight-strong);
 	}
 	.start-label {
-		font-family: var(--font-ui);
+		font-family: var(--font-body);
 		font-size: var(--text-xs);
 		fill: var(--color-muted);
 	}
@@ -1017,7 +1021,7 @@
 		stroke-width: 1.5;
 	}
 	.name {
-		font-family: var(--font-ui);
+		font-family: var(--font-body);
 		font-size: var(--text-md);
 		font-weight: var(--weight-strong);
 		fill: var(--color-ink);
@@ -1106,7 +1110,7 @@
 		border-radius: var(--radius-lg);
 		background: var(--color-surface);
 		color: var(--color-ink);
-		font-family: var(--font-mono);
+		font-family: var(--font-notation);
 		font-size: var(--text-md);
 	}
 	.hint {
@@ -1140,7 +1144,7 @@
 		border-radius: var(--radius-md);
 		background: var(--color-neutral-tint);
 		color: var(--color-neutral-ink);
-		font-family: var(--font-mono);
+		font-family: var(--font-notation);
 		font-size: var(--text-md);
 	}
 	.symbols li.current {
@@ -1269,7 +1273,7 @@
 		margin: 0;
 		padding: 0;
 		list-style: none;
-		font-family: var(--font-mono);
+		font-family: var(--font-notation);
 		font-size: var(--text-sm);
 	}
 	.rows li {

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { getLocale, setLocale, t } from '#lib/i18n/index.svelte.ts';
-	import { LOCALES } from '#lib/i18n/translate.ts';
+	import { LOCALES } from '#lib/i18n/core.ts';
 </script>
 
 <div class="switch" role="group" aria-label={t('lang.label')}>

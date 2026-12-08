@@ -1,11 +1,12 @@
 <script lang="ts">
 	import { onDestroy, onMount } from 'svelte';
 	import type { Component } from 'svelte';
+	import { openStore } from '#lib/storage/open-store.ts';
 	import Editor from '#lib/editor/Editor.svelte';
 	import Toast from '#lib/editor/Toast.svelte';
 	import { createDocument } from '#lib/editor/document.ts';
 	import type { Kind, MachineDocument } from '#lib/editor/document.ts';
-	import { decodeLink, linkFragment } from '#lib/share/link.ts';
+	import { linkFragment } from '#lib/share/link.ts';
 	import { markTourSeen, tourSeen } from '#lib/editor/tour.ts';
 	import { EXAMPLES, buildExample, exampleParam } from '#lib/examples/examples.ts';
 	import { getLocale, t } from '#lib/i18n/index.svelte.ts';
@@ -90,6 +91,7 @@
 		if (fragment === null) return;
 		fileNotes = [];
 		history.replaceState(null, '', location.pathname + location.search);
+		const { decodeLink } = await import('#lib/share/link.ts');
 		const result = await decodeLink(fragment);
 		if (!result.ok) {
 			// A message that has no words of its own is a damaged link.
@@ -162,6 +164,9 @@
 		library.switchToFsm = () => void selectMode('fsm');
 	});
 
+	// Start opening IndexedDB while the page hydrates so first-run LCP does not wait for onMount.
+	const preopened = typeof window !== 'undefined' ? openStore() : undefined;
+
 	onMount(() => {
 		skipped = false;
 		seen = tourSeen();
@@ -172,7 +177,7 @@
 			// ignore
 		}
 		activeMode = readMode(window.location.search, saved);
-		void library.start(() => ({ doc: createDocument() })).then(openLink);
+		void library.start(() => ({ doc: createDocument() }), preopened).then(openLink);
 		// A link pasted in a tab that already shows the Sandbox only changes the fragment: the page is not
 		// loaded again, so the change itself must open it.
 		const onHash = () => void openLink();
@@ -195,11 +200,13 @@
 	let seen = $state(false);
 	let tourOpen = $state(false);
 	let Tour = $state<Component<{ onclose: () => void }> | null>(null);
-	function openTour() {
-		tourOpen = true;
-		if (!Tour) {
+	$effect(() => {
+		if (tourOpen && !Tour) {
 			void import('#lib/editor/TourDialog.svelte').then((module) => (Tour = module.default));
 		}
+	});
+	function openTour() {
+		tourOpen = true;
 	}
 	function closeTour() {
 		tourOpen = false;
@@ -236,6 +243,11 @@
 	// The share dialog is code that is needed only when it is opened: it is loaded then.
 	let sharing = $state.raw<MachineDocument | null>(null);
 	let ShareDialog = $state<Component<{ doc: MachineDocument; onclose: () => void }> | null>(null);
+	$effect(() => {
+		if (sharing && !ShareDialog) {
+			void import('#lib/share/ShareDialog.svelte').then((module) => (ShareDialog = module.default));
+		}
+	});
 	// The row action of "Mesin saya": a saved machine is read, and the list gives way to the dialog.
 	async function shareSaved(id: string) {
 		const doc = await library.readDocument(id);
@@ -248,9 +260,6 @@
 	});
 	function share(doc: MachineDocument) {
 		sharing = doc;
-		if (!ShareDialog) {
-			void import('#lib/share/ShareDialog.svelte').then((module) => (ShareDialog = module.default));
-		}
 	}
 
 	// The list is code that is needed only when it is opened: it is loaded then.

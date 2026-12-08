@@ -3,6 +3,28 @@ import adapter from '@sveltejs/adapter-static';
 import { defineConfig } from 'vite';
 
 export default defineConfig({
+	build: {
+		rolldownOptions: {
+			output: {
+				codeSplitting: {
+					groups: [
+						{
+							name: 'svelte-core',
+							test: /node_modules\/svelte\//
+						},
+						{
+							name: 'app-storage',
+							test: /src\/lib\/storage\//
+						},
+						{
+							name: 'editor-core',
+							test: /src\/lib\/(editor\/(checks|checker|tester|run|run-text|panel-tab|panel-width|panel-height|tour|autosave-binding|interaction\/|diagram\/)|engine\/(client|problem)|examples\/|workstation-mode)/
+						}
+					]
+				}
+			}
+		}
+	},
 	plugins: [
 		sveltekit({
 			adapter: adapter({ strict: true }),

@@ -29,6 +29,9 @@
 	font-weight: 400;
 	font-display: swap;
 	src: url('@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2') format('woff2');
+	unicode-range:
+		U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC,
+		U+2122, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
 	font-family: 'JetBrains Mono';
@@ -36,6 +39,9 @@
 	font-weight: 600;
 	font-display: swap;
 	src: url('@fontsource/jetbrains-mono/files/jetbrains-mono-latin-600-normal.woff2') format('woff2');
+	unicode-range:
+		U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC,
+		U+2122, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
 	font-family: 'JetBrains Mono';
@@ -57,6 +63,22 @@
 /* The brand faces (Space Grotesk, Inter, IBM Plex Mono): the wordmark of the header and the home
    page. A browser downloads a face only when a page uses it, so the other routes pay only for the
    wordmark (Space Grotesk 500). IBM Plex Mono has no Greek: δ, Σ and ε fall back to JetBrains Mono. */
+@font-face {
+	font-family: 'Space Grotesk Fallback';
+	src: local('Arial'), local('Liberation Sans'), local('DejaVu Sans');
+	size-adjust: 108%;
+	ascent-override: 91%;
+	descent-override: 27%;
+	line-gap-override: 0%;
+}
+@font-face {
+	font-family: 'Inter Fallback';
+	src: local('Arial'), local('Liberation Sans'), local('DejaVu Sans');
+	size-adjust: 107%;
+	ascent-override: 90%;
+	descent-override: 22%;
+	line-gap-override: 0%;
+}
 @font-face {
 	font-family: 'Space Grotesk';
 	font-style: normal;
@@ -116,10 +138,22 @@ body {
 	line-height: var(--leading-normal);
 }
 
+/* The landing page uses Inter and IBM Plex Mono; inherit them across the shell so the home route
+   does not download Plus Jakarta Sans or JetBrains Mono (latin) on top of its own faces. */
+body:has(.home) {
+	font-family: var(--font-body);
+}
+
 code,
 kbd,
 samp {
 	font-family: var(--font-mono);
+}
+
+.home code,
+.home kbd,
+.home samp {
+	font-family: var(--font-notation);
 }
 
 /* Strings and symbols are shown in the mono font */
@@ -162,4 +196,35 @@ samp {
 }
 ::-webkit-scrollbar {
 	display: none;
+}
+
+/* Shared EngineNotice styling (kept in base.css to avoid a separate 0.5 KB render-blocking chunk). */
+.engine-notice {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: var(--space-2);
+	padding: var(--space-4);
+	border-radius: var(--radius-lg);
+	background: var(--color-warning-tint);
+	color: var(--color-warning-ink);
+}
+.engine-notice p {
+	margin: 0;
+	line-height: var(--leading-normal);
+}
+.engine-notice .title {
+	font-size: var(--text-md);
+	font-weight: var(--weight-strong);
+}
+.engine-notice button {
+	min-height: var(--target-min);
+	padding: 0 var(--space-4);
+	border: 1px solid var(--color-border-strong);
+	border-radius: var(--radius-lg);
+	background: var(--color-surface);
+	color: var(--color-ink);
+	font: inherit;
+	font-weight: var(--weight-strong);
+	cursor: pointer;
 }
