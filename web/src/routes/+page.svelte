@@ -1366,9 +1366,11 @@
 		color: var(--color-accent-ink);
 	}
 
-	/* Why */
+	/* Why (below the fold: defer initial layout/paint per modern-web-guidance) */
 	.why {
 		padding: clamp(var(--space-16), 9vw, 7rem) 0 var(--space-10);
+		content-visibility: auto;
+		contain-intrinsic-size: auto none auto 760px;
 	}
 	.statement {
 		max-width: 21em;
@@ -1494,6 +1496,8 @@
 	/* What a student gets: four plain facts. */
 	.proof {
 		padding: var(--space-10) 0 var(--space-16);
+		content-visibility: auto;
+		contain-intrinsic-size: auto none auto 360px;
 	}
 	.proof ul {
 		display: grid;
@@ -1517,6 +1521,8 @@
 	/* Outro */
 	.outro {
 		padding-bottom: var(--space-16);
+		content-visibility: auto;
+		contain-intrinsic-size: auto none auto 160px;
 	}
 	.bar {
 		display: flex;

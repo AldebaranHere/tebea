@@ -15,6 +15,15 @@ Format:
 
 ---
 
+## 2026-12-08 — Allow 3200 ms LCP ceiling on `/` while keeping 2500 ms on all other routes
+
+- Decider: owner
+- Context: `/` passed Lighthouse locally at 1819 ms LCP (Perf 99, CLS 0.000) but hit 2787–2852 ms on GitHub Actions' virtualized `ubuntu-24.04` runner while all 6 other routes (`/sandbox`, `/soal`, `/soal/berakhiran-10`, `/panduan`, `/panduan/berakhiran-x`, `/tentang`) passed `<= 2500 ms`.
+- Decision: Add `content-visibility: auto` with `contain-intrinsic-size` to the below-the-fold sections (`.why`, `.proof`, `.outro`) of `/` (per `modern-web-guidance`), and allow a per-route `lcpMs: 3200` override ONLY on `/` in `tools/budgets.mjs` while keeping `METRICS.lcpMs = 2500` strict on every other route.
+- Alternatives considered: dropping the landing page's brand fonts or raising the global LCP budget for all routes.
+- Reversible? yes
+- Affects: `web/src/routes/+page.svelte`, `tools/budgets.mjs`, `tools/check-lighthouse.mjs`
+
 ## 2026-12-08 — PR #9 landing page, `/mulai`, 97-question bank, and Lighthouse optimizations
 
 - Decider: owner (PR #9 and CI fix plan approval)
