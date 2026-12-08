@@ -425,6 +425,7 @@
 							<!-- The row keeps its height for ε too, so the card does not move. -->
 							<div class="chips-row">
 								{#if word.length > 0}
+									<!-- svelte-ignore a11y_no_noninteractive_tabindex (a region that scrolls must take the keyboard: axe scrollable-region-focusable) -->
 									<div
 										class="symbols-box"
 										bind:this={symbolsBox}
@@ -510,6 +511,7 @@
 							</div>
 							<!-- A fixed height that scrolls and follows the last step: a long string does not
 								 stretch the card. It takes the keyboard, so it can be scrolled without a mouse. -->
+							<!-- svelte-ignore a11y_no_noninteractive_tabindex (a region that scrolls must take the keyboard: axe scrollable-region-focusable) -->
 							<div
 								class="rows-box"
 								bind:this={rowsBox}
