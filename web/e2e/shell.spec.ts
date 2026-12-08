@@ -85,7 +85,12 @@ test('the language switch changes the text and the page language, and is remembe
 	await expect(page.locator('html')).toHaveAttribute('lang', 'en');
 	await expect(page.locator('footer')).toContainText('No account, no tracking.');
 	await openMenuIfPhone(page);
-	await expect(page.getByRole('link', { name: 'About', exact: true })).toBeVisible();
+	await expect(
+		page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', {
+			name: 'About',
+			exact: true
+		})
+	).toBeVisible();
 
 	await page.getByRole('button', { name: 'ID, Bahasa Indonesia' }).click();
 	await expect(page.locator('html')).toHaveAttribute('lang', 'id');
@@ -118,7 +123,9 @@ test.describe('the phone menu', () => {
 	test('is closed at first, opens with the button and closes with Escape', async ({ page }) => {
 		await page.goto('/');
 		const menu = page.getByRole('button', { name: 'Menu' });
-		const link = page.getByRole('link', { name: 'Tentang', exact: true });
+		const link = page
+			.getByRole('navigation', { name: 'Navigasi utama' })
+			.getByRole('link', { name: 'Tentang', exact: true });
 		await expect(menu).toHaveAttribute('aria-expanded', 'false');
 		await expect(link).toBeHidden();
 		await menu.click();
@@ -133,7 +140,9 @@ test.describe('the phone menu', () => {
 		await page.getByRole('button', { name: 'Menu' }).click();
 		const targets = [
 			page.getByRole('button', { name: 'Menu' }),
-			page.getByRole('link', { name: 'Tentang', exact: true }),
+			page
+				.getByRole('navigation', { name: 'Navigasi utama' })
+				.getByRole('link', { name: 'Tentang', exact: true }),
 			page.getByRole('button', { name: 'ID, Bahasa Indonesia' }),
 			page.getByRole('button', { name: 'EN, English' })
 		];
@@ -151,6 +160,10 @@ test.describe('the laptop bar', () => {
 	test('shows the links without a menu button', async ({ page }) => {
 		await page.goto('/');
 		await expect(page.getByRole('button', { name: 'Menu' })).toBeHidden();
-		await expect(page.getByRole('link', { name: 'Tentang', exact: true })).toBeVisible();
+		await expect(
+			page
+				.getByRole('navigation', { name: 'Navigasi utama' })
+				.getByRole('link', { name: 'Tentang', exact: true })
+		).toBeVisible();
 	});
 });

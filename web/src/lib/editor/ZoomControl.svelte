@@ -82,7 +82,7 @@
 	   (under the bar, if there is one), as in a design tool. Buttons stay >= 44 px (--target-min). */
 	@media (min-width: 64rem) {
 		.zoom {
-			top: var(--space-3);
+			top: var(--zoom-top, var(--space-3));
 			bottom: auto;
 			right: var(--space-3);
 			padding: 2px;

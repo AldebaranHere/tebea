@@ -11,7 +11,8 @@ const nodes = (page: Page) => page.locator('svg.world g.node');
 const labels = (page: Page) => page.locator('svg.world text.label');
 const canvas = (page: Page) => page.getByRole('application', { name: 'Kanvas mesin' });
 const box = (page: Page) => page.getByRole('textbox', { name: 'Simbol transisi' });
-const tool = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
+const tool = (page: Page, name: string) =>
+	page.getByRole('toolbar', { name: 'Alat editor' }).getByRole('button', { name, exact: true });
 const state = (page: Page, name: string) =>
 	page.getByRole('button', { name: new RegExp(`^State ${name}(,|$)`) });
 

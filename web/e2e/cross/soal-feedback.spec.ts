@@ -39,7 +39,10 @@ test('checks an answer: a verdict, the wrong strings, and a string that runs in 
 	await page.locator('.editor[data-ready]').waitFor();
 	const panel = page.getByRole('complementary', { name: 'Panel' });
 	const feedback = panel.locator('#panel-pane-feedback');
-	await feedback.getByRole('button', { name: 'Periksa jawaban' }).click();
+	await page
+		.locator('.inspector-head, #panel-pane-feedback')
+		.getByRole('button', { name: 'Periksa jawaban' })
+		.click();
 	const result = feedback.getByRole('status');
 	await expect(result).toContainText('Belum tepat.');
 	await expect(result).toContainText('Diterima mesinmu, padahal seharusnya ditolak');

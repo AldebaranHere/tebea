@@ -655,7 +655,7 @@
 	}
 	/* The main action of the page, like the share button of a design tool. */
 	.primary {
-		min-height: 2.25rem;
+		min-height: var(--target-min);
 		padding: 0 var(--space-4);
 		border: 0;
 		border-radius: var(--radius-lg);
@@ -672,11 +672,6 @@
 	.primary:focus-visible {
 		outline: var(--focus-ring-width) solid var(--focus-ring-color);
 		outline-offset: var(--focus-ring-offset);
-	}
-	@media (pointer: coarse) {
-		.primary {
-			min-height: var(--target-min);
-		}
 	}
 	.layout-note {
 		position: absolute;

@@ -320,7 +320,7 @@
 		display: flex;
 		flex: none;
 		flex-direction: column;
-		width: 16rem;
+		width: 15.75rem;
 		min-height: 0;
 		border-right: 1px solid var(--color-border);
 		background: var(--color-surface);
@@ -445,7 +445,7 @@
 		border-bottom: 1px solid var(--color-border);
 	}
 	/* No panel yet (the first run): the actions float at the top right of the canvas. */
-	.inspector:not(:has(aside)) {
+	.inspector:not(:has(:global(aside))) {
 		position: absolute;
 		top: 0;
 		right: 0;
@@ -453,8 +453,12 @@
 		border-left: 0;
 		background: transparent;
 	}
-	.inspector:not(:has(aside)) .inspector-head {
+	.inspector:not(:has(:global(aside))) .inspector-head {
 		border-bottom: 0;
+	}
+	/* When the inspector floats over the top-right of the canvas (no panel yet), keep ZoomControl clear of it. */
+	.editor.wide:not(:has(:global(aside))) {
+		--zoom-top: calc(var(--space-14) + var(--space-2));
 	}
 	.editor.wide {
 		position: relative;

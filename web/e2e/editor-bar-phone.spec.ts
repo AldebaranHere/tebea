@@ -409,12 +409,12 @@ test.describe('laptop bar (F7)', () => {
 		test.skip(isMobile, 'desktop only');
 	});
 
-	test('F7: at 1280x800 FSM bar is unchanged and PDA bar has "?" before download', async ({
+	test('F7: at 1280x800 FSM inspector has its actions and PDA bar has "?" before download', async ({
 		page
 	}) => {
 		await page.setViewportSize({ width: 1280, height: 800 });
-		const visibleBarButtons = () =>
-			page.locator('.editor .work > .bar button').evaluateAll((els) =>
+		const visibleButtons = (selector: string) =>
+			page.locator(selector).evaluateAll((els) =>
 				els
 					.filter((el) => {
 						const r = el.getBoundingClientRect();
@@ -424,14 +424,14 @@ test.describe('laptop bar (F7)', () => {
 			);
 
 		await openSandbox(page);
-		expect(await visibleBarButtons()).toEqual([
+		expect(await visibleButtons('.editor .inspector-head button')).toEqual([
 			'Tata letak otomatis',
 			'Bantuan: tur 1 menit',
 			'Bagikan'
 		]);
 
 		await openPdaWithExample(page, false);
-		expect(await visibleBarButtons()).toEqual([
+		expect(await visibleButtons('.editor .inspector-head button')).toEqual([
 			'Bantuan: tur 1 menit',
 			'Unduh mesin ini sebagai file'
 		]);
