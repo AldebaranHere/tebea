@@ -1224,7 +1224,31 @@ export const id = {
 	'pda_document.unknown_symbol': 'Simbol "{symbol}" belum ada di alfabet.',
 	'pda_document.duplicate_transition': 'Transisi itu sudah ada.',
 	'pda_document.unsupported_version':
-		'PDA ini dibuat oleh Tebea versi yang lebih baru (versi {version}).'
+		'PDA ini dibuat oleh Tebea versi yang lebih baru (versi {version}).',
+	// Socratic tutor in FeedbackPanel (TODO(review): Indonesian tutor phrasing).
+	'tutor.open_button': 'Diskusikan kesalahan ini',
+	'tutor.close_button': 'Tutup diskusi',
+	'tutor.heading': 'Diskusi kesalahan',
+	'tutor.badge_online': 'Tutor AI',
+	'tutor.badge_offline': 'Mode offline',
+	'tutor.offline_notice': 'Koneksi tidak tersedia — menggunakan panduan interaktif offline.',
+	'tutor.transcript_aria': 'Percakapan tutor',
+	'tutor.role_tutor': 'Tutor',
+	'tutor.role_student': 'Kamu',
+	'tutor.input_label': 'Tulis jawaban atau pertanyaanmu',
+	'tutor.input_placeholder': 'Tulis dugaanmu di sini...',
+	'tutor.send_button': 'Kirim',
+	'tutor.thinking': 'Menyusun pertanyaan...',
+	'tutor.turns_left': '{count} giliran tersisa',
+	'tutor.limit_reached':
+		'Batas diskusi untuk percobaan ini tercapai. Ubah mesinmu lalu tekan Periksa lagi.',
+	'tutor.context_updated':
+		'Hasil pemeriksaan berubah — diskusi diperbarui untuk kesalahan terbaru.',
+	'tutor.try_sim_button': 'Coba "{string}" di Simulasi',
+	'tutor.chip_why': 'Kenapa ini salah?',
+	'tutor.chip_trace': 'Lihat langkah komputasi',
+	'tutor.chip_hint': 'Minta petunjuk',
+	'tutor.chip_try': 'Coba di Simulasi'
 } as const;
 
 // The keys of this dictionary, plus the lazy mode dictionaries (`pda-messages.ts`,

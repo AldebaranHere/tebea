@@ -1215,5 +1215,28 @@ export const en: Record<keyof typeof id, string> = {
 	'pda_document.unknown_symbol': 'The symbol "{symbol}" is not in the alphabet.',
 	'pda_document.duplicate_transition': 'That transition already exists.',
 	'pda_document.unsupported_version':
-		'This PDA was made by a newer version of Tebea (version {version}).'
+		'This PDA was made by a newer version of Tebea (version {version}).',
+	// Socratic tutor in FeedbackPanel.
+	'tutor.open_button': 'Discuss this mistake',
+	'tutor.close_button': 'Close discussion',
+	'tutor.heading': 'Discuss the mistake',
+	'tutor.badge_online': 'AI Tutor',
+	'tutor.badge_offline': 'Offline mode',
+	'tutor.offline_notice': 'Offline — using the built-in interactive guide.',
+	'tutor.transcript_aria': 'Tutor conversation',
+	'tutor.role_tutor': 'Tutor',
+	'tutor.role_student': 'You',
+	'tutor.input_label': 'Write your answer or question',
+	'tutor.input_placeholder': 'Write your thought here...',
+	'tutor.send_button': 'Send',
+	'tutor.thinking': 'Thinking...',
+	'tutor.turns_left': '{count} turns left',
+	'tutor.limit_reached':
+		'Discussion limit reached for this attempt. Edit your machine and press Check again.',
+	'tutor.context_updated': 'Check result changed — discussion updated for the latest mistake.',
+	'tutor.try_sim_button': 'Try "{string}" in Simulate',
+	'tutor.chip_why': 'Why did this fail?',
+	'tutor.chip_trace': 'Walk through the trace',
+	'tutor.chip_hint': 'Ask for a hint',
+	'tutor.chip_try': 'Try in Simulate'
 };
