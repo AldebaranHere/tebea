@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=./schema.json
+#
+# Written for Tebea. The solution (and any machine in the statement) was checked against a
+# brute-force definition of the language by a generator script.
+
+schemaVersion: 1
+id: pembalikan-simbol-ketiga-1
+
+title:
+  id: "Pembalikan: simbol ketiga adalah 1"
+  en: "Reversal: the third symbol is 1"
+
+statement:
+  id: |-
+    Misalkan `L` adalah string atas `Σ = {0, 1}` yang simbol ketiganya (dari kiri) adalah `1`. Buat NDFSM untuk `L^R`, bahasa pembalikan `L`: `L^R = {w^R : w ∈ L}`.
+  en: |-
+    Let `L` be the strings over `Σ = {0, 1}` whose third symbol (from the left) is `1`. Build an NDFSM for `L^R`, the reversal of `L`: `L^R = {w^R : w ∈ L}`.
+
+type: build-ndfsm
+alphabet: [0, 1]
+
+difficulty: 2
+week: 8
+pattern: pembalikan
+
+hints:
+  - id: 'Apa arti "simbol ketiga dari kiri" setelah string dibalik?'
+    en: 'What does "the third symbol from the left" become once the string is reversed?'
+  - id: "`L^R` berisi string yang simbol ketiga dari kanannya adalah `1`. Dengan NDFSM, tebak di mana `1` itu."
+    en: "`L^R` holds the strings whose third symbol from the right is `1`. With an NDFSM, guess where that `1` is."
+
+examples:
+  accept: ["100", "101", "110", "00100", "00011100", "000010100"]
+  reject: ["", "0", "1", "00000", "00011000", "000010000"]
+
+solution:
+  start: q0
+  accepting: [q4, q5, q6, q7]
+  transitions:
+    - q0 0 q0
+    - q0 1 q1
+    - q1 0 q2
+    - q1 1 q3
+    - q2 0 q4
+    - q2 1 q5
+    - q3 0 q6
+    - q3 1 q7
+    - q4 0 q0
+    - q4 1 q1
+    - q5 0 q2
+    - q5 1 q3
+    - q6 0 q4
+    - q6 1 q5
+    - q7 0 q6
+    - q7 1 q7

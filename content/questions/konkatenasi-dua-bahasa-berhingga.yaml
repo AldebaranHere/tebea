@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=./schema.json
+#
+# Written for Tebea. The solution (and any machine in the statement) was checked against a
+# brute-force definition of the language by a generator script.
+
+schemaVersion: 1
+id: konkatenasi-dua-bahasa-berhingga
+
+title:
+  id: "Konkatenasi dua bahasa berhingga"
+  en: "Concatenating two finite languages"
+
+statement:
+  id: |-
+    Misalkan `L1 = {a, ab}` dan `L2 = {b, bb}`. Buat DFSM atau NDFSM atas alfabet `Σ = {a, b}` yang menerima tepat bahasa `L1L2`, konkatenasi keduanya.
+
+    Tulis dulu semua string di `L1L2`. Ada berapa? Ada string yang muncul dua kali?
+  en: |-
+    Let `L1 = {a, ab}` and `L2 = {b, bb}`. Build a DFSM or an NDFSM over `Σ = {a, b}` that accepts exactly the language `L1L2`, their concatenation.
+
+    First write down every string of `L1L2`. How many are there? Does a string come up twice?
+
+type: build-ndfsm
+alphabet: [a, b]
+
+difficulty: 2
+week: 1
+pattern: operasi-bahasa
+
+hints:
+  - id: "`L1L2` berisi `xy` untuk setiap `x` di `L1` dan `y` di `L2`."
+    en: "`L1L2` holds `xy` for every `x` in `L1` and `y` in `L2`."
+  - id: "`a·bb` dan `ab·b` sama-sama menghasilkan `abb`, jadi `L1L2` hanya punya 3 string."
+    en: "`a·bb` and `ab·b` both give `abb`, so `L1L2` has only 3 strings."
+
+examples:
+  accept: ["ab", "abb", "abbb"]
+  reject: ["", "a", "b", "aaaaa", "aaabbaaa", "aaaabaaaa"]
+
+solution:
+  start: q0
+  accepting: [q3, q4, q5]
+  transitions:
+    - q0 a q1
+    - q0 b q2
+    - q1 a q2
+    - q1 b q3
+    - q2 a,b q2
+    - q3 a q2
+    - q3 b q4
+    - q4 a q2
+    - q4 b q5
+    - q5 a,b q2

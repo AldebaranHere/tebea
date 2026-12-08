@@ -1,0 +1,71 @@
+# yaml-language-server: $schema=./schema.json
+#
+# Written for Tebea. The solution (and any machine in the statement) was checked against a
+# brute-force definition of the language by a generator script.
+
+schemaVersion: 1
+id: pembeda-berakhiran-a-dan-memuat-a
+
+title:
+  id: "String pembeda: berakhiran a dan memuat a"
+  en: "Telling machines apart: ends with a, contains a"
+
+statement:
+  id: |-
+    Mesin `M1` punya state `q0` sampai `q1`, start state `q0`, dan accepting state `q1`. Fungsi transisinya:
+
+    `q0`: `a` → `q1`, `b` → `q0`
+
+    `q1`: `a` → `q1`, `b` → `q0`
+
+    Mesin `M2` punya state `q0` sampai `q1`, start state `q0`, dan accepting state `q1`. Fungsi transisinya:
+
+    `q0`: `a` → `q1`, `b` → `q0`
+
+    `q1`: `a` → `q1`, `b` → `q1`
+
+    `M1` dan `M2` tidak ekuivalen. Buat DFSM atas alfabet `Σ = {a, b}` yang menerima tepat string yang membedakan keduanya: string yang diterima oleh tepat satu dari `M1` dan `M2`.
+  en: |-
+    Machine `M1` has the states `q0` to `q1`, the start state `q0`, and the accepting states `q1`. Its transition function:
+
+    `q0`: `a` → `q1`, `b` → `q0`
+
+    `q1`: `a` → `q1`, `b` → `q0`
+
+    Machine `M2` has the states `q0` to `q1`, the start state `q0`, and the accepting states `q1`. Its transition function:
+
+    `q0`: `a` → `q1`, `b` → `q0`
+
+    `q1`: `a` → `q1`, `b` → `q1`
+
+    `M1` and `M2` are not equivalent. Build a DFSM over `Σ = {a, b}` that accepts exactly the strings that tell them apart: the strings accepted by exactly one of `M1` and `M2`.
+
+type: build-dfsm
+alphabet: [a, b]
+
+difficulty: 2
+week: 4
+pattern: uji-ekuivalensi
+
+hints:
+  - id: "Dua mesin ekuivalen jika tidak ada string yang diterima oleh tepat satu dari keduanya."
+    en: "Two machines are equivalent when no string is accepted by exactly one of them."
+  - id: "Pakai mesin produk: setiap state adalah pasangan state `(M1, M2)`."
+    en: "Use a product machine: each state is a pair of states `(M1, M2)`."
+  - id: "Sebuah pasangan menjadi accepting state jika tepat satu dari kedua state-nya accepting."
+    en: "A pair is accepting when exactly one of its two states is accepting."
+
+examples:
+  accept: ["ab", "aab", "abb", "aaaab", "aaabbabb", "aaaabaaab"]
+  reject: ["", "a", "b", "aaaaa", "aaababaa", "aaaaabbaa"]
+
+solution:
+  start: q0
+  accepting: [q2]
+  transitions:
+    - q0 a q1
+    - q0 b q0
+    - q1 a q1
+    - q1 b q2
+    - q2 a q1
+    - q2 b q2

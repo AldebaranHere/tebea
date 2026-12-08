@@ -22,7 +22,8 @@ test('lists the starter guide with its topic, summary, question count and readin
 	await expect(one).toBeVisible();
 	await expect(one).toContainText('DFSM');
 	await expect(one).toContainText('State mengingat akhiran terpanjang yang cocok dengan awal x.');
-	await expect(one).toContainText('1 soal terkait · 6 menit');
+	// Other questions train the same pattern, so the number is not fixed.
+	await expect(one).toContainText(/\d+ soal terkait · 6 menit/);
 	await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
 		'content',
 		'Panduan · Tebea'

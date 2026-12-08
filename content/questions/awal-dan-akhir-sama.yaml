@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=./schema.json
+#
+# Written for Tebea. The solution (and any machine in the statement) was checked against a
+# brute-force definition of the language by a generator script.
+
+schemaVersion: 1
+id: awal-dan-akhir-sama
+
+title:
+  id: "Simbol awal sama dengan simbol akhir"
+  en: "Starts and ends with the same symbol"
+
+statement:
+  id: |-
+    Buat DFSM atas alfabet `Σ = {a, b}` yang menerima semua string tidak kosong yang simbol pertamanya sama dengan simbol terakhirnya. Contohnya `a`, `bab`, dan `abba` diterima, sedangkan string kosong dan `ab` ditolak.
+  en: |-
+    Build a DFSM over `Σ = {a, b}` that accepts every non-empty string whose first symbol is the same as its last symbol. For example `a`, `bab` and `abba` are accepted, while the empty string and `ab` are rejected.
+
+type: build-dfsm
+alphabet: [a, b]
+
+difficulty: 2
+week: 1
+pattern: awalan-akhiran
+
+hints:
+  - id: "Simbol pertama memisahkan mesin menjadi dua bagian yang tidak pernah bertemu lagi."
+    en: "The first symbol splits the machine into two parts that never meet again."
+  - id: "Di setiap bagian, cukup ingat apakah simbol terakhir yang dibaca sama dengan simbol pertama."
+    en: "In each part, it is enough to remember whether the last symbol read equals the first one."
+  - id: "Mesin terkecilnya punya 5 state."
+    en: "The smallest machine has 5 states."
+
+examples:
+  accept: ["a", "b", "aa", "aaaaa", "aaabbaaa", "aaaabaaaa"]
+  reject: ["", "ab", "ba", "aaaab", "aaabbaab", "aaaabaaab"]
+
+solution:
+  start: q0
+  accepting: [q1, q2]
+  transitions:
+    - q0 a q1
+    - q0 b q2
+    - q1 a q1
+    - q1 b q3
+    - q2 a q4
+    - q2 b q2
+    - q3 a q1
+    - q3 b q3
+    - q4 a q4
+    - q4 b q2

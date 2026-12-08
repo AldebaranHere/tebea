@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=./schema.json
+#
+# From HW02 31-36, Teori Bahasa dan Automata, Fasilkom UI 2026 (its deadline has
+# passed), imported with the approval of the team lead (ADR 0075). The solution was built and
+# checked against a brute-force definition of the language by a generator script.
+
+schemaVersion: 1
+id: mengandung-aabab-atau-ccbca
+
+title:
+  id: "Memuat aabab atau ccbca"
+  en: "Contains aabab or ccbca"
+
+statement:
+  id: |-
+    Buat DFSM atau NDFSM atas alfabet `Σ = {a, b, c}` yang menerima semua string yang memuat substring `aabab` atau substring `ccbca` (atau keduanya).
+  en: |-
+    Build a DFSM or an NDFSM over `Σ = {a, b, c}` that accepts every string that contains the substring `aabab` or the substring `ccbca` (or both).
+
+type: build-ndfsm
+alphabet: [a, b, c]
+
+difficulty: 2
+week: 3
+pattern: menebak
+
+hints:
+  - id: "Dengan NDFSM, mesin boleh menebak di mana substring itu dimulai."
+    en: "With an NDFSM, the machine may guess where the substring starts."
+  - id: "Buat satu cabang untuk setiap substring, lalu keduanya berakhir di accepting state yang sama."
+    en: "Make one branch for each substring; both end in the same accepting state."
+
+examples:
+  accept: ["aabab", "ccbca", "aaabab", "cccbcaac", "accbcaacb"]
+  reject: ["", "a", "b", "aaaaa", "bcbccaac", "acacbabab"]
+
+solution:
+  start: q0
+  accepting: [q9]
+  states: [q0, q1, q2, q3, q4, q5, q6, q7, q8, q9]
+  transitions:
+    - q0 a,b,c q0
+    - q0 a q1
+    - q0 c q2
+    - q1 a q3
+    - q2 c q4
+    - q3 b q5
+    - q4 b q6
+    - q5 a q7
+    - q6 c q8
+    - q7 b q9
+    - q8 a q9
+    - q9 a,b,c q9

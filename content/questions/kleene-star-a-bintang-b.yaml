@@ -1,0 +1,47 @@
+# yaml-language-server: $schema=./schema.json
+#
+# Written for Tebea. The solution (and any machine in the statement) was checked against a
+# brute-force definition of the language by a generator script.
+
+schemaVersion: 1
+id: kleene-star-a-bintang-b
+
+title:
+  id: "Kleene star dari a*b"
+  en: "The Kleene star of a*b"
+
+statement:
+  id: |-
+    Misalkan `L = L(a*b)` atas `Σ = {a, b}`. Buat NDFSM untuk `L*`.
+
+    Setelah selesai, coba jelaskan `L*` dengan kalimat sendiri.
+  en: |-
+    Let `L = L(a*b)` over `Σ = {a, b}`. Build an NDFSM for `L*`.
+
+    When you are done, try to describe `L*` in your own words.
+
+type: build-ndfsm
+alphabet: [a, b]
+
+difficulty: 2
+week: 8
+pattern: kleene-star
+
+hints:
+  - id: "Konstruksi Kleene star: start state baru yang juga accepting, transisi ε ke mesin `L`, dan transisi ε dari accepting state `L` kembali ke start state lama."
+    en: "The Kleene star construction: a new start state that is also accepting, an ε-transition into the machine for `L`, and ε-transitions from the accepting states of `L` back to its old start state."
+  - id: "`L*` ternyata adalah string kosong ditambah semua string yang berakhiran `b`."
+    en: "`L*` turns out to be the empty string plus every string that ends with `b`."
+
+examples:
+  accept: ["", "b", "ab", "aaaab", "aaabbaab", "aaaabaaab"]
+  reject: ["a", "aa", "ba", "aaaaa", "aaabbaaa", "aaaabaaaa"]
+
+solution:
+  start: q0
+  accepting: [q0]
+  transitions:
+    - q0 a q1
+    - q0 b q0
+    - q1 a q1
+    - q1 b q0

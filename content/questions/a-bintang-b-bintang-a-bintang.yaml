@@ -1,0 +1,50 @@
+# yaml-language-server: $schema=./schema.json
+#
+# Written for Tebea. The solution (and any machine in the statement) was checked against a
+# brute-force definition of the language by a generator script.
+
+schemaVersion: 1
+id: a-bintang-b-bintang-a-bintang
+
+title:
+  id: "Konkatenasi a*, b*, a*"
+  en: "Concatenating a*, b*, a*"
+
+statement:
+  id: |-
+    Buat DFSM atas alfabet `Σ = {a, b}` untuk bahasa `{a}*{b}*{a}*`: string yang terdiri dari blok `a`, lalu blok `b`, lalu blok `a` lagi. Setiap blok boleh kosong.
+
+    Mesinmu harus lengkap.
+  en: |-
+    Build a DFSM over `Σ = {a, b}` for the language `{a}*{b}*{a}*`: strings made of a block of `a`, then a block of `b`, then a block of `a` again. Each block may be empty.
+
+    Your machine must be complete.
+
+type: build-dfsm
+alphabet: [a, b]
+
+difficulty: 1
+week: 1
+pattern: operasi-bahasa
+
+hints:
+  - id: "Setiap state mengingat blok mana yang sedang dibaca."
+    en: "Each state remembers which block is being read."
+  - id: "`b` setelah blok `a` yang kedua tidak bisa diterima lagi."
+    en: "A `b` after the second block of `a` can never be accepted."
+
+examples:
+  accept: ["", "a", "b", "aaaaa", "bbbbbb", "aaaabaaa"]
+  reject: ["bab", "abab", "baab", "aabab", "abaabbaa", "aabaaaabb"]
+
+solution:
+  start: q0
+  accepting: [q0, q1, q2]
+  transitions:
+    - q0 a q0
+    - q0 b q1
+    - q1 a q2
+    - q1 b q1
+    - q2 a q2
+    - q2 b q3
+    - q3 a,b q3

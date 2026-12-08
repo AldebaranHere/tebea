@@ -1,0 +1,78 @@
+# yaml-language-server: $schema=./schema.json
+#
+# Written for Tebea. The solution (and any machine in the statement) was checked against a
+# brute-force definition of the language by a generator script.
+
+schemaVersion: 1
+id: minimalisasi-biner-kelipatan-3
+
+title:
+  id: "Minimalisasi DFSM 4 (6 state)"
+  en: "Minimizing DFSM 4 (6 states)"
+
+statement:
+  id: |-
+    Mesin `M` punya state `q0` sampai `q5`, start state `q0`, dan accepting state `q0`, `q1`. Fungsi transisinya:
+
+    `q0`: `0` → `q1`, `1` → `q2`
+
+    `q1`: `0` → `q0`, `1` → `q3`
+
+    `q2`: `0` → `q5`, `1` → `q0`
+
+    `q3`: `0` → `q4`, `1` → `q1`
+
+    `q4`: `0` → `q3`, `1` → `q4`
+
+    `q5`: `0` → `q2`, `1` → `q5`
+
+    Buat DFSM minimal yang ekuivalen dengan `M`: lengkap, dan tidak ada DFSM lain untuk bahasa yang sama dengan state lebih sedikit.
+  en: |-
+    Machine `M` has the states `q0` to `q5`, the start state `q0`, and the accepting states `q0`, `q1`. Its transition function:
+
+    `q0`: `0` → `q1`, `1` → `q2`
+
+    `q1`: `0` → `q0`, `1` → `q3`
+
+    `q2`: `0` → `q5`, `1` → `q0`
+
+    `q3`: `0` → `q4`, `1` → `q1`
+
+    `q4`: `0` → `q3`, `1` → `q4`
+
+    `q5`: `0` → `q2`, `1` → `q5`
+
+    Build the minimal DFSM equivalent to `M`: complete, and with no other DFSM for the same language having fewer states.
+
+type: build-dfsm
+alphabet: [0, 1]
+
+constraints:
+  minimal: true
+
+difficulty: 2
+week: 5
+pattern: minimalisasi
+
+hints:
+  - id: "Buang dulu state yang unreachable."
+    en: "First remove the unreachable states."
+  - id: "Mulai dari dua kelompok: accepting dan bukan accepting. Pisahkan kelompok yang state-nya pergi ke kelompok berbeda dengan simbol yang sama."
+    en: "Start from two groups: accepting and not accepting. Split a group whose states go to different groups on the same symbol."
+  - id: "Mesin minimalnya punya 3 state."
+    en: "The minimal machine has 3 states."
+
+examples:
+  accept: ["", "0", "00", "00000", "00010101", "000001100"]
+  reject: ["1", "01", "10", "00001", "00011001", "000010000"]
+
+solution:
+  start: q0
+  accepting: [q0]
+  transitions:
+    - q0 0 q0
+    - q0 1 q1
+    - q1 0 q2
+    - q1 1 q0
+    - q2 0 q1
+    - q2 1 q2

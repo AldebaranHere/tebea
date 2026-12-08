@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=./schema.json
+#
+# From HW02 1-6, Teori Bahasa dan Automata, Fasilkom UI 2026 (its deadline has
+# passed), imported with the approval of the team lead (ADR 0075). The solution was built and
+# checked against a brute-force definition of the language by a generator script.
+
+schemaVersion: 1
+id: mengandung-ccbca
+
+title:
+  id: "Memuat substring ccbca"
+  en: "Contains the substring ccbca"
+
+statement:
+  id: |-
+    Buat DFSM atas alfabet `Σ = {a, b, c}` yang menerima semua string yang memuat `ccbca` sebagai substring (di mana saja), dan menolak string lainnya.
+
+    Mesinmu harus lengkap: setiap state punya transisi untuk `a`, `b`, dan `c`.
+  en: |-
+    Build a DFSM over `Σ = {a, b, c}` that accepts every string that contains `ccbca` as a substring (anywhere), and rejects all other strings.
+
+    Your machine must be complete: every state has a transition for `a`, `b` and `c`.
+
+type: build-dfsm
+alphabet: [a, b, c]
+
+difficulty: 2
+week: 2
+pattern: mengandung-x
+
+hints:
+  - id: "Setiap state mengingat awalan terpanjang dari `ccbca` yang menjadi akhiran dari string yang sudah dibaca."
+    en: "Each state remembers the longest prefix of `ccbca` that is a suffix of the string read so far."
+  - id: "Begitu `ccbca` ditemukan, mesin tetap di accepting state apa pun simbol berikutnya."
+    en: "Once `ccbca` is found, the machine stays in an accepting state whatever comes next."
+  - id: "Mesin terkecilnya punya 6 state."
+    en: "The smallest machine has 6 states."
+
+examples:
+  accept: ["ccbca", "accbca", "bccbca", "cccbcacb", "baccbcacc"]
+  reject: ["", "a", "b", "aaaaa", "bcbccccc", "acacabcab"]
+
+solution:
+  start: q0
+  accepting: [q5]
+  states: [q0, q1, q2, q3, q4, q5]
+  transitions:
+    - q0 a,b q0
+    - q0 c q1
+    - q1 a,b q0
+    - q1 c q2
+    - q2 a q0
+    - q2 b q3
+    - q2 c q2
+    - q3 a,b q0
+    - q3 c q4
+    - q4 a q5
+    - q4 b q0
+    - q4 c q2
+    - q5 a,b,c q5

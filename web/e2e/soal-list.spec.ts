@@ -56,26 +56,27 @@ test('a filter shows only the questions that match, and the address keeps it', a
 }) => {
 	await page.goto('/soal');
 	await choose(page, isMobile, 'Jenis', 'Buat NDFSM');
-	// Only one question is an NDFSM question, on every computer.
-	await expect(count(page)).toHaveText('1 soal');
 	await expect(card(page, 'String yang mengandung 101')).toBeVisible();
 	await expect(card(page, 'Jumlah a genap')).toHaveCount(0);
 	await expect(page).toHaveURL(/\/soal\?jenis=build-ndfsm$/);
 	// A reload, or a shared address, opens the same list.
 	await page.reload();
-	await expect(count(page)).toHaveText('1 soal');
+	await expect(card(page, 'String yang mengandung 101')).toBeVisible();
 	await expect(card(page, 'Jumlah a genap')).toHaveCount(0);
 });
 
 test('two filters work together, and "Semua" takes one away', async ({ page, isMobile }) => {
 	await page.goto('/soal');
 	await choose(page, isMobile, 'Minggu', '2');
-	await choose(page, isMobile, 'Tingkat', 'Sedang');
-	await expect(page).toHaveURL(/\?minggu=2&tingkat=2$/);
+	await choose(page, isMobile, 'Jenis', 'Buat NDFSM');
+	await expect(page).toHaveURL(/\?minggu=2&jenis=build-ndfsm$/);
+	// Only one NDFSM question is in week 2, on every computer.
 	await expect(count(page)).toHaveText('1 soal');
+	await expect(card(page, 'String yang mengandung 101')).toBeVisible();
 	await choose(page, isMobile, 'Minggu', 'Semua');
-	await expect(page).toHaveURL(/\?tingkat=2$/);
-	await expect(card(page, 'Jumlah a genap')).toBeVisible();
+	await expect(page).toHaveURL(/\?jenis=build-ndfsm$/);
+	await expect(card(page, 'String yang mengandung 101')).toBeVisible();
+	await expect(card(page, 'Jumlah a genap')).toHaveCount(0);
 });
 
 test('a link with filters opens the filtered list, and a link that is wrong shows the whole list', async ({
@@ -94,7 +95,7 @@ test('says when nothing matches, and "Hapus filter" brings the list back', async
 	isMobile
 }) => {
 	await page.goto('/soal');
-	await choose(page, isMobile, 'Tingkat', 'Sedang');
+	await choose(page, isMobile, 'Tingkat', 'Sulit');
 	await choose(page, isMobile, 'Minggu', '1');
 	await choose(page, isMobile, 'Jenis', 'Buat NDFSM');
 	await expect(page.getByText('Tidak ada soal yang cocok dengan filter ini.')).toBeVisible();

@@ -1,0 +1,42 @@
+# yaml-language-server: $schema=./schema.json
+#
+# Written for Tebea. The solution (and any machine in the statement) was checked against a
+# brute-force definition of the language by a generator script.
+
+schemaVersion: 1
+id: panjang-kelipatan-3
+
+title:
+  id: "Panjang kelipatan 3"
+  en: "Length a multiple of 3"
+
+statement:
+  id: |-
+    Buat DFSM atas alfabet `Σ = {a, b}` yang menerima semua string yang panjangnya kelipatan 3: `{w ∈ {a, b}* : |w| mod 3 = 0}`. String kosong panjangnya 0, jadi ikut diterima.
+  en: |-
+    Build a DFSM over `Σ = {a, b}` that accepts every string whose length is a multiple of 3: `{w ∈ {a, b}* : |w| mod 3 = 0}`. The empty string has length 0, so it is accepted too.
+
+type: build-dfsm
+alphabet: [a, b]
+
+difficulty: 1
+week: 1
+pattern: panjang-string
+
+hints:
+  - id: "Simbolnya tidak penting, hanya banyaknya."
+    en: "The symbols do not matter, only how many there are."
+  - id: "Mesin terkecilnya punya 3 state."
+    en: "The smallest machine has 3 states."
+
+examples:
+  accept: ["", "aaa", "aab", "aaaaaa", "aababaaaa", "abbbaaaaa"]
+  reject: ["a", "b", "aa", "aaaaa", "baabaaa", "aabbaaaa"]
+
+solution:
+  start: q0
+  accepting: [q0]
+  transitions:
+    - q0 a,b q1
+    - q1 a,b q2
+    - q2 a,b q0
