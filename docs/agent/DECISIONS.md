@@ -15,6 +15,15 @@ Format:
 
 ---
 
+## 2026-12-08 — PR #9 landing page, `/mulai`, 97-question bank, and Lighthouse optimizations
+
+- Decider: owner (PR #9 and CI fix plan approval)
+- Context: PR #9 reworked the landing page, added `/mulai`, expanded the question bank to 97 questions, and introduced the wide editor layout, superseding parts of the earlier 2026-12-08 header/home decisions and triggering Lighthouse, contrast, a11y, and E2E failures.
+- Decision: (1) Supersede `nav.open_sandbox` with the `/mulai` CTA (`home.cta_start` / "Mulai belajar") and supersede the home heading `"Bangun mesin. Jalankan."` with `"Teman Eksplorasi Bahasa dan Eksperimen Automata"`. (2) Record the narrow approved-past-homework exception in ADR 0075 (`docs/decisions/0075-approved-past-homework-questions.md`). (3) Keep the brand fonts on `/` with metric-matched fallback `@font-face` rules, font preloads in `hooks.server.ts`, on-demand `en.ts` via `web/src/lib/i18n/core.ts`, lazy-loaded editor/footer subcomponents, and Rolldown chunk groups in `web/vite.config.ts` so all 7 Lighthouse routes pass. (4) Defer `pnpm-audit` (`minimatch` GHSA-3924-r96c-gp9w) and `cargo-audit` (`serde_json` RUSTSEC-2026-0649/0650/0659) to a separate dependency-audit PR under the 14-day release-age rule.
+- Alternatives considered: dropping the brand fonts or keeping all editor/i18n modules eagerly bundled (fails Lighthouse LCP/CLS budgets).
+- Reversible? yes
+- Affects: `docs/decisions/0075-approved-past-homework-questions.md`, `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md`, `content/questions/README.md`, `content/questions/_template.yaml`, `docs/glossary.md`, `web/src/hooks.server.ts`, `web/vite.config.ts`, `web/src/lib/i18n/core.ts`, `web/src/lib/components/SiteFooterHills.svelte`, `web/src/lib/editor/Editor.svelte`
+
 ## 2026-12-02 — The Turing mode is public
 
 - Decider: owner
