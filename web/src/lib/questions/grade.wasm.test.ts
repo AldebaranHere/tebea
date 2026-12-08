@@ -178,12 +178,11 @@ describe('the questions of the repository', () => {
 					const minimized = question.constraints?.minimal
 						? await engine.minimize(flippedMachine)
 						: null;
-					const nonMinimal =
-						minimized !== null &&
-						minimized.ok &&
-						minimized.value.result !== 'stopped' &&
-						minimized.value.dfsm.states.length < flippedMachine.states.length;
-					if (nonMinimal) {
+					const minDfsm =
+						minimized !== null && minimized.ok && minimized.value.result !== 'stopped'
+							? minimized.value.dfsm
+							: null;
+					if (minDfsm !== null && minDfsm.states.length < flippedMachine.states.length) {
 						expect(result.kind, `${question.id}: flip ${state.name} (non-minimal)`).toBe(
 							'structure'
 						);
@@ -192,7 +191,7 @@ describe('the questions of the repository', () => {
 							`${question.id}: flip ${state.name} (non-minimal)`
 						).toEqual(['feedback.not_minimal']);
 						// Its minimized counterpart satisfies `minimal: true` and must be graded as `wrong`.
-						const minDoc = documentFromMachine(minimized.value.dfsm);
+						const minDoc = documentFromMachine(minDfsm);
 						const minResult = await grade(
 							gradeQuestion(question),
 							question.solution as SolutionMachine,
@@ -201,7 +200,7 @@ describe('the questions of the repository', () => {
 						);
 						expectTruth(
 							minResult,
-							minimized.value.dfsm,
+							minDfsm,
 							machine,
 							question.alphabet,
 							`${question.id}: flip ${state.name} (minimized)`

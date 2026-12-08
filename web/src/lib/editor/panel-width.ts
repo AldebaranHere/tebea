@@ -18,17 +18,17 @@ const ROOT_PX = 16;
 
 export const pxToRem = (px: number, root = ROOT_PX) => px / root;
 
-/** The widest panel for a window of `viewportPx`: 60% of it, at most 56 rem, and 20 rem stay for the canvas. */
-export function maxRem(viewportPx: number): number {
+/** The widest panel for a window of `viewportPx`: 60% of it, at most 56 rem, and 20 rem stay for the canvas (after `reservedRem` such as a left sidebar). */
+export function maxRem(viewportPx: number, reservedRem = 0): number {
 	const window = pxToRem(viewportPx);
-	const room = Math.min(MAX_REM, window * MAX_SHARE, window - CANVAS_MIN_REM);
+	const room = Math.min(MAX_REM, window * MAX_SHARE, window - reservedRem - CANVAS_MIN_REM);
 	return Math.max(MIN_REM, Math.floor(room * 10) / 10);
 }
 
 /** A width inside the limits. What is not a number is the default. */
-export function clampRem(rem: number, viewportPx: number): number {
+export function clampRem(rem: number, viewportPx: number, reservedRem = 0): number {
 	if (Number.isNaN(rem)) return DEFAULT_REM;
-	return Math.min(maxRem(viewportPx), Math.max(MIN_REM, rem));
+	return Math.min(maxRem(viewportPx, reservedRem), Math.max(MIN_REM, rem));
 }
 
 /** The width after a key on the handle, or null for a key that is not a step. The handle is on the left edge: Left pulls it out. */
@@ -36,24 +36,26 @@ export function stepRem(
 	current: number,
 	key: string,
 	shift: boolean,
-	viewportPx: number
+	viewportPx: number,
+	reservedRem = 0
 ): number | null {
 	const step = shift ? 4 : 1;
-	if (key === 'ArrowLeft') return clampRem(current + step, viewportPx);
-	if (key === 'ArrowRight') return clampRem(current - step, viewportPx);
+	if (key === 'ArrowLeft') return clampRem(current + step, viewportPx, reservedRem);
+	if (key === 'ArrowRight') return clampRem(current - step, viewportPx, reservedRem);
 	if (key === 'Home') return MIN_REM;
-	if (key === 'End') return maxRem(viewportPx);
+	if (key === 'End') return maxRem(viewportPx, reservedRem);
 	return null;
 }
 
 export function readWidth(
 	viewportPx: number,
-	storage: StorageLike | undefined = deviceStorage()
+	storage: StorageLike | undefined = deviceStorage(),
+	reservedRem = 0
 ): number {
 	try {
 		const saved = storage?.getItem(PANEL_WIDTH_KEY);
 		if (saved === null || saved === undefined || saved.trim() === '') return DEFAULT_REM;
-		return clampRem(Number(saved), viewportPx);
+		return clampRem(Number(saved), viewportPx, reservedRem);
 	} catch {
 		return DEFAULT_REM;
 	}

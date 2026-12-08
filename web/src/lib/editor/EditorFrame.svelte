@@ -320,7 +320,7 @@
 		display: flex;
 		flex: none;
 		flex-direction: column;
-		width: 18rem;
+		width: 16rem;
 		min-height: 0;
 		border-right: 1px solid var(--color-border);
 		background: var(--color-surface);

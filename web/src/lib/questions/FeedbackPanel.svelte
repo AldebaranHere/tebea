@@ -125,33 +125,6 @@
 		<p class="muted">{t('feedback.intro')}</p>
 	{/if}
 
-	{#if requirements.length > 0}
-		<section class="requirements" aria-labelledby="req-heading">
-			<h4 id="req-heading">{t('req.heading')}</h4>
-			<ul>
-				{#each requirements as item (item.key)}
-					<li class:met={item.met}>
-						<span class="mark" aria-hidden="true">
-							{#if item.met}
-								<svg width="12" height="12" viewBox="0 0 12 12"
-									><path d="M2.5 6.2l2.3 2.3L9.5 3.8" /></svg
-								>
-							{/if}
-						</span>
-						<span class="words">
-							<span>{t(item.key, item.params)}</span>
-							<span class="sr-only">({item.met ? t('req.met') : t('req.unmet')})</span>
-							{#if item.detail && !item.met}
-								<span class="detail">{t(item.detail.key, item.detail.params)}</span>
-							{/if}
-						</span>
-					</li>
-				{/each}
-			</ul>
-			<p class="req-note">{t('req.note')}</p>
-		</section>
-	{/if}
-
 	<div class="result" role="status" aria-live="polite">
 		{#if checking}
 			<p class="muted">{t('check.checking')}</p>
@@ -239,6 +212,33 @@
 			{/if}
 		{/if}
 	</div>
+
+	{#if requirements.length > 0}
+		<section class="requirements" aria-labelledby="req-heading">
+			<h4 id="req-heading">{t('req.heading')}</h4>
+			<ul>
+				{#each requirements as item (item.key)}
+					<li class:met={item.met}>
+						<span class="mark" aria-hidden="true">
+							{#if item.met}
+								<svg width="12" height="12" viewBox="0 0 12 12"
+									><path d="M2.5 6.2l2.3 2.3L9.5 3.8" /></svg
+								>
+							{/if}
+						</span>
+						<span class="words">
+							<span>{t(item.key, item.params)}</span>
+							<span class="sr-only">({item.met ? t('req.met') : t('req.unmet')})</span>
+							{#if item.detail && !item.met}
+								<span class="detail">{t(item.detail.key, item.detail.params)}</span>
+							{/if}
+						</span>
+					</li>
+				{/each}
+			</ul>
+			<p class="req-note">{t('req.note')}</p>
+		</section>
+	{/if}
 </section>
 
 <style>

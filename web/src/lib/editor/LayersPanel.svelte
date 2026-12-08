@@ -261,7 +261,7 @@
 	.caret,
 	.caret-space {
 		flex: none;
-		width: 1.25rem;
+		width: 1.5rem;
 		height: 2.25rem;
 	}
 	.caret {

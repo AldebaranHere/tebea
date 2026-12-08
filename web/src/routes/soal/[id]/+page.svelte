@@ -44,12 +44,13 @@
 	let progress = $state.raw<Progress | undefined>(undefined);
 	const status = $derived(statusOf(progress));
 	let feedback = $state<FeedbackPanel>();
+	let hasChecked = $state(false);
 	// "Periksa jawaban": the main action of the page, at the top of the inspector and as the last step.
 	const primary = $derived(
 		question.type === 'write-regex'
 			? undefined
 			: {
-					label: t('feedback.check_button'),
+					label: hasChecked ? t('feedback.check_again') : t('feedback.check_button'),
 					tab: 'feedback' as const,
 					run: () => feedback?.runCheck(),
 					done: status === 'solved'
@@ -57,6 +58,7 @@
 	);
 
 	function checked(kind: Grade['kind']) {
+		hasChecked = true;
 		const next = recordCheck(progress, kind, Date.now());
 		if (next === progress || next === undefined) return;
 		progress = next;
@@ -70,6 +72,7 @@
 		ready = null;
 		unreadable = false;
 		progress = undefined;
+		hasChecked = false;
 		let stale = false;
 		void (async () => {
 			const { store, persistent } = await openStore();

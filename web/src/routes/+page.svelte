@@ -60,6 +60,7 @@
 	let started = $state(false);
 	let playing = $state(false);
 	let timer: ReturnType<typeof setInterval> | undefined;
+	let autoPlayTimer: ReturnType<typeof setTimeout> | undefined;
 	let reduce = false;
 
 	const current = $derived(path[pos] ?? START);
@@ -94,6 +95,8 @@
 	let pulse: (from: Element | undefined) => void = () => {};
 
 	function stop() {
+		clearTimeout(autoPlayTimer);
+		autoPlayTimer = undefined;
 		clearInterval(timer);
 		timer = undefined;
 		playing = false;
@@ -270,7 +273,15 @@
 			(e) => {
 				if (!e[0]?.isIntersecting) return;
 				once.disconnect();
-				if (!started && !playing) setTimeout(play, reduce ? 0 : 600);
+				if (!started && !playing) {
+					autoPlayTimer = setTimeout(
+						() => {
+							autoPlayTimer = undefined;
+							if (!started && !playing) play();
+						},
+						reduce ? 0 : 600
+					);
+				}
 			},
 			{ threshold: 0.45 }
 		);
