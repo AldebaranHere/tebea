@@ -185,7 +185,7 @@ describe('Cloudflare Worker /api/tutor', () => {
 		const res = await handleTutorRequest(
 			makeRequest(body, { origin: 'https://tebea.example' }),
 			{
-				AI_API_KEY: 'sk-secret',
+				DEEPSEEK_TEBEA_AI_API_KEY: 'sk-secret',
 				AI_BASE_URL: 'https://api.deepseek.com/v1',
 				AI_MODEL: 'deepseek-chat'
 			},

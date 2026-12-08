@@ -13,6 +13,7 @@ export interface AssetsBinding {
 export interface TutorEnv {
 	ASSETS?: AssetsBinding;
 	AI_API_KEY?: string;
+	DEEPSEEK_TEBEA_AI_API_KEY?: string;
 	AI_BASE_URL?: string;
 	AI_MODEL?: string;
 }
@@ -60,7 +61,7 @@ export async function handleTutorRequest(
 		return jsonResponse({ error: parsed.error }, parsed.status);
 	}
 
-	const apiKey = env.AI_API_KEY?.trim();
+	const apiKey = env.AI_API_KEY?.trim() || env.DEEPSEEK_TEBEA_AI_API_KEY?.trim();
 	if (!apiKey) {
 		return jsonResponse({ error: 'Tutor AI is not configured.' }, 503);
 	}
