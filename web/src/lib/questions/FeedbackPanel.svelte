@@ -3,7 +3,7 @@
 	import { engine } from '#lib/engine/client.ts';
 	import { message, documentsEqual } from '#lib/editor/document.ts';
 	import type { MachineDocument } from '#lib/editor/document.ts';
-	import { t } from '#lib/i18n/index.svelte.ts';
+	import { getLocale, t } from '#lib/i18n/index.svelte.ts';
 	import { loadAnswer } from './answer.ts';
 	import {
 		guideOf,
@@ -18,6 +18,8 @@
 	import type { Grade, GradeQuestion } from './grade.ts';
 	import type { QuestionPage } from './summaries.ts';
 	import { requirementsOf } from './requirements.ts';
+	import { buildTutorContext } from './tutor-context.ts';
+	import type TutorChatComponent from './TutorChat.svelte';
 
 	// The tab "Umpan balik" of the page of a question: the button "Periksa jawaban", and what the check
 	// says, in the order of docs/ux/feedback-copy.md: the structure, the verdict, the two lists of wrong
@@ -45,6 +47,16 @@
 	);
 	let heading = $state<HTMLElement>();
 	let sequence = 0;
+	let tutorOpen = $state(false);
+	let TutorChatView = $state.raw<typeof TutorChatComponent | null>(null);
+
+	async function openTutor() {
+		tutorOpen = true;
+		if (!TutorChatView) {
+			const mod = await import('./TutorChat.svelte');
+			TutorChatView = mod.default;
+		}
+	}
 
 	// A machine question (a regular expression question has no answer box yet, and no tab).
 	const gradeQuestion = (): GradeQuestion => ({
@@ -76,6 +88,9 @@
 		}
 		if (mine !== sequence) return;
 		result = { grade: outcome, doc: asked, question: asking };
+		if (outcome.kind !== 'wrong' && outcome.kind !== 'structure') {
+			tutorOpen = false;
+		}
 		checking = false;
 		onchecked?.(outcome.kind);
 		// The result is announced (it is a live region); the focus goes to its heading for a keyboard.
@@ -97,6 +112,16 @@
 					{ key: 'rejected' as const, heading: listHeadings.rejected, list: current.rejected }
 				]
 			: []
+	);
+	const tutorContext = $derived(
+		result
+			? buildTutorContext({
+					question,
+					doc: result.doc,
+					grade: result.grade,
+					locale: getLocale()
+				})
+			: null
 	);
 </script>
 
@@ -212,6 +237,16 @@
 			{/if}
 		{/if}
 	</div>
+
+	{#if tutorContext && !checking}
+		{#if !tutorOpen}
+			<button type="button" class="plain" onclick={openTutor}>
+				{t('tutor.open_button')}
+			</button>
+		{:else if TutorChatView}
+			<TutorChatView context={tutorContext} {ontry} onclose={() => (tutorOpen = false)} />
+		{/if}
+	{/if}
 
 	{#if requirements.length > 0}
 		<section class="requirements" aria-labelledby="req-heading">
