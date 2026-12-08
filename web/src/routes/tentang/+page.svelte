@@ -1,10 +1,30 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
+	import EngineNotice from '#lib/components/EngineNotice.svelte';
+	import { engineVersion } from '#lib/engine/client.ts';
+	import { engineProblem } from '#lib/engine/problem.ts';
+	import type { EngineProblem } from '#lib/engine/problem.ts';
 	import { getLocale, t } from '#lib/i18n/index.svelte.ts';
 	import { OG_TYPE_WEBSITE, ogLocale } from '#lib/seo.ts';
 
 	const pageTitle = $derived(`${t('tentang.title')} · ${t('app.name')}`);
 	const description = $derived(t('tentang.description'));
 	const localeTag = $derived(ogLocale(getLocale()));
+
+	// The engine version, read after the first render. It proves that the worker, the WASM file and
+	// the CSP work (the smoke test and the browser tests wait for it). The home page does not start
+	// the engine, so this page is where it is checked. If it fails, a notice offers to try again.
+	let version = $state('');
+	let problem = $state<EngineProblem>();
+	async function loadVersion() {
+		problem = undefined;
+		try {
+			version = await engineVersion();
+		} catch (error) {
+			problem = engineProblem(error);
+		}
+	}
+	onMount(loadVersion);
 </script>
 
 <svelte:head>
@@ -83,6 +103,13 @@
 				</ul>
 			</section>
 		</div>
+
+		<div class="engine">
+			{#if problem}
+				<EngineNotice {problem} onretry={loadVersion} />
+			{/if}
+			<p class="version">{t('tentang.engine')} <code>{version}</code></p>
+		</div>
 	</article>
 </div>
 
@@ -155,6 +182,20 @@
 		color: var(--color-accent);
 		text-decoration: underline;
 		text-underline-offset: 2px;
+	}
+
+	.engine {
+		display: grid;
+		gap: var(--space-4);
+		margin-top: var(--space-10);
+		padding-top: var(--space-6);
+		border-top: 1px solid var(--color-border);
+	}
+
+	.version {
+		min-height: 1.5em;
+		font-size: var(--text-sm);
+		color: var(--color-muted);
 	}
 
 	.links a:hover {

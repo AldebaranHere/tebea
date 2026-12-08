@@ -86,3 +86,21 @@ Format:
 - Alternatives considered: adding a hook.
 - Reversible? yes
 - Affects: `CLAUDE.md`, `AGENTS.md`, `WORKFLOW.md`, `.antigravity/rules.md`
+
+## 2026-12-08 — The home page becomes a landing page with its own type and tokens
+
+- Decider: owner
+- Context: the owner asked for a landing page at the root of the site, in the brand type specimens (Space Grotesk for display, Inter for body, IBM Plex Mono for notation), with gradients, an ASCII texture and a live product demo.
+- Decision: `web/src/routes/+page.svelte` is the landing page (hero with a runnable DFSM demo, the feedback panel, a closing call to action) and keeps the engine version line and notice that the smoke test and the browser tests read. The three fonts come from `@fontsource/space-grotesk`, `@fontsource/inter` and `@fontsource/ibm-plex-mono` (dev dependencies, two weights each, Latin, woff2), declared in `base.css`; a browser downloads a face only where a page uses it, so the other routes load only Space Grotesk 500 for the wordmark. New tokens in `tokens.css`: `--font-display`, `--font-body`, `--font-notation`, `--color-quiet` (large text only, a 3:1 pair), the `--color-stage*` colors of the demo panel (decorative, except the caption pair), `--stage-vignette`, `--shadow-stage-card`, `--shadow-feedback` and `--radius-stage`. The e2e tests now expect the heading "Bangun mesin. Jalankan.".
+- Alternatives considered: switching the whole app to the new fonts (larger change, not asked); Google Fonts (breaks the self-hosting rule).
+- Reversible? yes
+- Affects: `web/src/routes/+page.svelte`, `web/src/lib/styles/tokens.css`, `web/src/lib/i18n/id.ts`, `web/src/lib/i18n/en.ts`, `tools/contrast-pairs.mjs`, `web/e2e/home.spec.ts`, `web/e2e/shell.spec.ts`, `web/package.json`
+
+## 2026-12-08 — A new site header and the logo
+
+- Decider: owner
+- Context: the owner asked for a better navigation bar and gave the logo (a monogram with a teal transition arc).
+- Decision: `SiteHeader.svelte` is a three-part bar (logo and wordmark, centered links, actions). On content pages it sticks with a light glass background and lifts with a shadow after scrolling; on the Sandbox and the page of a question it spans the full width, does not stick and has no call to action. The current section is underlined in the accent (`aria-current="page"`, and `"true"` on a page below it). On a phone the links drop as a sheet under the bar; Escape and a click outside close it, and Escape returns focus to the Menu button. The language switch is a pill with 44 px buttons. The logo is inline SVG in ink with its arc in the new token `--color-brand` (#17625f, a graphic pair at 7.1:1), and `web/static/favicon.svg` replaces the empty icon. New tokens: `--color-brand`, `--header-height`, `--color-header-glass`, `--shadow-header`; new message `nav.open_sandbox`.
+- Alternatives considered: a full-width bar on every page (the content pages are 72rem wide, so the bar now lines up with them).
+- Reversible? yes
+- Affects: `SiteHeader.svelte`, `LanguageSwitch.svelte`, `tokens.css`, `base.css`, `app.html`, `web/static/favicon.svg`, `id.ts`, `en.ts`, `tools/contrast-pairs.mjs`

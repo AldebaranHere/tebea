@@ -20,7 +20,7 @@ const press = (target: Locator, isMobile: boolean, position?: { x: number; y: nu
 	isMobile ? target.tap({ position }) : target.click({ position });
 
 test('the engine starts and the page shows its version', async ({ page }) => {
-	await page.goto('/');
+	await page.goto('/tentang');
 	await expect(page.locator('.version code')).toHaveText(/^\d+\.\d+\.\d+/);
 });
 
