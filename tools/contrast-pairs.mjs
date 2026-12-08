@@ -142,6 +142,12 @@ export const PAIRS = [
 		"--color-hills-link",
 		"--color-hills-shade",
 	),
+	text("Outro bar text on the bar (home)", "--color-bar-ink", "--color-bar"),
+	text(
+		"Outro bar text on the deep bar (home)",
+		"--color-bar-ink",
+		"--color-bar-deep",
+	),
 ];
 
 // Colors that are not required to be seen: separators and the dots of the canvas.
@@ -149,10 +155,15 @@ export const DECORATIVE = [
 	"--color-border",
 	"--color-canvas-dot",
 	// The gradient and the ASCII texture of the demo panel on the home page.
+	"--color-stage-bright",
+	"--color-stage-dusk",
 	"--color-stage-deep",
 	"--color-stage-sky",
+	"--color-stage-mist",
 	"--color-stage-ice",
-	"--color-stage-mint",
+	"--color-stage-glow",
+	"--color-stage-ember",
+	"--color-stage-haze",
 	"--color-stage-glyph",
 	// The ASCII texture and the grid over the landscape at the foot of the home page.
 	"--color-hills-glyph",

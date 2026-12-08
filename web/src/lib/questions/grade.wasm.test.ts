@@ -166,15 +166,52 @@ describe('the questions of the repository', () => {
 						accepting: !doc.accepting.includes(state.id)
 					});
 					if (!flipped.ok) throw new Error(flipped.error.key);
+					const flippedMachine = toMachine(flipped.doc);
 					const result = await grade(
 						gradeQuestion(question),
 						question.solution as SolutionMachine,
 						flipped.doc,
 						engine
 					);
+					// Flipping an accepting state in a minimal DFSM can merge equivalence classes and make it
+					// non-minimal; grade() checks minimality before equivalence and reports feedback.not_minimal.
+					const minimized = question.constraints?.minimal
+						? await engine.minimize(flippedMachine)
+						: null;
+					const nonMinimal =
+						minimized !== null &&
+						minimized.ok &&
+						minimized.value.result !== 'stopped' &&
+						minimized.value.dfsm.states.length < flippedMachine.states.length;
+					if (nonMinimal) {
+						expect(result.kind, `${question.id}: flip ${state.name} (non-minimal)`).toBe(
+							'structure'
+						);
+						expect(
+							result.kind === 'structure' ? result.issues.map((i) => i.message.key) : [],
+							`${question.id}: flip ${state.name} (non-minimal)`
+						).toEqual(['feedback.not_minimal']);
+						// Its minimized counterpart satisfies `minimal: true` and must be graded as `wrong`.
+						const minDoc = documentFromMachine(minimized.value.dfsm);
+						const minResult = await grade(
+							gradeQuestion(question),
+							question.solution as SolutionMachine,
+							minDoc,
+							engine
+						);
+						expectTruth(
+							minResult,
+							minimized.value.dfsm,
+							machine,
+							question.alphabet,
+							`${question.id}: flip ${state.name} (minimized)`
+						);
+						if (minResult.kind === 'wrong') different += 1;
+						continue;
+					}
 					expectTruth(
 						result,
-						toMachine(flipped.doc),
+						flippedMachine,
 						machine,
 						question.alphabet,
 						`${question.id}: flip ${state.name}`
