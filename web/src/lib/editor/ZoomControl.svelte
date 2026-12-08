@@ -78,6 +78,30 @@
 		font-weight: var(--weight-strong);
 	}
 
+	/* A wide screen: the tools float at the bottom of the canvas, so the zoom goes to the top right
+	   (under the bar, if there is one), as in a design tool. */
+	@media (min-width: 64rem) {
+		.zoom {
+			top: var(--space-3);
+			bottom: auto;
+			right: var(--space-3);
+			padding: 2px;
+			border-radius: var(--radius-lg);
+		}
+	}
+	/* A mouse needs less than a finger: the control is compact. */
+	@media (min-width: 64rem) and (pointer: fine) {
+		button {
+			min-height: 2.25rem;
+			min-width: 2.25rem;
+			padding: 0 var(--space-2);
+			font-size: var(--text-sm);
+		}
+		.level {
+			min-width: 3.5rem;
+		}
+	}
+
 	/* A phone zooms by pinching; its "Pas" button is in the title bar. */
 	@media (max-width: 39.99rem) {
 		.zoom {

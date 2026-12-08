@@ -43,6 +43,18 @@
 	// How the student is doing on this question: read from the record, and changed by each check.
 	let progress = $state.raw<Progress | undefined>(undefined);
 	const status = $derived(statusOf(progress));
+	let feedback = $state<FeedbackPanel>();
+	// "Periksa jawaban": the main action of the page, at the top of the inspector and as the last step.
+	const primary = $derived(
+		question.type === 'write-regex'
+			? undefined
+			: {
+					label: t('feedback.check_button'),
+					tab: 'feedback' as const,
+					run: () => feedback?.runCheck(),
+					done: status === 'solved'
+				}
+	);
 
 	function checked(kind: Grade['kind']) {
 		const next = recordCheck(progress, kind, Date.now());
@@ -89,6 +101,7 @@
 
 {#snippet feedbackSlot(context: FeedbackContext)}
 	<FeedbackPanel
+		bind:this={feedback}
 		{question}
 		doc={context.doc}
 		ontry={context.tryString}
@@ -96,8 +109,15 @@
 	/>
 {/snippet}
 
+{#snippet brief(strip: boolean)}
+	<QuestionStatement {question} {status} {strip} />
+{/snippet}
+
 <div class="question">
-	{#key question.id}<QuestionStatement {question} {status} />{/key}
+	<!-- Until the machine is read, the question stands alone; then the editor shows it over the canvas. -->
+	{#if !ready}
+		{#key question.id}<QuestionStatement {question} {status} />{/key}
+	{/if}
 	<div class="work">
 		{#if unreadable}
 			<p class="notice" role="status">
@@ -115,6 +135,9 @@
 					tabs={TABS}
 					startTab="feedback"
 					{feedbackSlot}
+					{brief}
+					{primary}
+					alphabet={question.type === 'write-regex' ? undefined : question.alphabet}
 				/>
 			{:else}
 				<div class="frame" aria-busy="true"></div>

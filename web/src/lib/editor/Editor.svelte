@@ -37,6 +37,9 @@
 	import type { MachineDocument } from './document.ts';
 	import { createEditor } from './interaction/editor.ts';
 	import EditorFrame from './EditorFrame.svelte';
+	import GoalSteps from './GoalSteps.svelte';
+	import type { Step } from './GoalSteps.svelte';
+	import LayersPanel from './LayersPanel.svelte';
 	import { useAutosaveBinding } from './autosave-binding.svelte.ts';
 
 	// The editor of a machine: the tools, the canvas and the title bar. It starts from `doc`; later
@@ -58,7 +61,10 @@
 		machines,
 		tabs = SANDBOX_TABS,
 		startTab,
-		feedbackSlot
+		feedbackSlot,
+		brief,
+		primary,
+		alphabet
 	}: {
 		doc: MachineDocument;
 		autosave?: Autosave;
@@ -91,6 +97,18 @@
 		startTab?: PanelTab;
 		/** What the tab Umpan balik shows. It gets the machine as it is now and a way to run a string in Simulasi. */
 		feedbackSlot?: Snippet<[FeedbackContext]>;
+		/** The question of the page: a strip over the canvas on a wide screen (the argument is true). */
+		brief?: Snippet<[boolean]>;
+		/**
+		 * The main action of the page (on a question: "Periksa jawaban"). It is the button at the top of
+		 * the inspector and the last of the next steps; `tab` opens first, and `done` checks the step.
+		 */
+		primary?: { label: string; tab: PanelTab; run: () => void; done: boolean };
+		/**
+		 * The alphabet that a question asks for. The sidebar then names the machine by its type and Σ (the
+		 * question has the title), and the layers mark a symbol that is not in Σ.
+		 */
+		alphabet?: readonly string[];
 	} = $props();
 
 	/** The title of the machine, as one undo step (the list "Mesin saya" calls this). */
@@ -311,6 +329,88 @@
 		chooseTab('simulation');
 		void startRun(input, false);
 	}
+	// The next steps of the sidebar: what a machine needs, then the last action of the page (on a question,
+	// "Periksa jawaban"; in the Sandbox, a run of one string). Each step does itself, or its first part.
+	let ran = $state(false);
+	$effect(() => {
+		if (run.status === 'ready') ran = true;
+	});
+	function runPrimary() {
+		if (primary) {
+			chooseTab(primary.tab);
+			primary.run();
+			return;
+		}
+		chooseTab('simulation');
+		queueMicrotask(() => document.getElementById('run-input')?.focus());
+	}
+	const steps = $derived.by((): Step[] => {
+		const d = snapshot.doc;
+		const has = d.states.length > 0;
+		const pickedId = snapshot.selection.length === 1 ? snapshot.selection[0] : undefined;
+		return [
+			{
+				label: 'goal.add_state',
+				hint: 'goal.add_state_hint',
+				done: has,
+				ready: true,
+				run: () => editor.setTool('addState')
+			},
+			{
+				label: 'goal.start',
+				hint: 'goal.start_hint',
+				done: d.start !== null,
+				ready: has,
+				run: () => {
+					const id = pickedId ?? d.states[0]?.id;
+					const state = d.states.find((s) => s.id === id);
+					if (!state || d.start === id) return;
+					editor.apply(
+						{ type: 'setStart', id: state.id },
+						{ say: { key: 'editor.start_set', params: { name: state.name } }, toast: true }
+					);
+				}
+			},
+			{
+				label: 'goal.accepting',
+				hint: 'goal.accepting_hint',
+				done: d.accepting.length > 0,
+				ready: has,
+				run: () => {
+					const id = pickedId ?? d.states.at(-1)?.id;
+					const state = d.states.find((s) => s.id === id);
+					if (!state || d.accepting.includes(state.id)) return;
+					editor.apply(
+						{ type: 'setAccepting', id: state.id, accepting: true },
+						{ say: { key: 'editor.accepting_on', params: { name: state.name } }, toast: true }
+					);
+				}
+			},
+			{
+				label: 'goal.transition',
+				hint: 'goal.transition_hint',
+				done: d.transitions.length > 0,
+				ready: has,
+				run: () => editor.setTool('transition')
+			},
+			primary
+				? {
+						label: 'goal.check',
+						hint: 'goal.check_hint',
+						done: primary.done,
+						ready: has,
+						run: runPrimary
+					}
+				: {
+						label: 'goal.test',
+						hint: 'goal.test_hint',
+						done: ran || testList.length > 0,
+						ready: has,
+						run: runPrimary
+					}
+		];
+	});
+
 	async function startRun(input: string, play: boolean) {
 		await runner.start(editor.getState().doc, input);
 		if (play) runner.play();
@@ -329,6 +429,23 @@
 	const problem = $derived(autosaveBinding.problem);
 </script>
 
+{#snippet goalSteps()}
+	<GoalSteps {steps} />
+{/snippet}
+{#snippet layerList()}
+	<LayersPanel
+		{editor}
+		doc={snapshot.doc}
+		selection={snapshot.selection}
+		edge={snapshot.edge}
+		allowed={alphabet}
+	/>
+{/snippet}
+{#snippet primaryButton()}
+	{#if primary}
+		<button type="button" class="primary" onclick={runPrimary}>{primary.label}</button>
+	{/if}
+{/snippet}
 <EditorFrame
 	{ready}
 	tool={snapshot.tool}
@@ -337,7 +454,12 @@
 	ontool={(tool) => editor.setTool(tool)}
 	onundo={() => editor.undo()}
 	onredo={() => editor.redo()}
-	title={localizedTitle(titles, snapshot.doc.title, getLocale()) || t('editor.untitled')}
+	title={alphabet
+		? t('sidebar.machine', {
+				kind: t(`kind.${snapshot.doc.kind}`),
+				alphabet: `{${alphabet.join(', ')}}`
+			})
+		: localizedTitle(titles, snapshot.doc.title, getLocale()) || t('editor.untitled')}
 	stateCount={snapshot.doc.states.length}
 	hasAutosave={autosave !== undefined}
 	{saveStatus}
@@ -352,6 +474,10 @@
 	ontoastundo={() => editor.undo()}
 	ontoastdismiss={() => editor.dismissToast()}
 	announcement={snapshot.announcement}
+	{brief}
+	goal={goalSteps}
+	layers={layerList}
+	primary={primary ? primaryButton : undefined}
 >
 	{#snippet actionsBeforeFit()}
 		{#if snapshot.doc.states.length > 0}
@@ -527,9 +653,34 @@
 	.layout:hover {
 		background: var(--color-neutral-tint);
 	}
+	/* The main action of the page, like the share button of a design tool. */
+	.primary {
+		min-height: 2.25rem;
+		padding: 0 var(--space-4);
+		border: 0;
+		border-radius: var(--radius-lg);
+		background: var(--color-accent);
+		color: var(--color-on-accent);
+		font: inherit;
+		font-weight: var(--weight-strong);
+		white-space: nowrap;
+		cursor: pointer;
+	}
+	.primary:hover {
+		background: var(--color-accent-ink);
+	}
+	.primary:focus-visible {
+		outline: var(--focus-ring-width) solid var(--focus-ring-color);
+		outline-offset: var(--focus-ring-offset);
+	}
+	@media (pointer: coarse) {
+		.primary {
+			min-height: var(--target-min);
+		}
+	}
 	.layout-note {
 		position: absolute;
-		top: calc(var(--target-min) + var(--space-3));
+		top: calc(var(--bar-height, var(--target-min)) + var(--space-3));
 		left: 0;
 		right: 0;
 		z-index: 2;
@@ -571,7 +722,7 @@
 	/* The place of "Coba contoh": the canvas, under the bar. */
 	.first-run {
 		position: absolute;
-		inset: var(--target-min) 0 0 0;
+		inset: var(--bar-height, var(--target-min)) 0 0 0;
 		pointer-events: none;
 	}
 	/* On a laptop the button "Mesin saya" is in the header; a phone has it here. */
