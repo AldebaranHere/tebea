@@ -1,8 +1,13 @@
 {
 	"$schema": "node_modules/wrangler/config-schema.json",
 	"name": "tebea",
+	"main": "./worker/index.ts",
 	"compatibility_date": "2026-10-01",
 	"workers_dev": true,
 	"preview_urls": true,
-	"assets": { "directory": "./build" }
+	"assets": {
+		"directory": "./build",
+		"binding": "ASSETS",
+		"run_worker_first": ["/api/tutor"]
+	}
 }

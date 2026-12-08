@@ -5,6 +5,6 @@
 		"noUncheckedIndexedAccess": true,
 		"noImplicitOverride": true
 	},
-	"include": ["src", "test", "e2e", "*"],
+	"include": ["src", "test", "e2e", "worker", "*"],
 	"exclude": ["src/service-worker", "src/lib/engine/wasm", "src/lib/engine/tm-wasm"]
 }
