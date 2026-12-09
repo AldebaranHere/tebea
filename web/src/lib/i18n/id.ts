@@ -61,7 +61,9 @@ export const id = {
 	'start.sandbox_blank': 'Mulai dari kanvas kosong',
 	'start.panduan_heading': 'Panduan pola',
 	'start.panduan_all': 'Lihat semua panduan',
-	'start.module': 'Modul {n}',
+	'start.module': 'Modul {n}: {name}',
+	'start.count_articles_one': '{n} artikel',
+	'start.count_articles_many': '{n} artikel',
 	'start.minutes': '{n} menit',
 	// A guide with no practice questions of its own.
 	'start.theory': 'Teori',

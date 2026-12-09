@@ -22,8 +22,10 @@ test('lists the starter guide in its module, with its summary, practice and read
 	await expect(one).toBeVisible();
 	// The guides are the lessons of a module, one module per topic.
 	await expect(
-		page.getByRole('region', { name: 'DFSM', exact: true }).getByRole('article')
-	).toContainText(['String berakhiran x']);
+		card(page, 'String berakhiran x').and(
+			page.getByRole('region', { name: 'Modul 1: DFSM' }).getByRole('article')
+		)
+	).toBeVisible();
 	await expect(one).toContainText('State mengingat akhiran terpanjang yang cocok dengan awal x.');
 	await expect(one).toContainText('6 menit');
 	// Other questions train the same pattern, so the number is not fixed.
@@ -160,7 +162,9 @@ test('every interactive target is at least 44 px, and the pages have no accessib
 	isMobile
 }) => {
 	await page.goto('/panduan');
-	for (const target of await page.locator('.filters .chip span').all()) {
+	const options = page.locator('.filters .option > span');
+	await expect(options.first()).toBeVisible();
+	for (const target of await options.all()) {
 		expect((await target.boundingBox())!.height).toBeGreaterThanOrEqual(43.5);
 	}
 	await expectNoAxeViolations(page);

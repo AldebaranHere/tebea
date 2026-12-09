@@ -78,12 +78,11 @@
 			{@const name = t(`panduan.topic.${module.topic}`)}
 			<section class="module" class:current={m === current} aria-labelledby="module-{module.topic}">
 				<header class="head">
-					<p class="num">{t('start.module', { n: m + 1 })}</p>
 					<svelte:element this={`h${level}`} class="title" id="module-{module.topic}">
-						{name}
+						{t('start.module', { n: m + 1, name })}
 					</svelte:element>
 					<p class="meta">
-						{plural(module.lessons.length, 'start.count_guides_one', 'start.count_guides_many')}
+						{plural(module.lessons.length, 'start.count_articles_one', 'start.count_articles_many')}
 						· {t('start.minutes', { n: module.minutes })}
 					</p>
 					{#if module.done > 0}
@@ -206,33 +205,29 @@
 	.head {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) auto auto;
+		grid-template-rows: auto auto;
 		align-items: center;
 		gap: var(--space-1) var(--space-4);
-		padding: var(--space-5) var(--space-5) var(--space-4);
+		padding: var(--space-4) var(--space-5);
 		border-bottom: 1px solid var(--color-border);
 	}
-	.num {
-		grid-column: 1 / -1;
-		margin: 0;
-		color: var(--color-accent);
-		font: var(--weight-strong) var(--text-xs) / 1 var(--font-notation);
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
-	}
 	.title {
+		grid-column: 1;
+		align-self: end;
 		margin: 0;
 		font: 500 var(--text-xl) / 1.15 var(--font-display);
 		letter-spacing: -0.02em;
 	}
 	.meta {
 		grid-column: 1;
+		align-self: start;
 		margin: 0;
 		color: var(--color-muted);
 		font-size: var(--text-sm);
 	}
 	.done {
 		grid-column: 2;
-		grid-row: 2 / span 2;
+		grid-row: 1 / span 2;
 		display: inline-flex;
 		align-items: center;
 		gap: var(--space-2);
@@ -257,7 +252,7 @@
 	}
 	.next {
 		grid-column: 3;
-		grid-row: 2 / span 2;
+		grid-row: 1 / span 2;
 		display: inline-flex;
 		align-items: center;
 		gap: var(--space-1-5);
