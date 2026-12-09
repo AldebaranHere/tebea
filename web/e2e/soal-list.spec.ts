@@ -10,20 +10,22 @@ const card = (page: Page, title: string) =>
 	page.getByRole('article').filter({ has: page.getByRole('heading', { name: title }) });
 const count = (page: Page) => page.getByRole('status').filter({ hasText: /^\d+ soal$/ });
 
-/** The filters that are in the page (a laptop) or, on a phone, in the sheet that the button opens. */
-async function filtersOf(page: Page, isMobile: boolean) {
-	if (!isMobile) return page.locator('.filters');
-	await page.getByRole('button', { name: /^Filter \(\d+\)$/ }).click();
-	return page.getByRole('dialog', { name: 'Filter soal' });
-}
-
+/**
+ * Chooses a filter: on a laptop in the dropdown of the bar in the page, on a phone among the radio
+ * buttons of the sheet that the button opens, applied with "Terapkan".
+ */
 async function choose(page: Page, isMobile: boolean, group: string, option: string) {
-	const where = await filtersOf(page, isMobile);
-	await where
+	if (!isMobile) {
+		await page.locator('.filters').getByLabel(group).selectOption({ label: option });
+		return;
+	}
+	await page.getByRole('button', { name: /^Filter \(\d+\)$/ }).click();
+	const sheet = page.getByRole('dialog', { name: 'Filter soal' });
+	await sheet
 		.getByRole('group', { name: group })
 		.getByRole('radio', { name: option, exact: true })
 		.check({ force: true });
-	if (isMobile) await where.getByRole('button', { name: 'Terapkan' }).click();
+	await sheet.getByRole('button', { name: 'Terapkan' }).click();
 }
 
 test('lists the starter questions with their week, pattern, type and level', async ({ page }) => {
@@ -137,7 +139,7 @@ test('every chip and button is at least 44 px, and the page has no violations', 
 		}
 		await expectNoAxeViolations(page);
 	} else {
-		for (const target of await page.locator('.filters .chip span').all()) {
+		for (const target of await page.locator('.filters select').all()) {
 			expect((await target.boundingBox())!.height).toBeGreaterThanOrEqual(43.5);
 		}
 		await expectNoAxeViolations(page);

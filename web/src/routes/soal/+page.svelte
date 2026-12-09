@@ -6,6 +6,7 @@
 	import type { MachineStore } from '#lib/storage/store.ts';
 	import { loadProgress, resetProgress, statusOf, summarize } from '#lib/storage/progress.ts';
 	import type { Progress } from '#lib/storage/progress.ts';
+	import FilterBar from '#lib/questions/FilterBar.svelte';
 	import FilterGroups from '#lib/questions/FilterGroups.svelte';
 	import QuestionCard from '#lib/questions/QuestionCard.svelte';
 	import {
@@ -168,7 +169,7 @@
 	{:else}
 		<div class="panel">
 			<div class="filters">
-				<FilterGroups name="page" {available} value={filters} onchange={apply} />
+				<FilterBar {available} value={filters} onchange={apply} />
 			</div>
 			<div class="panel-foot">
 				<button type="button" class="sheet-button" onclick={openSheet}>
@@ -329,23 +330,28 @@
 		border-color: var(--color-warning-ink);
 		font-weight: var(--weight-strong);
 	}
-	/* The filters, the count and the way back to the whole list: one panel. */
+	/* The filters, the count and the way back to the whole list: one bar. */
 	.panel {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--space-2) var(--space-4);
 		margin-bottom: var(--space-3);
+		padding: var(--space-1-5) var(--space-5);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-2xl);
 		background: var(--color-surface);
 	}
 	.filters {
-		padding: var(--space-4) var(--space-5);
-		border-bottom: 1px solid var(--color-border);
+		min-width: 0;
 	}
 	.panel-foot {
 		display: flex;
+		flex: 1;
 		align-items: center;
+		justify-content: flex-end;
 		gap: var(--space-3);
-		min-height: calc(var(--target-min) + var(--space-2));
-		padding: var(--space-1) var(--space-5);
+		min-height: var(--target-min);
 	}
 	.count {
 		color: var(--color-muted);
@@ -353,7 +359,6 @@
 		font-weight: var(--weight-strong);
 	}
 	.clear {
-		margin-inline-start: auto;
 		padding: 0 var(--space-2);
 		font-size: var(--text-sm);
 	}
@@ -478,8 +483,14 @@
 		.sheet-button {
 			display: block;
 		}
+		.panel {
+			padding-inline: var(--space-2) var(--space-5);
+		}
 		.panel-foot {
-			padding-inline-start: var(--space-2);
+			justify-content: flex-start;
+		}
+		.clear {
+			margin-inline-start: auto;
 		}
 		.head {
 			grid-template-columns: minmax(0, 1fr);
