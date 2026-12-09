@@ -15,6 +15,15 @@ Format:
 
 ---
 
+## 2026-12-09 — Desktop app with Tauri
+
+- Decider: owner
+- Context: the team wants an installable desktop program (Windows `.exe`, macOS `.dmg`), not only the installable website.
+- Decision: Tauri v2 wraps the static build in `desktop/`; the site calls no Rust; external links open in the browser; no service worker in the app; unsigned installers built in CI (ADR 0077). The owner asked the planner to implement it directly, outside the worker flow.
+- Alternatives considered: Electron (installer about 90 MB), a PWABuilder MSIX for the Microsoft Store, only the browser's PWA install.
+- Reversible? yes
+- Affects: `CLAUDE.md` sections 3 and 4, `desktop/`, `pnpm-workspace.yaml`, `web/vite.config.ts`, `web/src/routes/+layout.svelte`, `.github/workflows/desktop.yml`
+
 ## 2026-12-02 — The Turing mode is public
 
 - Decider: owner

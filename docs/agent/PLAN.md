@@ -106,6 +106,25 @@ Status legend: `proposed` | `todo` | `in-progress` | `blocked` | `done` | `rejec
 3. **Tambah satu** (unary function, Σ = {1}): `s0: ❑/❑/R q; q: 1/1/R q, ❑/1/L r; r: 1/1/L r, ❑/❑/S h`. `11` gives `111` (7 steps); empty gives `1`.
 4. **Salin ke pita 2** (two tapes, TM-M3): `s0: (❑,❑)/(❑,❑)/(R,S) q; q: (a,❑)/(a,a)/(R,R) q, (b,❑)/(b,b)/(R,R) q, (❑,❑)/(❑,❑)/(S,S) h`.
 
+## Task DESK-1 — Desktop app with Tauri
+
+**Status:** in-progress
+**Owner:** planner (the owner asked for it directly on 2026-12-09)
+**Branch:** `dev-becca`
+**Goal:** a Windows setup `.exe` and a macOS `.dmg` that open Tebea in its own window, offline, with no browser.
+**Scope (in):** ADR 0077.
+**Non-goals (out):** code signing, auto-update, Linux, app stores.
+**Files expected to touch:** `desktop/`, `pnpm-workspace.yaml`, `pnpm-lock.yaml`, `.gitignore`, `web/vite.config.ts`, `web/src/routes/+layout.svelte`, `web/src/lib/offline/sw-helpers*.ts`, `.github/workflows/desktop.yml`, `tools/check-workflows.mjs`, `CLAUDE.md`, `docs/`.
+**Design reference:** ADR 0077.
+**Acceptance criteria:**
+- AC1: `desktop.yml` is green on Windows and macOS and uploads both installers.
+- AC2: on Windows 11 the installer needs no administrator rights, and the app opens the home page, the Sandbox (simulate a DFSM), a question and a guide with Wi-Fi off.
+- AC3: the GitHub link in the footer opens in the default browser; the window stays on Tebea.
+- AC4: the website still registers its service worker (`e2e/offline.spec.ts` passes); the desktop app registers none.
+- AC5: `desktop/src-tauri/Cargo.lock` is committed after the first build.
+**Left to do:** AC1 to AC5 need a machine or CI run with Rust; this PC had none on 2026-12-09.
+**Depends on:** none
+
 ## Later (`proposed`)
 
 Reveal after the one-tape work (enable the switcher item), share links, macro variables, building-block `.jff`, multi-tape `.jff`, fuzz target for `tm_jff`, folding.

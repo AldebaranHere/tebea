@@ -91,6 +91,7 @@ Change these only when the human approves it in this file first.
 | Quality | `rustfmt`, `clippy -D warnings`, ESLint, Prettier, `svelte-check` |
 | CI | GitHub Actions |
 | Hosting | Cloudflare static assets (Workers or Pages), free tier. Not Vercel Hobby. |
+| Desktop app | Tauri v2 in `desktop/`, wrapping the same static build; unsigned NSIS (Windows) and `.dmg` (macOS) installers built in CI (ADR 0077, owner's decision of 2026-12-09) |
 
 ## 4. Repository layout
 
@@ -109,6 +110,7 @@ Change these only when the human approves it in this file first.
 │   ├── src/lib/i18n/     messages (id, en)
 │   ├── src/routes/       sandbox, soal, panduan
 │   └── static/
+├── desktop/         Tauri desktop app: wraps web/build, its own Cargo workspace (src-tauri/)
 ├── content/
 │   ├── questions/   one YAML file per question
 │   └── guides/      one Markdown file per guide (id, optional en)
