@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
 	buildPrecacheList,
+	extractWorkerAssetPaths,
+	isImmutableAssetPath,
 	matchCachePath,
 	shouldHandleFetch
 } from './sw-helpers.ts';
@@ -115,5 +117,31 @@ describe('matchCachePath', () => {
 	it('returns null for uncached paths', () => {
 		expect(matchCachePath('/unknown-route', precached)).toBeNull();
 		expect(matchCachePath('/soal/missing/jawaban.json', precached)).toBeNull();
+	});
+});
+
+describe('extractWorkerAssetPaths', () => {
+	it('resolves worker-relative wasm assets against the worker directory', () => {
+		const source =
+			'const u = new URL(`assets/engine_wasm_bg-D3A_FvKX.wasm`, self.location); const v = "assets/engine_wasm_bg-D3A_FvKX.wasm";';
+		expect(extractWorkerAssetPaths('/_app/immutable/workers/worker-BrUS_2oL.js', source)).toEqual([
+			'/_app/immutable/workers/assets/engine_wasm_bg-D3A_FvKX.wasm'
+		]);
+	});
+
+	it('returns an empty list when no wasm asset is referenced', () => {
+		expect(
+			extractWorkerAssetPaths('/_app/immutable/workers/layout.worker-DvXNapDG.js', 'export {}')
+		).toEqual([]);
+	});
+});
+
+describe('isImmutableAssetPath', () => {
+	it('matches only content-hashed immutable build paths', () => {
+		expect(isImmutableAssetPath('/_app/immutable/workers/assets/engine_wasm_bg-123.wasm')).toBe(
+			true
+		);
+		expect(isImmutableAssetPath('/sandbox')).toBe(false);
+		expect(isImmutableAssetPath('/service-worker.js')).toBe(false);
 	});
 });
