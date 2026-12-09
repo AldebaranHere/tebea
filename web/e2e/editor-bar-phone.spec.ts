@@ -427,6 +427,7 @@ test.describe('laptop bar (F7)', () => {
 		expect(await visibleButtons('.editor .inspector-head button')).toEqual([
 			'Tata letak otomatis',
 			'Bantuan: tur 1 menit',
+			'Ekspor ke kode',
 			'Bagikan'
 		]);
 

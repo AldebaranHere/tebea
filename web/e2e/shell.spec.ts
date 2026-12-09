@@ -147,9 +147,15 @@ test.describe('the phone menu', () => {
 
 	test('has targets of at least 44 px', async ({ page }) => {
 		await page.goto('/');
-		await page.getByRole('button', { name: 'Menu' }).click();
+		const menu = page.getByRole('button', { name: 'Menu' });
+		await expect(async () => {
+			if ((await menu.getAttribute('aria-expanded')) !== 'true') {
+				await menu.click();
+			}
+			await expect(menu).toHaveAttribute('aria-expanded', 'true');
+		}).toPass();
 		const targets = [
-			page.getByRole('button', { name: 'Menu' }),
+			menu,
 			page
 				.getByRole('navigation', { name: 'Navigasi utama' })
 				.getByRole('link', { name: 'Tentang', exact: true }),

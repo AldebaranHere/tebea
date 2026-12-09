@@ -298,7 +298,7 @@
 	}
 	.progress .plain {
 		align-self: flex-start;
-		min-height: 0;
+		min-height: var(--target-min);
 		padding: 0;
 		color: var(--color-muted);
 		font-size: var(--text-sm);
