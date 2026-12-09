@@ -267,12 +267,8 @@
 		</nav>
 
 		<div class="steps">
-			{#each STEPS as step, k (step.id)}
+			{#each STEPS as step (step.id)}
 				<article class="step" id={step.id} aria-labelledby="step-{step.id}">
-					<div class="labels">
-						<p class="tag">{index(k)} · {t(step.name)}</p>
-						<p class="meta">{step.route}</p>
-					</div>
 					{#if step.shot && step.open}
 						<a
 							class="window link"
@@ -332,8 +328,7 @@
 		<span class="head"></span>
 	</div>
 
-	<section class="about bleed" aria-labelledby="home-about">
-		<p class="eyebrow" id="home-about">{t('home.about_label')}</p>
+	<section class="about bleed" aria-label={t('home.about_label')}>
 		<h2 class="statement">
 			{t('home.statement_1')}
 			<span>{t('home.statement_2')}</span>
@@ -656,27 +651,6 @@
 	.step {
 		scroll-margin-top: calc(var(--header-height) + var(--space-6));
 	}
-	.labels {
-		display: flex;
-		flex-wrap: wrap;
-		justify-content: space-between;
-		gap: var(--space-2) var(--space-6);
-		margin-bottom: var(--space-3);
-		font: var(--weight-strong) var(--text-xs) / 1.3 var(--font-notation);
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
-	}
-	.labels p {
-		margin: 0;
-	}
-	.tag {
-		color: var(--color-accent);
-	}
-	.meta {
-		color: var(--color-muted);
-		text-transform: none;
-		letter-spacing: 0;
-	}
 	/* A window of the app: a hairline frame, a bar with its address, and the interface inside. */
 	.window {
 		position: relative;
@@ -845,13 +819,6 @@
 		content-visibility: auto;
 		contain-intrinsic-size: auto none auto 900px;
 		padding-top: clamp(var(--space-16), 8vw, 7rem);
-	}
-	.eyebrow {
-		margin: 0 0 clamp(var(--space-8), 5vw, var(--space-14));
-		font: var(--weight-strong) var(--text-xs) / 1 var(--font-notation);
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
-		color: var(--color-accent);
 	}
 	.statement {
 		max-width: 26em;
