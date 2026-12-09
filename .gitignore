@@ -31,6 +31,11 @@ id_ed25519*
 
 # Rust
 /target/
+
+# Desktop app (Tauri): build output, and icons that `pnpm --filter desktop icons` makes from web/static/icons
+/desktop/src-tauri/target/
+/desktop/src-tauri/gen/
+/desktop/src-tauri/icons/
 /fuzz/target/
 **/pkg/
 
