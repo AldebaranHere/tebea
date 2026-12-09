@@ -12,7 +12,26 @@
 	const app = $derived(page.route.id === '/sandbox' || page.route.id === '/soal/[id]');
 
 	// The pages are prerendered in Indonesian; this applies the language the user saved.
-	onMount(loadLocale);
+	// Register the offline service worker after `load` + idle so precaching never competes with LCP.
+	onMount(() => {
+		loadLocale();
+		if (import.meta.env.DEV || !('serviceWorker' in navigator)) return;
+		const register = () => {
+			void navigator.serviceWorker.register('/service-worker.js').catch(() => undefined);
+		};
+		const schedule = () => {
+			if (typeof window.requestIdleCallback === 'function') {
+				window.requestIdleCallback(register, { timeout: 2000 });
+			} else {
+				setTimeout(register, 1000);
+			}
+		};
+		if (document.readyState === 'complete') {
+			schedule();
+		} else {
+			window.addEventListener('load', schedule, { once: true });
+		}
+	});
 </script>
 
 <a class="skip" href="#main">{t('nav.skip')}</a>
