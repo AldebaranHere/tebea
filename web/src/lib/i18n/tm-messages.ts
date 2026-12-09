@@ -63,7 +63,7 @@ export const tmId = {
 	'tm_editor.rejecting_off': '{name} bukan state tolak lagi.',
 	'tm_editor.duplicate_transition': 'Transisi itu sudah ada.',
 	'tm_editor.unsupported_version':
-		'Mesin Turing ini dibuat oleh Tebea versi yang lebih baru (versi {version}).',
+		'Mesin Turing ini dibuat oleh TEBEA versi yang lebih baru (versi {version}).',
 
 	// Simulation tab (TM-M2a).
 	'tm_sim.read_as': 'Baca hasil sebagai',
@@ -204,7 +204,7 @@ export const tmEn: Record<keyof typeof tmId, string> = {
 	'tm_editor.rejecting_off': '{name} is no longer a rejecting state.',
 	'tm_editor.duplicate_transition': 'That transition already exists.',
 	'tm_editor.unsupported_version':
-		'This Turing machine was made by a newer version of Tebea (version {version}).',
+		'This Turing machine was made by a newer version of TEBEA (version {version}).',
 
 	'tm_sim.read_as': 'Read the result as',
 	'tm_sim.mode_recognizer': 'recognizer',

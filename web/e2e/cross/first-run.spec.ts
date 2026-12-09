@@ -26,9 +26,7 @@ test('the first visit shows Coba contoh over an empty machine, and saves that em
 	await expect(example(page, /^Berakhiran 01/)).toContainText('Menerima string yang diakhiri 01.');
 	await expect(example(page, /^Berakhiran 01/)).toContainText('DFSM');
 	await expect(example(page, /^Pilihan dengan transisi ε/)).toContainText('NDFSM');
-	await expect(
-		card(page).getByText('Tersimpan di perangkat ini. Tanpa akun, tanpa pelacakan.')
-	).toBeVisible();
+	await expect(card(page).getByText('Tersimpan di perangkat ini. Tanpa akun.')).toBeVisible();
 	await expect(tourLink(page)).toBeVisible();
 	await expect(nodes(page)).toHaveCount(0);
 	await expect.poll(async () => (await records(page)).length).toBe(1);

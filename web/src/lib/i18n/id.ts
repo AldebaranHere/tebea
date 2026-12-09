@@ -6,9 +6,9 @@ import type { pdaId } from './pda-messages.ts';
 import type { tmId } from './tm-messages.ts';
 
 export const id = {
-	'app.name': 'Tebea',
+	'app.name': 'TEBEA',
 	'app.tagline': 'Alat belajar mesin berhingga untuk mahasiswa Teori Bahasa dan Automata.',
-	'app.privacy': 'Tanpa akun, tanpa pelacakan.',
+	'app.privacy': 'Tanpa akun. Analitik anonim hanya untuk riset.',
 
 	'nav.skip': 'Lewati ke konten',
 	'nav.label': 'Navigasi utama',
@@ -44,7 +44,7 @@ export const id = {
 	'start.count_guides_many': '{n} panduan',
 	'start.solved_count': '{n} selesai',
 	'start.description':
-		'Mulai belajar Teori Bahasa dan Automata di Tebea: coba contoh di Sandbox, kerjakan soal dengan umpan balik, atau baca panduan pola.',
+		'Mulai belajar Teori Bahasa dan Automata di TEBEA: coba contoh di Sandbox, kerjakan soal dengan umpan balik, atau baca panduan pola.',
 	'start.choice_soal_body':
 		'Bangun mesin sesuai soal, lalu dapatkan string pembeda saat jawabanmu belum tepat.',
 	'start.choice_sandbox_body':
@@ -90,7 +90,7 @@ export const id = {
 	'pattern.kleene-star': 'Kleene star',
 	'home.cta_start': 'Mulai belajar',
 	'home.demo_link': 'Ini Soal 1. Kerjakan sendiri',
-	'home.fb_label': 'Contoh umpan balik Tebea',
+	'home.fb_label': 'Contoh umpan balik TEBEA',
 	'home.fb_question': 'Soal: string yang diakhiri 10',
 	'home.fb_verdict': 'Belum tepat. Ada string yang ditolak mesinmu, padahal seharusnya diterima.',
 	'home.fb_stops': 'Berhenti di {state}, bukan accepting state.',
@@ -101,7 +101,7 @@ export const id = {
 		'Buka di peramban laptop atau ponsel, lalu langsung pakai. Tidak perlu memasang Java.',
 	'home.proof_device': 'Datamu tetap di perangkatmu',
 	'home.proof_device_body':
-		'Engine Rust berjalan sebagai WebAssembly di perambanmu. Tanpa server, tanpa cookie, tanpa pelacakan.',
+		'Engine Rust berjalan sebagai WebAssembly di perambanmu. Tanpa akun, mesin tersimpan di perangkatmu, dan analitik anonim hanya dipakai untuk riset.',
 	'home.proof_course': 'Mengikuti buku teks',
 	'home.proof_course_body':
 		'Notasi dan konversi mengikuti Elaine Rich, dengan Michael Sipser sebagai rujukan kedua.',
@@ -122,7 +122,7 @@ export const id = {
 	'home.op_combine': 'Gabungan dan irisan',
 	'home.op_regex': 'Regex ke NDFSM',
 	'home.op_eliminate': 'Eliminasi state',
-	'home.statement_1': 'Tebea tidak berhenti di benar atau salah.',
+	'home.statement_1': 'TEBEA tidak berhenti di benar atau salah.',
 	'home.statement_2': 'Ia menunjukkan string mana yang meleset dan di langkah mana,',
 	'home.statement_3': 'lalu bertanya satu hal',
 	'home.statement_4': 'supaya kamu menemukan sendiri perbaikannya.',
@@ -263,7 +263,7 @@ export const id = {
 	'storage.skipped_corrupt':
 		'Mesin "{title}" tidak bisa dibuka karena datanya rusak. Datanya tidak dihapus.',
 	'storage.skipped_newer':
-		'Mesin "{title}" dibuat dengan versi Tebea yang lebih baru, jadi belum bisa dibuka. Datanya tidak dihapus.',
+		'Mesin "{title}" dibuat dengan versi TEBEA yang lebih baru, jadi belum bisa dibuka. Datanya tidak dihapus.',
 	'storage.skipped_unsupported':
 		'Mesin "{title}" memakai format lama yang tidak lagi bisa dibuka. Datanya tidak dihapus.',
 	'storage.skipped_many': '{count} mesin tidak bisa dibuka. Datanya tidak dihapus.',
@@ -283,7 +283,7 @@ export const id = {
 		'Tautan ini panjang ({count} karakter), jadi sebagian aplikasi chat bisa memotongnya. Cek dulu bahwa tautannya terbuka, atau simpan sebagai file.',
 	'share.opened': 'Mesin dari tautan dibuka sebagai mesin baru: {title}.',
 	'share.invalid_link':
-		'Tautan ini bukan mesin Tebea yang utuh. Mungkin terpotong waktu disalin. Mesinmu tidak berubah.',
+		'Tautan ini bukan mesin TEBEA yang utuh. Mungkin terpotong waktu disalin. Mesinmu tidak berubah.',
 	'share.too_big':
 		'Tautan ini memuat data yang terlalu besar, jadi tidak dibuka. Mesinmu tidak berubah.',
 	'share.unsupported_browser':
@@ -309,10 +309,10 @@ export const id = {
 	'import.notes_label': 'Yang diubah waktu membuka file:',
 	'import.too_big': 'File ini lebih besar dari 1 MB, jadi tidak dibuka. Mesinmu tidak berubah.',
 	'import.unknown_type':
-		'Tebea membuka file .jff (dari JFLAP) dan file JSON dari Tebea. File ini bukan keduanya. Mesinmu tidak berubah.',
+		'TEBEA membuka file .jff (dari JFLAP) dan file JSON dari TEBEA. File ini bukan keduanya. Mesinmu tidak berubah.',
 	'import.unreadable': 'File ini tidak bisa dibaca. Mesinmu tidak berubah.',
 	'jff.unsupported_type':
-		'File JFLAP ini bertipe "{type}". Tebea bisa membuka automaton tipe fa dan pda. Mesinmu tidak berubah.',
+		'File JFLAP ini bertipe "{type}". TEBEA bisa membuka automaton tipe fa dan pda. Mesinmu tidak berubah.',
 	'jff.xml_invalid':
 		'File .jff ini rusak: XML-nya tidak terbaca di baris {line}, kolom {column}. Mesinmu tidak berubah.',
 	'jff.invalid_structure':
@@ -328,9 +328,9 @@ export const id = {
 	'document.name_changed':
 		'Nama state {from} diganti menjadi {to} karena tidak memenuhi aturan nama.',
 	'document.invalid_file':
-		'Datanya bukan mesin Tebea yang valid (bagian: {at}). Mesinmu tidak berubah.',
+		'Datanya bukan mesin TEBEA yang valid (bagian: {at}). Mesinmu tidak berubah.',
 	'document.unsupported_version':
-		'Mesin ini dibuat oleh Tebea versi yang lebih baru (versi {found}). Mesinmu tidak berubah.',
+		'Mesin ini dibuat oleh TEBEA versi yang lebih baru (versi {found}). Mesinmu tidak berubah.',
 	'editor.title_set': 'Judul menjadi {title}.',
 	'document.invalid_title':
 		'Judul tidak boleh lebih dari 100 karakter atau berisi karakter yang dilarang.',
@@ -533,7 +533,7 @@ export const id = {
 	'first.subtitle': 'Pilih satu untuk dibuka di kanvas. Semua contoh bisa diubah.',
 	'first.blank': 'Mulai dari kanvas kosong',
 	'first.tour': 'Tur 1 menit (opsional)',
-	'first.privacy': 'Tersimpan di perangkat ini. Tanpa akun, tanpa pelacakan.',
+	'first.privacy': 'Tersimpan di perangkat ini. Tanpa akun.',
 	'first.failed': 'Contoh ini belum bisa dibuka. Coba lagi.',
 	'first.kind_dfsm': 'DFSM',
 	'first.kind_ndfsm': 'NDFSM',
@@ -987,24 +987,24 @@ export const id = {
 	'footer.content_license': 'Konten: CC BY-SA 4.0',
 	'footer.github': 'GitHub',
 
-	'tentang.title': 'Tentang Tebea',
+	'tentang.title': 'Tentang TEBEA',
 	'tentang.description':
-		'Tebea adalah alat belajar mesin berhingga interaktif untuk mahasiswa Teori Bahasa dan Automata. Gratis, open source, tanpa akun, dan tanpa pelacakan.',
-	'tentang.what_title': 'Apa itu Tebea?',
+		'TEBEA (Teman Eksplorasi Bahasa dan Eksperimen Automata) adalah alat belajar mesin berhingga interaktif untuk mahasiswa Teori Bahasa dan Automata. Gratis, open source, dan tanpa akun.',
+	'tentang.what_title': 'Apa itu TEBEA?',
 	'tentang.what_body':
-		'Tebea adalah platform web interaktif untuk mempelajari konsep mesin berhingga (finite state automata) dan bahasa reguler. Dirancang khusus untuk mahasiswa mata kuliah Teori Bahasa dan Automata (ToC), alat ini membantu mahasiswa merancang mesin, menjalankan simulasi string, melakukan konversi dan minimalisasi mesin, serta berlatih soal latihan dengan umpan balik langsung.',
+		'TEBEA (Teman Eksplorasi Bahasa dan Eksperimen Automata) adalah platform web interaktif untuk mempelajari konsep mesin berhingga (finite state automata) dan bahasa reguler. Dirancang khusus untuk mahasiswa mata kuliah Teori Bahasa dan Automata (ToC), alat ini membantu mahasiswa merancang mesin, menjalankan simulasi string, melakukan konversi dan minimalisasi mesin, serta berlatih soal latihan dengan umpan balik langsung.',
 	'tentang.textbooks_title': 'Buku teks dan rujukan',
 	'tentang.textbooks_body':
-		'Secara bawaan, Tebea mengikuti notasi dan konvensi dari buku teks Elaine Rich (Automata, Computability and Complexity). Panduan dan soal juga menyertakan rujukan silang ke Michael Sipser (Introduction to the Theory of Computation). Setiap soal latihan dan panduan menyertakan nomor bab rujukan terkait.',
-	'tentang.privacy_title': 'Komitmen privasi',
+		'Secara bawaan, TEBEA mengikuti notasi dan konvensi dari buku teks Elaine Rich (Automata, Computability and Complexity). Panduan dan soal juga menyertakan rujukan silang ke Michael Sipser (Introduction to the Theory of Computation). Setiap soal latihan dan panduan menyertakan nomor bab rujukan terkait.',
+	'tentang.privacy_title': 'Ketentuan penggunaan dan analitik riset',
 	'tentang.privacy_body':
-		'Tanpa akun dan tanpa pelacakan. Seluruh komputasi, algoritma konversi, simulasi, dan pemeriksaan jawaban berjalan sepenuhnya di dalam perambanmu menggunakan WebAssembly. Tidak ada pelacak pihak ketiga, tidak ada rekaman sesi, dan tidak ada data yang disimpan di server.',
+		'Kamu dapat menggunakan TEBEA secara gratis tanpa perlu membuat akun. Seluruh komputasi, simulasi, konversi, dan pemeriksaan jawaban berjalan di dalam perambanmu menggunakan WebAssembly, dan mesin yang kamu simpan tetap berada di perangkatmu. Dengan menggunakan TEBEA, kamu menyetujui bahwa kami mengumpulkan analitik web anonim (kunjungan halaman dan penggunaan fitur melalui PostHog) semata-mata untuk tujuan riset pendidikan dan peningkatan kualitas platform, tanpa mencatat identitas pribadi atau isi mesinmu.',
 	'tentang.license_title': 'Lisensi dan open source',
 	'tentang.license_body':
-		'Kode sumber Tebea dirilis di bawah lisensi GNU AGPL-3.0. Seluruh materi soal latihan dan panduan dirilis di bawah lisensi Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0). Kamu bebas mempelajari, mengadaptasi, dan berkontribusi kembali dengan tetap mencantumkan atribusi.',
+		'Kode sumber TEBEA dirilis di bawah lisensi GNU AGPL-3.0. Seluruh materi soal latihan dan panduan dirilis di bawah lisensi Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0). Kamu bebas mempelajari, mengadaptasi, dan berkontribusi kembali dengan tetap mencantumkan atribusi.',
 	'tentang.integrity_title': 'Integritas akademik',
 	'tentang.integrity_body':
-		'Tebea dibuat sebagai sarana belajar mandiri. Soal-soal latihan berfokus pada pola perancangan umum dan bukan salinan dari tugas, kuis, atau ujian aktif mata kuliah mana pun.',
+		'TEBEA dibuat sebagai sarana belajar mandiri. Soal-soal latihan berfokus pada pola perancangan umum dan bukan salinan dari tugas, kuis, atau ujian aktif mata kuliah mana pun.',
 	'tentang.bugs_title': 'Melaporkan masalah dan saran',
 	'tentang.bugs_body':
 		'Menemukan jawaban yang keliru dinilai, petunjuk yang membingungkan, atau masalah tampilan pada perambanmu? Kamu dapat melaporkannya atau mengajukan perbaikan melalui GitHub.',
@@ -1224,7 +1224,7 @@ export const id = {
 	'pda_document.unknown_symbol': 'Simbol "{symbol}" belum ada di alfabet.',
 	'pda_document.duplicate_transition': 'Transisi itu sudah ada.',
 	'pda_document.unsupported_version':
-		'PDA ini dibuat oleh Tebea versi yang lebih baru (versi {version}).',
+		'PDA ini dibuat oleh TEBEA versi yang lebih baru (versi {version}).',
 	// Socratic tutor in FeedbackPanel (TODO(review): Indonesian tutor phrasing).
 	'tutor.open_button': 'Diskusikan kesalahan ini',
 	'tutor.close_button': 'Tutup diskusi',

@@ -26,7 +26,7 @@ test('lists the starter guide with its topic, summary, question count and readin
 	await expect(one).toContainText(/\d+ soal terkait · 6 menit/);
 	await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
 		'content',
-		'Panduan · Tebea'
+		'Panduan · TEBEA'
 	);
 	await expect(page.locator('meta[property="og:type"]')).toHaveAttribute('content', 'website');
 	await expect(page.locator('meta[property="og:locale"]')).toHaveAttribute('content', 'id_ID');

@@ -78,9 +78,7 @@ test.describe('F1: the card of an empty PDA', () => {
 		expect(texts[2]).toContain('NDPDA');
 
 		await expect(blank(page)).toBeVisible();
-		await expect(
-			card(page).getByText('Tersimpan di perangkat ini. Tanpa akun, tanpa pelacakan.')
-		).toBeVisible();
+		await expect(card(page).getByText('Tersimpan di perangkat ini. Tanpa akun.')).toBeVisible();
 		// No tour in the PDA mode: the three rows and the blank button, nothing else.
 		await expect(card(page).getByRole('button')).toHaveCount(4);
 		await expect(

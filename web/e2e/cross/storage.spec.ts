@@ -112,7 +112,7 @@ test('a machine of a newer version is skipped and kept, never overwritten', asyn
 	await page.reload();
 	await page.locator('.editor[data-ready]').waitFor();
 	await expect(
-		page.getByRole('status').filter({ hasText: 'versi Tebea yang lebih baru' })
+		page.getByRole('status').filter({ hasText: 'versi TEBEA yang lebih baru' })
 	).toBeVisible();
 	await page.getByRole('button', { name: 'Tutup pesan' }).click();
 	await expect(page.getByRole('status').filter({ hasText: 'lebih baru' })).toHaveCount(0);
