@@ -22,11 +22,7 @@
 			void navigator.serviceWorker.register('/service-worker.js').catch(() => undefined);
 		};
 		const schedule = () => {
-			if (typeof window.requestIdleCallback === 'function') {
-				window.requestIdleCallback(register, { timeout: 2000 });
-			} else {
-				setTimeout(register, 1000);
-			}
+			setTimeout(register, 3000);
 		};
 		if (document.readyState === 'complete') {
 			schedule();

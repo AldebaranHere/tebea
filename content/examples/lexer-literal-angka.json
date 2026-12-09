@@ -10,7 +10,7 @@
     "id": "Lexer mengenali literal angka seperti -7 atau 3.14. Seperti di buku Teknik Kompilasi, d berarti satu digit 0–9.",
     "en": "A lexer recognizes number literals such as -7 or 3.14. As in a compilers textbook, d stands for one digit 0–9."
   },
-  "kind": "ndfsm",
+  "kind": "dfsm",
   "alphabet": [
     "d",
     ".",

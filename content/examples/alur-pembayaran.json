@@ -10,7 +10,7 @@
     "id": "State machine sebuah aplikasi, dengan event berupa kata. Coba Ekspor ke kode.",
     "en": "An app's state machine, with words as events. Try Export to code."
   },
-  "kind": "ndfsm",
+  "kind": "dfsm",
   "alphabet": [
     "SUBMIT",
     "PAY_SUCCESS",
