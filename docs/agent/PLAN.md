@@ -122,7 +122,7 @@ Status legend: `proposed` | `todo` | `in-progress` | `blocked` | `done` | `rejec
 - AC3: the GitHub link in the footer opens in the default browser; the window stays on Tebea.
 - AC4: the website still registers its service worker (`e2e/offline.spec.ts` passes); the desktop app registers none.
 - AC5: `desktop/src-tauri/Cargo.lock` is committed after the first build.
-**Left to do:** AC1 to AC5 need a machine or CI run with Rust; this PC had none on 2026-12-09.
+**Progress (2026-12-10):** built from `staging` on Windows 11 (setup `.exe`, 3.18 MiB). AC2 and AC3 checked by the owner on the installed app; AC4 `offline.spec.ts` passes on `desktop`; AC5 done. **Left to do:** AC1, the `desktop.yml` run, after the branch is pushed.
 **Depends on:** none
 
 ## Later (`proposed`)
