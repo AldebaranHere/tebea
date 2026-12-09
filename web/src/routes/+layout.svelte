@@ -23,7 +23,7 @@
 		{@render children()}
 	</main>
 	{#if !app}
-		<SiteFooter scenic={page.route.id === '/'} />
+		<SiteFooter />
 	{/if}
 </div>
 

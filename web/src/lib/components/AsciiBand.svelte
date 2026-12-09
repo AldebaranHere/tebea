@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 
-	// A band of ASCII over a hairline grid, at the foot of the home page, just above the pixel hills
+	// A band of ASCII over a hairline grid, at the foot of every page with a footer, just above the pixel hills
 	// of the footer. It grows denser toward the bottom so that it hands over to the landscape. The
 	// pointer sends rings through it, and the glyphs a ring passes light up in the accent and read as
 	// the symbols of a machine (0, 1, δ, q). Decoration only.

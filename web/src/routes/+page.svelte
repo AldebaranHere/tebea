@@ -5,7 +5,6 @@
 	import type { MessageKey } from '#lib/i18n/id.ts';
 	import { OG_TYPE_WEBSITE, ogLocale } from '#lib/seo.ts';
 	import HomeDemo from '#lib/home/HomeDemo.svelte';
-	import AsciiBand from '#lib/home/AsciiBand.svelte';
 	import { startHeroField } from '#lib/home/field.ts';
 
 	const localeTag = $derived(ogLocale(getLocale()));
@@ -403,8 +402,6 @@
 			>
 		</div>
 	</section>
-
-	<AsciiBand />
 </div>
 
 <style>
