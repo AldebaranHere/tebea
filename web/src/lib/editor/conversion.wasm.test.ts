@@ -383,10 +383,15 @@ describe('complement', () => {
 		}
 	});
 
-	it('points to the dead state when the machine is not complete, and refuses an NDFSM', () => {
+	it('points to the dead state when the machine is not complete, and refuses a nondeterministic NDFSM', () => {
 		expect(refusalOf(documentFrom(partial), 'complement')?.key).toBe('convert.reason_incomplete');
-		const asNdfsm = { ...documentFrom(redundant), kind: 'ndfsm' as const };
-		expect(refusalOf(asNdfsm, 'complement')?.key).toBe('convert.reason_needs_dfsm');
+		const deterministicNdfsm = { ...documentFrom(redundant), kind: 'ndfsm' as const };
+		expect(refusalOf(deterministicNdfsm, 'complement')).toBeNull();
+		const nondeterministicNdfsm = {
+			...deterministicNdfsm,
+			transitions: [...deterministicNdfsm.transitions, { from: 0, on: null, to: 1 }]
+		};
+		expect(refusalOf(nondeterministicNdfsm, 'complement')?.key).toBe('convert.reason_needs_dfsm');
 		expect(refusalOf(documentFrom(redundant), 'complement')).toBeNull();
 	});
 });

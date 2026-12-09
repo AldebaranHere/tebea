@@ -73,6 +73,13 @@
 		})();
 	});
 
+	// Set CSS custom property via CSSOM instead of an inline `style` attribute (strict CSP in WebKit).
+	function setDone(ratio: number) {
+		return (node: HTMLElement) => {
+			node.style.setProperty('--done', String(ratio));
+		};
+	}
+
 	async function reset() {
 		confirming = false;
 		if (!store) return;
@@ -127,7 +134,7 @@
 					<span class="solved">{summary.solved}</span><span class="total">/ {summary.total}</span>
 				</p>
 				<div class="bar" aria-hidden="true">
-					<span style:--done={summary.total ? summary.solved / summary.total : 0}></span>
+					<span {@attach setDone(summary.total ? summary.solved / summary.total : 0)}></span>
 				</div>
 				<p class="muted" role="status">
 					{t('soal.progress', { solved: summary.solved, total: summary.total })}

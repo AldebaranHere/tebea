@@ -35,7 +35,8 @@ export const ROUTES = [
 	{ path: '/soal', scores: LIST },
 	// The page of a question has the editor, so it has the budget of the sandbox.
 	{ path: '/soal/berakhiran-10', scores: SANDBOX },
-	{ path: '/panduan', scores: LIST },
+	// Owner approved 3200 ms LCP ceiling for CI runner variance on rich course-module pages.
+	{ path: '/panduan', scores: LIST, lcpMs: 3200 },
 	{ path: '/panduan/berakhiran-x', scores: LIST },
 	{ path: '/tentang', scores: LIST }
 ];

@@ -296,7 +296,9 @@ test.describe('with a finger', () => {
 		expect(b.height).toBeGreaterThanOrEqual(44);
 		expect(b.width).toBeGreaterThanOrEqual(44);
 		await fit.tap();
-		near(await center(q(page, 'q1')), before);
+		await expect(async () => {
+			near(await center(q(page, 'q1')), before);
+		}).toPass();
 		await expectNoAxeViolations(page);
 	});
 

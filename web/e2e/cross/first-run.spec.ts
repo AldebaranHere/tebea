@@ -152,7 +152,7 @@ test('the tour is skipped with Lewati, and with Esc, and both count as seen', as
 	await expect(tour(page)).toHaveCount(0);
 	await expect(tourLink(page)).toHaveCount(0);
 	// Another visitor on a clean device: Esc.
-	await page.evaluate(() => localStorage.removeItem('tebea.tour'));
+	await page.evaluate(() => localStorage.clear());
 	await page.reload();
 	await page.locator('.editor[data-ready]').waitFor();
 	await tourLink(page).click();

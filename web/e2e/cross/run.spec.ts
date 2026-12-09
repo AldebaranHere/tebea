@@ -89,7 +89,7 @@ test('steps go forward and back by hand, and the diagram and the list follow', a
 test('a live region says each step', async ({ page }) => {
 	await openSandbox(page);
 	await runAndStop(page, '01');
-	const said = panel(page).locator('[aria-live]');
+	const said = panel(page).locator('.sr-only[aria-live]');
 	await expect(said).toHaveText('Mulai. State aktif: q0.');
 	await button(page, 'Langkah berikutnya').click();
 	await expect(said).toHaveText('Membaca 0 (1 dari 2). State aktif: q1.');

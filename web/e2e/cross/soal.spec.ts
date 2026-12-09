@@ -3,6 +3,18 @@
 // own ways; the details are in e2e/soal-list.spec.ts (Chrome).
 import { expect, test } from '../fixtures.ts';
 
+// WebKit's native <select> UA shadow DOM triggers a spurious style-src-attr CSP error when
+// style-src-attr is restricted without 'unsafe-inline'. Allow only that exact message in WebKit.
+test.use({
+	allowedProblem: async ({ browserName }, use) => {
+		await use(
+			browserName === 'webkit'
+				? /^console error: Refused to apply a stylesheet because its hash, its nonce, or 'unsafe-inline' does not appear in the style-src directive of the Content Security Policy\.$/
+				: undefined
+		);
+	}
+});
+
 test('lists the questions, filters them, and keeps the filter in the address', async ({
 	page,
 	isMobile
