@@ -1,6 +1,8 @@
-// Same-origin Cloudflare Worker entrypoint for Tebea.
-// Only `/api/tutor` is routed here (`run_worker_first: ["/api/tutor"]` in wrangler.jsonc);
+// Same-origin Cloudflare Worker entrypoint for TEBEA.
+// Only `/api/tutor` and `/api/analytics` are routed here (`run_worker_first` in wrangler.jsonc);
 // all other paths fall through to static assets via `env.ASSETS.fetch(request)`.
+import { handleAnalyticsRequest } from './analytics.ts';
+import type { AnalyticsEnv } from './analytics.ts';
 import { RateLimiter, checkSameOrigin, parseAndValidateBody } from './guard.ts';
 import { callLlm } from './llm-client.ts';
 import type { FetchLike } from './llm-client.ts';
@@ -10,7 +12,7 @@ export interface AssetsBinding {
 	fetch(request: Request): Promise<Response>;
 }
 
-export interface TutorEnv {
+export interface TutorEnv extends AnalyticsEnv {
 	ASSETS?: AssetsBinding;
 	AI_API_KEY?: string;
 	DEEPSEEK_TEBEA_AI_API_KEY?: string;
@@ -99,6 +101,9 @@ export default {
 		const url = new URL(request.url);
 		if (url.pathname === '/api/tutor') {
 			return handleTutorRequest(request, env);
+		}
+		if (url.pathname === '/api/analytics') {
+			return handleAnalyticsRequest(request, env);
 		}
 		if (env.ASSETS) {
 			return env.ASSETS.fetch(request);

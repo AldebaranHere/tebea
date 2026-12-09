@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { captureEvent } from '#lib/analytics/posthog.ts';
 	import { t } from '#lib/i18n/index.svelte.ts';
 	import { sendTutorMessage } from './tutor-client.ts';
 	import { openingOfflineReply } from './tutor-offline.ts';
@@ -75,6 +76,10 @@
 		actions = reply.actions;
 		mode = reply.mode;
 		sending = false;
+		captureEvent('tutor_message', {
+			question_id: context.questionId,
+			mode: reply.mode
+		});
 	}
 
 	function handleFormSubmit(event: SubmitEvent) {
