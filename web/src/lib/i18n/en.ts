@@ -2,9 +2,9 @@
 import type { id } from './id.ts';
 
 export const en: Record<keyof typeof id, string> = {
-	'app.name': 'Tebea',
+	'app.name': 'TEBEA',
 	'app.tagline': 'A tool for learning finite state machines, for Theory of Computation students.',
-	'app.privacy': 'No account, no tracking.',
+	'app.privacy': 'No account required. Anonymous analytics for research only.',
 
 	'nav.skip': 'Skip to content',
 	'nav.label': 'Main navigation',
@@ -40,7 +40,7 @@ export const en: Record<keyof typeof id, string> = {
 	'start.count_guides_many': '{n} guides',
 	'start.solved_count': '{n} solved',
 	'start.description':
-		'Start learning Theory of Computation with Tebea: try an example in the Sandbox, solve questions with feedback, or read a pattern guide.',
+		'Start learning Theory of Computation with TEBEA: try an example in the Sandbox, solve questions with feedback, or read a pattern guide.',
 	'start.choice_soal_body':
 		'Build a machine to spec, then get distinguishing strings when your answer is not right yet.',
 	'start.choice_sandbox_body':
@@ -93,10 +93,10 @@ export const en: Record<keyof typeof id, string> = {
 	'home.voices_heading': 'What people say',
 	// The students said these in Indonesian (see id.ts); here they are translated, as faithfully as possible.
 	'home.voice_alyssa':
-		'Honestly, I’m very amazed. With JFLAP I usually have to go through a lot of steps to learn: save the file in JFLAP, then upload it to an AI to ask questions and understand the material. With Tebea I can do my assignments and learn at the same time, because everything is already in Tebea.',
+		'Honestly, I’m very amazed. With JFLAP I usually have to go through a lot of steps to learn: save the file in JFLAP, then upload it to an AI to ask questions and understand the material. With TEBEA I can do my assignments and learn at the same time, because everything is already in TEBEA.',
 	'home.voice_alyssa_name': 'Alyssa Rahma Adjani',
 	'home.voice_alyssa_role': 'Student, Fasilkom UI',
-	'home.voice_paramita': 'Tebea helps a lot, because it is easier to use than JFLAP.',
+	'home.voice_paramita': 'TEBEA helps a lot, because it is easier to use than JFLAP.',
 	'home.voice_paramita_name': 'Paramita Santoso',
 	'home.voice_paramita_role': 'Student, Fasilkom UI',
 	'home.proof_heading': 'What you get',
@@ -105,7 +105,7 @@ export const en: Record<keyof typeof id, string> = {
 		'Open it in the browser of a laptop or a phone and start. No Java to install.',
 	'home.proof_device': 'Your data stays on your device',
 	'home.proof_device_body':
-		'A Rust engine runs as WebAssembly in your browser. No server, no cookies, no tracking.',
+		'A Rust engine runs as WebAssembly in your browser. No account required, machines stay on your device, and anonymous analytics are used solely for research.',
 	'home.proof_course': 'Follows the textbook',
 	'home.proof_course_body':
 		'Notation and conversions follow Elaine Rich, with Michael Sipser as the second reference.',
@@ -117,7 +117,7 @@ export const en: Record<keyof typeof id, string> = {
 		'A DFSM diagram with the states q0, q1 and q2. q0 is the start state, q2 is the accepting state.',
 	'home.demo_examples': 'Sample strings',
 	'home.demo_caption': 'This is a real machine. Type a string of 0 and 1, then run it.',
-	'home.features_label': 'Testimonials and features of Tebea',
+	'home.features_label': 'Testimonials and features of TEBEA',
 	'home.features_pause': 'Pause the scrolling',
 	'home.features_play': 'Play the scrolling',
 	'home.feat_simulate': 'Step-by-step simulation',
@@ -142,10 +142,10 @@ export const en: Record<keyof typeof id, string> = {
 	'home.feat_share': 'Share as a link',
 	'home.feat_layout': 'Auto layout',
 	'home.feat_autosave': 'Autosaved on your device',
-	'home.scroll': 'Skip to the features of Tebea',
-	'home.works_heading': 'How learning with Tebea flows',
-	'home.about_label': 'Why Tebea',
-	'home.about_more': 'More about Tebea',
+	'home.scroll': 'Skip to the features of TEBEA',
+	'home.works_heading': 'How learning with TEBEA flows',
+	'home.about_label': 'Why TEBEA',
+	'home.about_more': 'More about TEBEA',
 	'home.subtagline':
 		'For computer science students across Indonesia. Free, no account, right in the browser of a laptop or a phone.',
 	'home.flow_start_name': 'Start',
@@ -165,7 +165,7 @@ export const en: Record<keyof typeof id, string> = {
 	'home.flow_check_name': 'Check',
 	'home.flow_check_title': 'Solve a question, then check your answer',
 	'home.flow_check_body':
-		'The requirements tick off as you build. When your answer is not right yet, Tebea gives a distinguishing string you can run at once.',
+		'The requirements tick off as you build. When your answer is not right yet, TEBEA gives a distinguishing string you can run at once.',
 	'home.flow_check_open': 'See the questions',
 	'home.flow_convert_name': 'Convert',
 	'home.flow_convert_title': 'Convert a machine and see every step',
@@ -178,7 +178,7 @@ export const en: Record<keyof typeof id, string> = {
 		'Guides on the patterns of machine design, with examples that open in the editor and practice questions at the end.',
 	'home.flow_learn_open': 'Read the guides',
 	'home.voice_placeholder': 'More stories soon',
-	'home.statement_1': 'Tebea does not stop at right or wrong.',
+	'home.statement_1': 'TEBEA does not stop at right or wrong.',
 	'home.statement_2': 'It shows which strings miss, and at which step,',
 	'home.statement_3': 'then asks one question',
 	'home.statement_4': 'so that you find the fix yourself.',
@@ -319,7 +319,7 @@ export const en: Record<keyof typeof id, string> = {
 	'storage.skipped_corrupt':
 		'The machine "{title}" could not be opened because its data is damaged. The data was not deleted.',
 	'storage.skipped_newer':
-		'The machine "{title}" was made with a newer version of Tebea, so it cannot be opened yet. The data was not deleted.',
+		'The machine "{title}" was made with a newer version of TEBEA, so it cannot be opened yet. The data was not deleted.',
 	'storage.skipped_unsupported':
 		'The machine "{title}" uses an old format that can no longer be opened. The data was not deleted.',
 	'storage.skipped_many': '{count} machines could not be opened. The data was not deleted.',
@@ -339,7 +339,7 @@ export const en: Record<keyof typeof id, string> = {
 		'This link is long ({count} characters), so some chat apps may cut it. Check that it opens, or save a file instead.',
 	'share.opened': 'The machine from the link was opened as a new machine: {title}.',
 	'share.invalid_link':
-		'This link is not a whole Tebea machine. It may have been cut when it was copied. Your machine is not changed.',
+		'This link is not a whole TEBEA machine. It may have been cut when it was copied. Your machine is not changed.',
 	'share.too_big':
 		'This link holds too much data, so it was not opened. Your machine is not changed.',
 	'share.unsupported_browser':
@@ -469,10 +469,10 @@ export const en: Record<keyof typeof id, string> = {
 	'import.too_big':
 		'This file is bigger than 1 MB, so it was not opened. Your machine has not changed.',
 	'import.unknown_type':
-		'Tebea opens .jff files (from JFLAP) and JSON files from Tebea. This file is neither. Your machine has not changed.',
+		'TEBEA opens .jff files (from JFLAP) and JSON files from TEBEA. This file is neither. Your machine has not changed.',
 	'import.unreadable': 'This file cannot be read. Your machine has not changed.',
 	'jff.unsupported_type':
-		'This JFLAP file has the type "{type}". Tebea can open finite automata (type fa) and pushdown automata (type pda). Your machine has not changed.',
+		'This JFLAP file has the type "{type}". TEBEA can open finite automata (type fa) and pushdown automata (type pda). Your machine has not changed.',
 	'jff.xml_invalid':
 		'This .jff file is damaged: its XML cannot be read at line {line}, column {column}. Your machine has not changed.',
 	'jff.invalid_structure':
@@ -488,9 +488,9 @@ export const en: Record<keyof typeof id, string> = {
 	'document.name_changed':
 		'The name of the state {from} was changed to {to} because it did not follow the rules for names.',
 	'document.invalid_file':
-		'The data is not a valid Tebea machine (part: {at}). Your machine is not changed.',
+		'The data is not a valid TEBEA machine (part: {at}). Your machine is not changed.',
 	'document.unsupported_version':
-		'This machine was made by a newer version of Tebea (version {found}). Your machine is not changed.',
+		'This machine was made by a newer version of TEBEA (version {found}). Your machine is not changed.',
 	'editor.title_set': 'The title is now {title}.',
 	'document.invalid_title':
 		'A title cannot be longer than 100 characters or contain forbidden characters.',
@@ -685,7 +685,7 @@ export const en: Record<keyof typeof id, string> = {
 	'first.subtitle': 'Pick one to open on the canvas. Every example can be changed.',
 	'first.blank': 'Start from an empty canvas',
 	'first.tour': 'One-minute tour (optional)',
-	'first.privacy': 'Saved on this device. No account, no tracking.',
+	'first.privacy': 'Saved on this device. No account required.',
 	'first.failed': 'This example cannot be opened yet. Try again.',
 	'first.kind_dfsm': 'DFSM',
 	'first.kind_ndfsm': 'NDFSM',
@@ -1149,17 +1149,17 @@ export const en: Record<keyof typeof id, string> = {
 	'footer.content_license': 'Content: CC BY-SA 4.0',
 	'footer.github': 'GitHub',
 
-	'tentang.title': 'About Tebea',
+	'tentang.title': 'About TEBEA',
 	'tentang.description':
-		'Tebea (Teman Eksplorasi Bahasa dan Eksperimen Automata) is a free, open-source website for practicing Theory of Computation in Indonesian. No account, no installation, and no tracking.',
-	'tentang.what_title': 'What is Tebea?',
+		'TEBEA (Teman Eksplorasi Bahasa dan Eksperimen Automata) is a free, open-source website for practicing Theory of Computation in Indonesian. No account and no installation required.',
+	'tentang.what_title': 'What is TEBEA?',
 	'tentang.what_body':
-		'Tebea (Teman Eksplorasi Bahasa dan Eksperimen Automata, "a companion for exploring languages and experimenting with automata") is a website for practicing Theory of Computation in Indonesian. You can build finite state machines right away, run them step by step, convert them, and check your answers without creating an account or installing anything. Tebea is made for Computer Science and Informatics students in Indonesia, including those who study on a phone or with limited internet, and for teaching assistants and lecturers who need ready-made examples.',
-	'tentang.why_title': 'Why we built Tebea',
+		'TEBEA (Teman Eksplorasi Bahasa dan Eksperimen Automata, "a companion for exploring languages and experimenting with automata") is a website for practicing Theory of Computation in Indonesian. You can build finite state machines right away, run them step by step, convert them, and check your answers without creating an account or installing anything. TEBEA is made for Computer Science and Informatics students in Indonesia, including those who study on a phone or with limited internet, and for teaching assistants and lecturers who need ready-made examples.',
+	'tentang.why_title': 'Why we built TEBEA',
 	'tentang.why_body':
-		'Theory of Computation is known to be hard because the material is abstract and formal, and self-practice rarely gets feedback: a machine drawn on paper is only known to be right or wrong once the assignment is graded. Existing tools are mostly desktop apps that need installing, are in English, and do not grade answers automatically. Tebea answers this with a light web tool in Indonesian that works on phones and gives feedback verified by a formal engine, not just right or wrong. Tebea supports Sustainable Development Goal 4 (SDG 4): inclusive and equitable quality education.',
+		'Theory of Computation is known to be hard because the material is abstract and formal, and self-practice rarely gets feedback: a machine drawn on paper is only known to be right or wrong once the assignment is graded. Existing tools are mostly desktop apps that need installing, are in English, and do not grade answers automatically. TEBEA answers this with a light web tool in Indonesian that works on phones and gives feedback verified by a formal engine, not just right or wrong. TEBEA supports Sustainable Development Goal 4 (SDG 4): inclusive and equitable quality education.',
 	'tentang.features_title': 'Main features',
-	'tentang.features_intro': 'Tebea has three sections that share one editor and one formal engine:',
+	'tentang.features_intro': 'TEBEA has three sections that share one editor and one formal engine:',
 	'tentang.feature_sandbox':
 		'Sandbox: build DFSMs and NDFSMs (with ε-transitions) as a diagram, a transition table, or a formal definition, then run a string step by step or test many strings at once.',
 	'tentang.feature_soal':
@@ -1172,22 +1172,22 @@ export const en: Record<keyof typeof id, string> = {
 		'Machines are saved automatically on your device, can be shared as a link, and can be exported to .jff (JFLAP), JSON, SVG, or PNG.',
 	'tentang.how_title': 'How it works',
 	'tentang.how_body':
-		'The Tebea engine is written in Rust, compiled to WebAssembly, and runs in your browser inside a Web Worker. Every simulation, conversion, and answer check happens on your device, so Tebea needs no application server or database and costs nothing to run. The engine is kept correct by unit tests, property tests, differential tests against the Python automata-lib package, and mutation audits that run automatically on every change.',
+		'The TEBEA engine is written in Rust, compiled to WebAssembly, and runs in your browser inside a Web Worker. Every simulation, conversion, and answer check happens on your device, so it stays fast even offline. The engine is kept correct by unit tests, property tests, differential tests against the Python automata-lib package, and mutation audits that run automatically on every change.',
 	'tentang.textbooks_title': 'Textbooks and references',
 	'tentang.textbooks_body':
-		'By default, Tebea follows the notation and conventions of Elaine Rich (Automata, Computability and Complexity). Guides and questions also cross-reference Michael Sipser (Introduction to the Theory of Computation). Every question and guide cites its corresponding textbook sections.',
-	'tentang.privacy_title': 'Privacy commitment',
+		'By default, TEBEA follows the notation and conventions of Elaine Rich (Automata, Computability and Complexity). Guides and questions also cross-reference Michael Sipser (Introduction to the Theory of Computation). Every question and guide cites its corresponding textbook sections.',
+	'tentang.privacy_title': 'Terms of use & research analytics',
 	'tentang.privacy_body':
-		'No accounts and no tracking. All computations, conversions, simulations, and grading algorithms run entirely inside your browser using WebAssembly. There are no third-party trackers, no session replays, and no user data stored on any server.',
+		'You can use TEBEA freely without creating an account. All computations, simulations, conversions, and grading run in your browser via WebAssembly, and your saved machines stay on your device. By using TEBEA, you agree that we collect anonymous web analytics (page views and feature usage via PostHog) solely for educational research and improving the platform, without recording your personal identity or machine contents.',
 	'tentang.license_title': 'Licenses and open source',
 	'tentang.license_body':
-		'The Tebea source code is licensed under the GNU AGPL-3.0 license. All practice questions and design pattern guides are licensed under Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0). You are free to study, adapt, and contribute back with attribution.',
+		'The TEBEA source code is licensed under the GNU AGPL-3.0 license. All practice questions and design pattern guides are licensed under Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0). You are free to study, adapt, and contribute back with attribution.',
 	'tentang.integrity_title': 'Academic integrity',
 	'tentang.integrity_body':
-		'Tebea is built for independent learning. Exercise questions focus on general design patterns and are never copied or paraphrased from active course homework, quizzes, or exams.',
+		'TEBEA is built for independent learning. Exercise questions focus on general design patterns and are never copied or paraphrased from active course homework, quizzes, or exams.',
 	'tentang.team_title': 'The team',
 	'tentang.team_body':
-		'Tebea is developed by team STUROTECH from Universitas Indonesia for SEVENT X 2026 (Software Development, Website category): Aldebaran Rahman Adhitya, Rebecca Love Lianov Simanjuntak, and Zhillan Baniaksa.',
+		'TEBEA is developed by team STUROTECH from Universitas Indonesia for SEVENT X 2026 (Software Development, Website category): Aldebaran Rahman Adhitya, Rebecca Love Lianov Simanjuntak, and Zhillan Baniaksa.',
 	'tentang.bugs_title': 'Reporting issues and feedback',
 	'tentang.bugs_body':
 		'Found an incorrect verdict, confusing phrasing, or an issue in your browser? You can report bugs or propose improvements through GitHub.',
@@ -1400,5 +1400,28 @@ export const en: Record<keyof typeof id, string> = {
 	'pda_document.unknown_symbol': 'The symbol "{symbol}" is not in the alphabet.',
 	'pda_document.duplicate_transition': 'That transition already exists.',
 	'pda_document.unsupported_version':
-		'This PDA was made by a newer version of Tebea (version {version}).'
+		'This PDA was made by a newer version of TEBEA (version {version}).',
+	// Socratic tutor in FeedbackPanel.
+	'tutor.open_button': 'Discuss this mistake',
+	'tutor.close_button': 'Close discussion',
+	'tutor.heading': 'Discuss the mistake',
+	'tutor.badge_online': 'AI Tutor',
+	'tutor.badge_offline': 'Offline mode',
+	'tutor.offline_notice': 'Offline — using the built-in interactive guide.',
+	'tutor.transcript_aria': 'Tutor conversation',
+	'tutor.role_tutor': 'Tutor',
+	'tutor.role_student': 'You',
+	'tutor.input_label': 'Write your answer or question',
+	'tutor.input_placeholder': 'Write your thought here...',
+	'tutor.send_button': 'Send',
+	'tutor.thinking': 'Thinking...',
+	'tutor.turns_left': '{count} turns left',
+	'tutor.limit_reached':
+		'Discussion limit reached for this attempt. Edit your machine and press Check again.',
+	'tutor.context_updated': 'Check result changed — discussion updated for the latest mistake.',
+	'tutor.try_sim_button': 'Try "{string}" in Simulate',
+	'tutor.chip_why': 'Why did this fail?',
+	'tutor.chip_trace': 'Walk through the trace',
+	'tutor.chip_hint': 'Ask for a hint',
+	'tutor.chip_try': 'Try in Simulate'
 };

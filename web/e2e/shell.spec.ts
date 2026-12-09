@@ -9,7 +9,7 @@ const ROUTES = [
 	{ path: '/soal', heading: 'Soal' },
 	{ path: '/panduan', heading: 'Panduan' },
 	{ path: '/mulai', heading: 'Mulai dari sini' },
-	{ path: '/tentang', heading: 'Tentang Tebea' }
+	{ path: '/tentang', heading: 'Tentang TEBEA' }
 ] as const;
 
 // The header has two links: About (the landing page) and Docs (/tentang).
@@ -17,7 +17,7 @@ const NAV = [
 	{ path: '/sandbox', heading: 'Sandbox', navLabel: 'Sandbox' },
 	{ path: '/soal', heading: 'Soal', navLabel: 'Soal' },
 	{ path: '/panduan', heading: 'Panduan', navLabel: 'Panduan' },
-	{ path: '/tentang', heading: 'Tentang Tebea', navLabel: 'Tentang' }
+	{ path: '/tentang', heading: 'Tentang TEBEA', navLabel: 'Tentang' }
 ] as const;
 
 // On a phone the links are behind the Menu button; on a laptop they are in the bar.
@@ -32,7 +32,7 @@ for (const { path, heading } of ROUTES) {
 	test(`${path} opens, has its heading and no accessibility violations`, async ({ page }) => {
 		await page.goto(path);
 		await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
-		await expect(page).toHaveTitle(path === '/' ? 'Tebea' : `${heading} · Tebea`);
+		await expect(page).toHaveTitle(path === '/' ? 'TEBEA' : `${heading} · TEBEA`);
 		await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /\S/);
 		await expect(page.locator('html')).toHaveAttribute('lang', 'id');
 		if (path === '/tentang')
@@ -54,7 +54,7 @@ test('each link of the navigation opens its page and is marked as the current on
 		await openMenuIfPhone(page);
 		await expect(nav.locator('a[aria-current="page"]')).toHaveText(navLabel);
 	}
-	await page.getByRole('link', { name: 'Tebea' }).first().click();
+	await page.getByRole('link', { name: 'TEBEA' }).first().click();
 	await expect(page).toHaveURL('/');
 });
 
@@ -78,12 +78,16 @@ test('the language switch changes the text and the page language, and is remembe
 	);
 	await page.getByRole('button', { name: 'EN, English' }).click();
 	await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-	await expect(page.locator('footer')).toContainText('No account, no tracking.');
+	await expect(page.locator('footer')).toContainText(
+		'No account required. Anonymous analytics for research only.'
+	);
 	await expectNoAxeViolations(page);
 
 	await page.reload();
 	await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-	await expect(page.locator('footer')).toContainText('No account, no tracking.');
+	await expect(page.locator('footer')).toContainText(
+		'No account required. Anonymous analytics for research only.'
+	);
 	await openMenuIfPhone(page);
 	await expect(
 		page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', {
@@ -94,14 +98,18 @@ test('the language switch changes the text and the page language, and is remembe
 
 	await page.getByRole('button', { name: 'ID, Bahasa Indonesia' }).click();
 	await expect(page.locator('html')).toHaveAttribute('lang', 'id');
-	await expect(page.locator('footer')).toContainText('Tanpa akun, tanpa pelacakan.');
+	await expect(page.locator('footer')).toContainText(
+		'Tanpa akun. Analitik anonim hanya untuk riset.'
+	);
 });
 
 test('a language that is not saved is ignored, and the page stays Indonesian', async ({ page }) => {
 	await page.addInitScript(() => localStorage.setItem('tebea.lang', 'fr'));
 	await page.goto('/');
 	await expect(page.locator('html')).toHaveAttribute('lang', 'id');
-	await expect(page.locator('footer')).toContainText('Tanpa akun, tanpa pelacakan.');
+	await expect(page.locator('footer')).toContainText(
+		'Tanpa akun. Analitik anonim hanya untuk riset.'
+	);
 });
 
 test('the page works when the browser blocks storage', async ({ page }) => {
@@ -114,7 +122,9 @@ test('the page works when the browser blocks storage', async ({ page }) => {
 	});
 	await page.goto('/');
 	await page.getByRole('button', { name: 'EN, English' }).click();
-	await expect(page.locator('footer')).toContainText('No account, no tracking.');
+	await expect(page.locator('footer')).toContainText(
+		'No account required. Anonymous analytics for research only.'
+	);
 });
 
 test.describe('the phone menu', () => {

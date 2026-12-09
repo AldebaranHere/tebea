@@ -15,6 +15,15 @@ Format:
 
 ---
 
+## 2026-12-08 — Engine-grounded Socratic tutor with offline 3T fallback (`dev-aldebaran`)
+
+- Decider: owner
+- Context: the owner asked to add an interactive Socratic tutor inside `/soal/[id]` feedback that discusses engine-detected mistakes with the student, while staying usable offline in daerah 3T without bloating the app or hallucinating.
+- Decision: supersede the `CLAUDE.md` §1 AI out-of-scope note for an optional, lazy-loaded Socratic tutor per ADR 0076: same-origin Cloudflare Worker `POST /api/tutor` (OpenAI-compatible DeepSeek default, swappable to Gemini Flash via env vars, strictly grounded in the Rust engine's trace) with automatic graceful degradation to a deterministic offline Socratic engine (`tutor-offline.ts`) when offline or unavailable.
+- Alternatives considered: direct browser API calls (leaks key), in-browser WebLLM weights (350 MB–1.1 GB bloat, OOM on 3T phones).
+- Reversible? yes
+- Affects: `docs/decisions/0076-socratic-tutor-architecture.md`, `web/wrangler.jsonc`, `web/worker/`, `web/src/lib/questions/tutor-*.ts`, `web/src/lib/questions/TutorChat.svelte`, `web/src/lib/questions/FeedbackPanel.svelte`
+
 ## 2026-12-08 — Allow 3200 ms LCP ceiling on `/` while keeping 2500 ms on all other routes
 
 - Decider: owner
