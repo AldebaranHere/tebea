@@ -109,9 +109,14 @@
 		flex-wrap: wrap;
 		align-items: center;
 		gap: var(--space-2);
+		margin-block: calc(-1 * var(--space-2));
 	}
 
 	.footer-links a {
+		/* A link of the footer is a touch target too: the full height, with the text in its middle. */
+		display: inline-flex;
+		align-items: center;
+		min-height: var(--target-min);
 		color: var(--color-accent);
 		text-decoration: underline;
 		text-underline-offset: 2px;
@@ -128,6 +133,21 @@
 		gap: var(--space-2);
 		font-size: var(--text-xs);
 		color: var(--color-muted);
+	}
+
+	/* A phone wraps these rows: a dot at the end of a line reads as a stray mark, so the dots go and
+	   the tagline and each licence take their own line. */
+	@media (max-width: 40rem) {
+		.brand-sep,
+		.meta-row > [aria-hidden='true'] {
+			display: none;
+		}
+		.brand-row,
+		.meta-row {
+			flex-direction: column;
+			align-items: flex-start;
+			gap: var(--space-1);
+		}
 	}
 
 	/* ---- The home page: the landscape, and the footer on the deep green under it ---- */

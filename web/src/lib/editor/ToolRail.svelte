@@ -164,7 +164,7 @@
 			width: auto;
 			min-width: 0;
 			min-height: 3.5rem;
-			padding: var(--space-1) var(--space-2);
+			padding: var(--space-1);
 			font-size: var(--text-2xs);
 			text-align: center;
 			overflow-wrap: anywhere;

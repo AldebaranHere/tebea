@@ -298,7 +298,7 @@
 	}
 
 	.error-icon {
-		font-weight: bold;
+		font-weight: var(--weight-strong);
 		padding: 0 4px;
 	}
 
@@ -325,7 +325,7 @@
 
 	.verdict-icon {
 		font-size: var(--text-xl);
-		font-weight: bold;
+		font-weight: var(--weight-strong);
 	}
 
 	.verdict-title {
@@ -424,7 +424,7 @@
 	.top-accepting {
 		background: var(--color-success-subtle);
 		border-color: var(--color-success);
-		font-weight: bold;
+		font-weight: var(--weight-strong);
 	}
 
 	.top-accepting .cell-vars {

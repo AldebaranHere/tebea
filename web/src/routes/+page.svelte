@@ -142,20 +142,106 @@
 		toStart();
 	}
 
-	// The conversions of the Sandbox, each with the notation a student knows it by.
-	const OPS = [
-		{ key: 'home.op_subset', math: 'N → D' },
-		{ key: 'home.op_minimize', math: 'min(M)' },
-		{ key: 'home.op_complement', math: 'Σ* − L' },
-		{ key: 'home.op_combine', math: 'L₁ ∪ L₂' },
-		{ key: 'home.op_regex', math: 'r → M' },
-		{ key: 'home.op_eliminate', math: 'M → r' }
+	// Everything Tebea does, each with the notation a student knows it by, in two lanes that slide
+	// from right to left: finite machines above, grammars, other machines and tools below. The tone
+	// tints the notation by family. A lane holds its list twice so the loop has no seam; the copy is
+	// hidden from assistive tech. Hover, focus or the button pauses it; reduced motion stops it.
+	type Tone = 'fsm' | 'grammar' | 'machine' | 'tool';
+	const FEATURE_LANES = [
+		[
+			{ key: 'home.feat_simulate', math: 'δ(q, a)', tone: 'fsm' },
+			{ key: 'home.feat_subset', math: 'N → D', tone: 'fsm' },
+			{ key: 'home.feat_minimize', math: 'min(M)', tone: 'fsm' },
+			{ key: 'home.feat_complement', math: 'Σ* − L', tone: 'fsm' },
+			{ key: 'home.feat_combine', math: 'L₁ ∪ L₂', tone: 'fsm' },
+			{ key: 'home.feat_regex', math: 'r → M', tone: 'fsm' },
+			{ key: 'home.feat_eliminate', math: 'M → r', tone: 'fsm' },
+			{ key: 'home.feat_compare', math: 'L(M) ≟ L(r)', tone: 'fsm' },
+			{ key: 'home.feat_test', math: 'w₁ … wₙ', tone: 'fsm' },
+			{ key: 'home.feat_views', math: '(Q, Σ, δ, q₀, F)', tone: 'fsm' }
+		],
+		[
+			{ key: 'home.feat_language', math: '{w ∈ L}', tone: 'grammar' },
+			{ key: 'home.feat_cnf', math: 'A → BC', tone: 'grammar' },
+			{ key: 'home.feat_cyk', math: 'V[i, j]', tone: 'grammar' },
+			{ key: 'home.feat_pda', math: '(q, a, X)', tone: 'machine' },
+			{ key: 'home.feat_cfg_pda', math: 'G ⇄ P', tone: 'machine' },
+			{ key: 'home.feat_tm', math: 'q₀ ⊢* h', tone: 'machine' },
+			{ key: 'home.feat_soal', math: 'w ∉ L(M)', tone: 'tool' },
+			{ key: 'home.feat_jff', math: '.jff', tone: 'tool' },
+			{ key: 'home.feat_code', math: 'fn δ()', tone: 'tool' },
+			{ key: 'home.feat_share', math: '#m=…', tone: 'tool' },
+			{ key: 'home.feat_layout', math: '(x, y)', tone: 'tool' },
+			{ key: 'home.feat_autosave', math: 'IndexedDB', tone: 'tool' }
+		]
+	] as const satisfies readonly (readonly { key: string; math: string; tone: Tone }[])[];
+	const SECONDS_PER_FEATURE = 4.5; // the pace of a lane, so a longer lane does not run faster
+	let featuresPaused = $state(false);
+	// The light under the pointer: the card under it takes the pointer's place in its own box.
+	// Decoration only, so it is attached and not a handler: nothing here is interactive.
+	function spotlight(marquee: HTMLElement) {
+		const move = (event: PointerEvent) => {
+			const card = (event.target as Element).closest<HTMLElement>('.feature');
+			if (!card) return;
+			const box = card.getBoundingClientRect();
+			card.style.setProperty('--spot-x', `${event.clientX - box.left}px`);
+			card.style.setProperty('--spot-y', `${event.clientY - box.top}px`);
+		};
+		marquee.addEventListener('pointermove', move);
+		return () => marquee.removeEventListener('pointermove', move);
+	}
+	// What students who used Tebea said, in their own words. The first is the featured card.
+	const VOICES = [
+		{ quote: 'home.voice_alyssa', name: 'home.voice_alyssa_name', role: 'home.voice_alyssa_role' },
+		{
+			quote: 'home.voice_paramita',
+			name: 'home.voice_paramita_name',
+			role: 'home.voice_paramita_role'
+		}
 	] as const;
-	// The sample feedback: a student's machine for "ends with 10" with δ(q2, 1) = q0 instead of q1.
-	// The strings are the shortest ones that it gets wrong, worked out from that machine.
-	const WRONG = ['1010', '01010', '11010', '001010'];
-	const SAMPLE_TRACE = ['δ(q0, 1) = q1', 'δ(q1, 0) = q2', 'δ(q2, 1) = q0', 'δ(q0, 0) = q0'];
-	const SAMPLE_WRONG_STEP = 2;
+	// The quotes are a deck: one card in front, the other behind it, and every few seconds the front
+	// card slides out and goes to the back. The front card can be dragged aside to turn it by hand; the
+	// dots below pick a card. The turn waits while a pointer or the focus is on the deck, and with
+	// reduced motion it never turns by itself.
+	const VOICE_TURN_MS = 3500;
+	const VOICE_FLING_PX = 70; // a drag past this turns the card; a shorter one springs back
+	let front = $state(0);
+	let shuffled = $state(false); // no slide on the first paint, only after a real turn
+	let held = $state(false);
+	let still = $state(false);
+	let dragX = $state(0);
+	let dragging = $state(false);
+	let flungFrom = $state(0); // where a dragged card was let go, so its slide starts there
+	let dragStart = 0;
+	function showVoice(k: number, from = 0) {
+		if (k === front) return;
+		flungFrom = from;
+		front = k;
+		shuffled = true;
+	}
+	function grab(event: PointerEvent & { currentTarget: HTMLElement }) {
+		if (event.button !== 0) return;
+		dragging = true;
+		dragStart = event.clientX;
+		dragX = 0;
+		event.currentTarget.setPointerCapture(event.pointerId);
+	}
+	function drag(event: PointerEvent) {
+		if (dragging) dragX = event.clientX - dragStart;
+	}
+	function drop() {
+		if (!dragging) return;
+		dragging = false;
+		if (Math.abs(dragX) > VOICE_FLING_PX) showVoice((front + 1) % VOICES.length, dragX);
+		dragX = 0;
+	}
+	$effect(() => {
+		if (still || held || dragging) return;
+		// Reading front here restarts the clock after every turn, by hand or not.
+		void front;
+		const turn = setTimeout(() => showVoice((front + 1) % VOICES.length), VOICE_TURN_MS);
+		return () => clearTimeout(turn);
+	});
 	// The three members of STUROTECH; a member without a photo would be a grey circle. The faces are
 	// decoration: the pill's text says who built Tebea.
 	const TEAM: { id: string; photo?: string }[] = [
@@ -267,6 +353,7 @@
 
 	onMount(() => {
 		reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+		still = reduce;
 		let stopField = () => {};
 		const startLater = setTimeout(() => {
 			stopField = startField();
@@ -576,13 +663,46 @@
 			</p>
 		</div>
 
-		<div class="ops">
-			<p>{t('home.ops_intro')}</p>
-			<ul>
-				{#each OPS as op (op.key)}
-					<li><span class="math">{op.math}</span>{t(op.key)}</li>
+		<div class="features" role="region" aria-label={t('home.features_label')}>
+			<div class="features-head">
+				<p>{t('home.features_intro')}</p>
+				<button
+					type="button"
+					class="features-toggle"
+					aria-label={featuresPaused ? t('home.features_play') : t('home.features_pause')}
+					onclick={() => (featuresPaused = !featuresPaused)}
+				>
+					<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
+						{#if featuresPaused}
+							<path class="fill" d="M5 3.5v9l7.5-4.5z" />
+						{:else}
+							<path d="M5.5 3.5v9M10.5 3.5v9" />
+						{/if}
+					</svg>
+				</button>
+			</div>
+			<div class="marquee" class:paused={featuresPaused} {@attach spotlight}>
+				{#each FEATURE_LANES as lane, l (l)}
+					<div
+						class="lane"
+						style:--lane-duration="{lane.length * SECONDS_PER_FEATURE}s"
+						style:--lane-delay="{-l * 7}s"
+					>
+						<div class="track">
+							{#each [false, true] as copy (copy)}
+								<ul aria-hidden={copy || undefined} inert={copy}>
+									{#each lane as f (f.key)}
+										<li class="feature tone-{f.tone}">
+											<span class="glyph">{f.math}</span>
+											<span class="name">{t(f.key)}</span>
+										</li>
+									{/each}
+								</ul>
+							{/each}
+						</div>
+					</div>
 				{/each}
-			</ul>
+			</div>
 		</div>
 	</section>
 
@@ -594,50 +714,72 @@
 			<span>{t('home.statement_4')}</span>
 		</h2>
 
-		<article class="feedback" aria-label={t('home.fb_label')}>
-			<p class="fb-question">{t('home.fb_question')}</p>
-			<p class="fb-valid">
-				<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
-					<path d="m3.5 8.5 3 3 6-7" />
-				</svg>
-				{t('feedback.structure_valid')}
-				{t('feedback.structure_valid_complete', { symbols: '0, 1' })}
-			</p>
-			<p class="fb-verdict">{t('home.fb_verdict')}</p>
-			<div class="fb-lists">
-				<div>
-					<h3>{t('feedback.list_rejected')}</h3>
-					<div class="fb-chips">
-						{#each WRONG as w (w)}<code>{w}</code>{/each}
-					</div>
-				</div>
-				<div>
-					<h3>{t('feedback.list_accepted')}</h3>
-					<p>{t('feedback.list_none')}</p>
-				</div>
-			</div>
-			<div class="fb-computation">
-				<h3>{t('feedback.computation_heading', { string: '1010' })}</h3>
-				<ol>
-					{#each SAMPLE_TRACE as line, k (k)}
-						<li class:here={k === SAMPLE_WRONG_STEP}>
-							<span>{line}</span>
-							{#if k === SAMPLE_WRONG_STEP}
-								<span class="here-mark">
-									<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"
-										><path d="M13 8H3.5M7 4.5 3.5 8 7 11.5" /></svg
+		<div
+			class="voices"
+			role="group"
+			aria-labelledby="home-voices"
+			onpointerenter={() => (held = true)}
+			onpointerleave={() => (held = false)}
+			onfocusin={() => (held = true)}
+			onfocusout={() => (held = false)}
+		>
+			<h3 class="voices-title" id="home-voices">{t('home.voices_heading')}</h3>
+			<ul class="deck">
+				{#each VOICES as voice, k (voice.quote)}
+					<li
+						class:featured={k === 0}
+						class:front={k === front}
+						class:shuffled
+						class:dragging={dragging && k === front}
+						inert={k !== front}
+						aria-hidden={k !== front}
+						style:--flung-x={k !== front ? `${flungFrom}px` : undefined}
+						style:--flung-r={k !== front ? `${flungFrom / 28}deg` : undefined}
+						style:--fling={flungFrom < 0 ? -1 : 1}
+						style:transform={k === front && dragging
+							? `translateX(${dragX}px) rotate(${dragX / 28}deg)`
+							: undefined}
+						onpointerdown={k === front ? grab : undefined}
+						onpointermove={drag}
+						onpointerup={drop}
+						onpointercancel={drop}
+					>
+						<figure>
+							<svg class="mark" viewBox="0 0 33 24" aria-hidden="true">
+								<path
+									d="M0 24V14C0 6 4.5 1.5 12 0l1.5 3C9 4.5 7 7.5 7 12h6v12H0Zm19 0V14c0-8 4.5-12.5 12-14l1.5 3C28 4.5 26 7.5 26 12h6v12H19Z"
+								/>
+							</svg>
+							<blockquote><p>{t(voice.quote)}</p></blockquote>
+							<figcaption>
+								<span class="avatar" aria-hidden="true">
+									<svg viewBox="0 0 24 24"
+										><circle cx="12" cy="8.5" r="4" /><path
+											d="M4.5 20.5c.8-3.9 3.8-6 7.5-6s6.7 2.1 7.5 6"
+										/></svg
 									>
-									{t('feedback.here')}
 								</span>
-							{/if}
-						</li>
-					{/each}
-					<li class="stops">{t('home.fb_stops', { state: 'q0' })}</li>
-				</ol>
-				<p class="ask">{t('feedback.guide_end', { string: '1010', states: 'q0' })}</p>
+								<span class="who">
+									<span class="name">{t(voice.name)}</span>
+									<span class="role">{t(voice.role)}</span>
+								</span>
+							</figcaption>
+						</figure>
+					</li>
+				{/each}
+			</ul>
+			<div class="deck-controls">
+				{#each VOICES as voice, k (voice.quote)}
+					<button
+						type="button"
+						class="dot"
+						aria-label={t('home.voices_show', { name: t(voice.name) })}
+						aria-pressed={k === front}
+						onclick={() => showVoice(k)}
+					></button>
+				{/each}
 			</div>
-		</article>
-		<p class="fb-note">{t('home.fb_note')}</p>
+		</div>
 	</section>
 
 	<section class="wrap proof" aria-labelledby="home-proof">
@@ -680,6 +822,8 @@
 	 * TYPE    Space Grotesk for display, Inter for reading, IBM Plex Mono for notation only
 	 */
 	.home {
+		/* The testimonial card slides past the right edge on its turn; no sideways scroll. */
+		overflow-x: clip;
 		font-family: var(--font-body);
 		font-size: var(--text-md);
 		line-height: var(--leading-normal);
@@ -885,9 +1029,7 @@
 	.caption a:hover {
 		text-decoration-thickness: 2px;
 	}
-	.caption svg,
-	.here-mark svg,
-	.fb-valid svg {
+	.caption svg {
 		fill: none;
 		stroke: currentColor;
 		stroke-width: 1.6;
@@ -990,7 +1132,7 @@
 		fill: var(--color-accent);
 	}
 	.label,
-	.name,
+	text.name,
 	.start-label {
 		text-anchor: middle;
 		dominant-baseline: central;
@@ -1028,7 +1170,7 @@
 		stroke: var(--color-neutral-ink);
 		stroke-width: 1.5;
 	}
-	.name {
+	text.name {
 		font-family: var(--font-body);
 		font-size: var(--text-md);
 		font-weight: var(--weight-strong);
@@ -1328,169 +1470,452 @@
 		outline: var(--focus-ring-width) solid var(--color-stage-caption);
 		outline-offset: var(--focus-ring-offset);
 	}
+	/* A phone keeps the five strings on one row: ε alone on a second row reads as a stray button. */
+	@media (max-width: 30rem) {
+		.presets {
+			gap: var(--space-1-5);
+		}
+		.chip {
+			padding: 0 var(--space-3);
+		}
+	}
 
-	.ops {
+	/* Features: two lanes of quiet cards (they are not links) sliding from right to left. */
+	.features {
+		--lane-gap: var(--space-3);
 		display: grid;
-		justify-items: center;
-		gap: var(--space-3);
+		gap: var(--space-4);
 		padding-top: var(--space-8);
 	}
-	.ops p {
+	.features-head {
+		display: flex;
+		justify-content: center;
+		align-items: center;
+		gap: var(--space-2);
+	}
+	.features-head p {
 		margin: 0;
 		font-size: var(--text-base);
 		color: var(--color-muted);
 	}
-	/* What the Sandbox converts: quiet cards (they are not links), each with its notation. */
-	.ops ul {
+	.features-toggle {
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr));
-		gap: var(--space-3);
-		width: 100%;
-		margin: 0;
+		place-items: center;
+		width: var(--target-min);
+		height: var(--target-min);
+		margin-block: calc((var(--text-base) * var(--leading-normal) - var(--target-min)) / 2);
 		padding: 0;
+		border: 0;
+		border-radius: var(--radius-pill);
+		background: transparent;
+		color: var(--color-muted);
+		cursor: pointer;
+		transition:
+			background var(--duration-base) var(--ease-standard),
+			color var(--duration-base) var(--ease-standard);
+	}
+	.features-toggle:hover {
+		background: var(--color-neutral-tint);
+		color: var(--color-ink);
+	}
+	.features-toggle svg {
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 1.8;
+		stroke-linecap: round;
+	}
+	.features-toggle .fill {
+		fill: currentColor;
+		stroke-linejoin: round;
+	}
+
+	/* The two ends fade into the page, so a card arrives and leaves instead of being cut. A mask reads
+	   only the alpha of its colors: any opaque token keeps the middle fully shown. */
+	.marquee {
+		display: grid;
+		gap: var(--lane-gap);
+		mask-image: linear-gradient(
+			to right,
+			transparent,
+			var(--color-ink) clamp(var(--space-8), 9%, var(--space-16)),
+			var(--color-ink) calc(100% - clamp(var(--space-8), 9%, var(--space-16))),
+			transparent
+		);
+	}
+	.lane {
+		overflow: hidden;
+		/* room for the lift and the shadow of a hovered card */
+		padding-block: var(--space-1-5) var(--space-3);
+		margin-block: calc(-1 * var(--space-1-5)) calc(-1 * var(--space-3));
+	}
+	.track {
+		display: flex;
+		width: max-content;
+		animation: features-slide var(--lane-duration) linear var(--lane-delay) infinite;
+		will-change: transform;
+	}
+	.marquee:hover .track,
+	.marquee:focus-within .track,
+	.marquee.paused .track {
+		animation-play-state: paused;
+	}
+	/* Each copy ends with a gap of its own, so half the track is one whole copy: no seam. */
+	@keyframes features-slide {
+		to {
+			transform: translateX(-50%);
+		}
+	}
+	.track ul {
+		display: flex;
+		gap: var(--lane-gap);
+		margin: 0;
+		padding: 0 var(--lane-gap) 0 0;
 		list-style: none;
-		font: 500 var(--text-base) var(--font-display);
+	}
+
+	.feature {
+		--tone-tint: var(--color-accent-tint);
+		--tone-ink: var(--color-accent-ink);
+		--tone-line: var(--color-accent);
+		position: relative;
+		isolation: isolate;
+		display: flex;
+		align-items: center;
+		gap: var(--space-3);
+		padding: var(--space-2) var(--space-5) var(--space-2) var(--space-2);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-2xl);
+		background: var(--color-surface);
+		white-space: nowrap;
+		overflow: hidden;
+		transition:
+			transform var(--duration-base) var(--ease-standard),
+			border-color var(--duration-base) var(--ease-standard),
+			box-shadow var(--duration-base) var(--ease-standard);
+	}
+	.feature.tone-grammar {
+		--tone-tint: var(--color-stage-ice);
+		--tone-ink: var(--color-stage-deep);
+		--tone-line: var(--color-stage);
+	}
+	.feature.tone-machine {
+		--tone-tint: var(--color-stage-haze);
+		--tone-ink: var(--color-bar);
+		--tone-line: var(--color-stage-ember);
+	}
+	.feature.tone-tool {
+		--tone-tint: var(--color-neutral-tint);
+		--tone-ink: var(--color-neutral-ink);
+		--tone-line: var(--color-border-strong);
+	}
+	/* The light that follows the pointer over a card. */
+	.feature::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		background: radial-gradient(
+			10rem circle at var(--spot-x, 50%) var(--spot-y, 50%),
+			color-mix(in srgb, var(--tone-tint) 85%, transparent),
+			transparent 70%
+		);
+		opacity: 0;
+		transition: opacity var(--duration-base) var(--ease-standard);
+	}
+	.feature:hover {
+		transform: translateY(-2px);
+		border-color: color-mix(in srgb, var(--tone-line) 45%, var(--color-border));
+		box-shadow: var(--shadow-popover);
+	}
+	.feature:hover::before {
+		opacity: 1;
+	}
+	.glyph {
+		display: grid;
+		place-items: center;
+		min-width: 2.75rem;
+		height: 2.25rem;
+		padding: 0 var(--space-2);
+		border-radius: var(--radius-xl);
+		background: var(--tone-tint);
+		box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone-line) 18%, transparent);
+		font: var(--text-sm) var(--font-notation);
+		color: var(--tone-ink);
+		transition: transform var(--duration-base) var(--ease-standard);
+	}
+	.feature:hover .glyph {
+		transform: scale(1.06);
+	}
+	.feature .name {
+		font: 500 var(--text-md) var(--font-display);
+		letter-spacing: -0.01em;
 		color: var(--color-neutral-ink);
 	}
-	.ops li {
-		display: flex;
-		flex-direction: column;
-		gap: var(--space-1);
-		padding: var(--space-3) var(--space-4);
-		border: 1px solid var(--color-border);
-		border-radius: var(--radius-xl);
-		background: var(--color-surface);
-	}
-	.ops .math {
-		font: var(--text-sm) var(--font-notation);
-		color: var(--color-accent-ink);
+
+	/* Without motion the lanes stand still and wrap: every feature stays in view, once. */
+	@media (prefers-reduced-motion: reduce) {
+		.features-toggle {
+			display: none;
+		}
+		.marquee {
+			mask-image: none;
+		}
+		.track {
+			width: auto;
+			animation: none;
+		}
+		.track ul {
+			flex-wrap: wrap;
+			justify-content: center;
+			padding: 0;
+		}
+		.track ul[aria-hidden] {
+			display: none;
+		}
 	}
 
 	/* Why (below the fold: defer initial layout/paint per modern-web-guidance) */
 	.why {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		align-items: center;
+		gap: var(--space-10) clamp(var(--space-10), 6vw, 5rem);
 		padding: clamp(var(--space-16), 9vw, 7rem) 0 var(--space-10);
 		content-visibility: auto;
 		contain-intrinsic-size: auto none auto 760px;
 	}
 	.statement {
-		max-width: 21em;
-		margin: 0 auto;
-		font: 500 clamp(1.75rem, 3.9vw, 2.75rem) / 1.18 var(--font-display);
+		margin: 0;
+		font: 500 clamp(1.75rem, 3.4vw, 2.625rem) / 1.18 var(--font-display);
 		letter-spacing: -0.02em;
-		text-align: center;
 		text-wrap: balance;
 	}
 	.statement span {
 		color: var(--color-quiet);
 	}
 
-	/* The proof of the statement: the feedback that a student really gets, as the tab Umpan balik shows it. */
-	.feedback {
+	/* The proof of the statement, from students: a deck of two cards, one in front of the other. */
+	.voices {
 		display: flex;
 		flex-direction: column;
 		gap: var(--space-4);
-		max-width: 40rem;
-		margin: var(--space-10) auto 0;
-		padding: var(--space-6);
+		min-width: 0;
+	}
+	.voices-title {
+		margin: 0 0 var(--space-2);
+		font: 600 clamp(var(--text-lg), 2.1vw, 1.625rem) / 1.2 var(--font-display);
+		letter-spacing: -0.015em;
+	}
+	/* Both cards sit in one grid cell, so the deck is as tall as the taller card. The padding leaves
+	   room for the card behind, which peeks out at the top right. */
+	.deck {
+		display: grid;
+		margin: 0;
+		padding: var(--deck-peek) var(--deck-peek) 0 0;
+		list-style: none;
+		touch-action: pan-y; /* a sideways drag turns the card; an up-and-down one still scrolls */
+		user-select: none;
+		--deck-peek: 1.25rem;
+		--deck-back: translate(var(--deck-peek), calc(-1 * var(--deck-peek))) scale(0.94);
+	}
+	.deck li {
+		display: flex;
+		grid-area: 1 / 1;
+		z-index: 1;
+		opacity: 0.55;
+		transform: var(--deck-back);
+		transform-origin: 100% 0;
+	}
+	.deck li.front {
+		z-index: 2;
+		opacity: 1;
+		transform: none;
+		cursor: grab;
+		transition: transform 320ms var(--ease-standard); /* a short drag springs back */
+	}
+	.deck li.front.dragging {
+		cursor: grabbing;
+		animation: none;
+		transition: none;
+	}
+	/* A turn: the front card slides out to the side, then tucks in behind; the other one comes forward.
+	   z-index steps in the middle of the slide, so the leaving card stays on top until it is clear. */
+	.deck li.shuffled {
+		animation: voice-to-back 760ms var(--ease-standard);
+	}
+	.deck li.front.shuffled {
+		animation-name: voice-to-front;
+	}
+	@keyframes voice-to-back {
+		0% {
+			z-index: 3;
+			opacity: 1;
+			transform: translateX(var(--flung-x, 0px)) rotate(var(--flung-r, 0deg));
+		}
+		45% {
+			z-index: 3;
+			opacity: 1;
+			/* out to the side it was dragged to (the right, on a timed turn) */
+			transform: translate(calc(var(--fling) * 42%), 6%) rotate(calc(var(--fling) * 5deg));
+		}
+		55% {
+			z-index: 1;
+		}
+		100% {
+			z-index: 1;
+			opacity: 0.55;
+			transform: var(--deck-back);
+		}
+	}
+	@keyframes voice-to-front {
+		0%,
+		30% {
+			opacity: 0.55;
+			transform: var(--deck-back);
+		}
+		100% {
+			opacity: 1;
+			transform: none;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.deck li.shuffled,
+		.deck li.front.shuffled {
+			animation: none;
+		}
+	}
+	.voices figure {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		gap: var(--space-5);
+		margin: 0;
+		padding: var(--space-8);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-2xl);
 		background: var(--color-surface);
 		box-shadow: var(--shadow-feedback);
-		font-size: var(--text-base);
 	}
-	.feedback p,
-	.feedback h3,
-	.feedback ol {
+	.voices .mark {
+		flex: none;
+		width: 2rem;
+		height: 1.5rem;
+		fill: var(--color-accent);
+	}
+	.voices blockquote {
+		flex: 1;
 		margin: 0;
 	}
-	.feedback h3 {
-		font-size: var(--text-sm);
-		font-weight: var(--weight-strong);
+	.voices blockquote p {
+		margin: 0;
+		/* The short quote is set large so that it holds its card; the long one is smaller. */
+		font: 500 clamp(1.375rem, 2.5vw, 1.875rem) / 1.3 var(--font-display);
+		letter-spacing: -0.015em;
+		text-wrap: pretty;
 	}
-	.fb-question {
-		color: var(--color-muted);
-		font-size: var(--text-sm);
-	}
-	.fb-valid {
+	.voices figcaption {
 		display: flex;
 		align-items: center;
-		gap: var(--space-2);
-		color: var(--color-success-ink);
-	}
-	.fb-verdict {
-		padding: var(--space-3) var(--space-4);
-		border-radius: var(--radius-lg);
-		background: var(--color-warning-tint);
-		color: var(--color-warning-ink);
-		font-weight: var(--weight-strong);
-	}
-	.fb-lists {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
-		gap: var(--space-4);
-	}
-	.fb-lists > div {
-		display: flex;
-		flex-direction: column;
-		gap: var(--space-2);
-	}
-	.fb-lists p {
-		color: var(--color-muted);
-	}
-	.fb-chips {
-		display: flex;
-		flex-wrap: wrap;
-		gap: var(--space-1-5);
-	}
-	.fb-chips code {
-		padding: 2px var(--space-2);
-		border-radius: var(--radius-sm);
-		background: var(--color-neutral-tint);
-		color: var(--color-neutral-ink);
-		font: var(--text-sm) var(--font-notation);
-	}
-	.fb-computation {
-		display: flex;
-		flex-direction: column;
-		gap: var(--space-2);
-		padding-top: var(--space-4);
+		gap: var(--space-3);
+		padding-top: var(--space-5);
 		border-top: 1px solid var(--color-border);
 	}
-	.fb-computation ol {
-		padding: 0;
-		list-style: none;
-		font: var(--text-sm) / 1.9 var(--font-notation);
-		color: var(--color-muted);
-	}
-	.fb-computation li {
-		display: flex;
-		gap: var(--space-3);
-	}
-	.fb-computation .here {
-		color: var(--color-warning-ink);
-		font-weight: 500;
-	}
-	.here-mark {
-		display: inline-flex;
-		align-items: center;
-		gap: var(--space-1);
-		font-family: var(--font-body);
-	}
-	.fb-computation .stops {
-		font-family: var(--font-body);
-	}
-	.ask {
-		padding: var(--space-3) var(--space-4);
-		border-left: 3px solid var(--color-accent);
+	.avatar {
+		display: grid;
+		flex: none;
+		place-items: center;
+		width: 2.75rem;
+		height: 2.75rem;
+		border-radius: 50%;
 		background: var(--color-accent-tint);
 		color: var(--color-accent-ink);
 	}
-	.fb-note {
-		max-width: 40rem;
-		margin: var(--space-3) auto 0;
+	.avatar svg {
+		width: 1.375rem;
+		height: 1.375rem;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 1.7;
+		stroke-linecap: round;
+	}
+	.who {
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+		min-width: 0;
+	}
+	.who .name {
+		font-weight: var(--weight-strong);
+	}
+	.who .role {
 		color: var(--color-muted);
 		font-size: var(--text-sm);
-		text-align: center;
+	}
+	/* The featured quote is set in ink, the black of the buttons, with a faint light at its corner. */
+	.voices .featured figure {
+		border-color: transparent;
+		background:
+			radial-gradient(70% 90% at 100% 0%, var(--color-neutral-ink) 0%, transparent 70%),
+			var(--color-ink);
+		box-shadow: var(--shadow-stage-card);
+		color: var(--color-on-ink);
+	}
+	.voices .featured .mark {
+		width: 2.75rem;
+		height: 2rem;
+		fill: var(--color-stage-glow);
+	}
+	.voices .featured blockquote p {
+		font-size: clamp(var(--text-lg), 1.75vw, var(--text-xl));
+		line-height: 1.38;
+	}
+	.voices .featured figcaption {
+		border-top-color: var(--color-neutral-ink);
+	}
+	.voices .featured .avatar {
+		background: var(--color-neutral-ink);
+		color: var(--color-on-ink);
+	}
+	.voices .featured .role {
+		color: var(--color-neutral-tint);
+	}
+	/* Which card is in front: two small dots under the deck, each on a target of full size. */
+	.deck-controls {
+		display: flex;
+		justify-content: center;
+	}
+	.dot {
+		display: grid;
+		place-items: center;
+		min-width: var(--target-min);
+		min-height: var(--target-min);
+		padding: 0;
+		border: 0;
+		border-radius: var(--radius-pill);
+		background: transparent;
+		cursor: pointer;
+	}
+	.dot::before {
+		content: '';
+		width: 0.5rem;
+		height: 0.5rem;
+		border-radius: var(--radius-pill);
+		background: var(--color-border-strong);
+		transition:
+			width var(--duration-base) var(--ease-standard),
+			background var(--duration-base) var(--ease-standard);
+	}
+	.dot[aria-pressed='true']::before {
+		width: 1.5rem;
+		background: var(--color-ink);
+	}
+	@media (max-width: 52rem) {
+		.why {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.voices figure {
+			padding: var(--space-6);
+		}
 	}
 
 	/* What a student gets: four plain facts. */
@@ -1582,9 +2007,11 @@
 		.stage {
 			border-radius: 1.25rem;
 		}
-		.ops ul {
-			gap: var(--space-2) var(--space-6);
-			font-size: var(--text-md);
+		.features {
+			--lane-gap: var(--space-2);
+		}
+		.feature .name {
+			font-size: var(--text-base);
 		}
 		.bar {
 			flex-wrap: wrap;

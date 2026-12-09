@@ -61,16 +61,15 @@
 </div>
 
 <style>
+	/* Each group is a segmented control: one track, the chosen option raised on it. The label sits at
+	   the left of its track, or above it where the space is narrow (the sheet on a phone). */
 	.groups {
 		display: flex;
 		flex-direction: column;
 		gap: var(--space-3);
+		container-type: inline-size;
 	}
 	fieldset {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: var(--space-2) var(--space-3);
 		margin: 0;
 		padding: 0;
 		border: 0;
@@ -78,15 +77,22 @@
 	}
 	legend {
 		float: left;
-		min-width: 4.5rem;
+		width: 6.5rem;
 		padding: 0;
-		color: var(--color-muted);
+		/* one line, centred on the track: the option (44 px) and the two edges of the track */
+		line-height: calc(var(--target-min) + 6px);
+		color: var(--color-ink);
 		font-size: var(--text-sm);
+		font-weight: var(--weight-strong);
 	}
 	.chips {
-		display: flex;
+		display: inline-flex;
 		flex-wrap: wrap;
-		gap: var(--space-2);
+		gap: 2px;
+		max-width: calc(100% - 6.5rem);
+		padding: 3px;
+		border-radius: var(--radius-xl);
+		background: var(--color-neutral-tint);
 	}
 	.chip {
 		position: relative;
@@ -104,22 +110,54 @@
 	.chip span {
 		display: inline-flex;
 		align-items: center;
+		justify-content: center;
+		min-width: var(--target-min);
 		min-height: var(--target-min);
 		padding: 0 var(--space-4);
-		border: 1px solid var(--color-border-strong);
-		border-radius: var(--radius-pill);
-		background: var(--color-surface);
-		color: var(--color-ink);
+		border-radius: var(--radius-lg);
+		color: var(--color-neutral-ink);
 		font-size: var(--text-base);
+		transition:
+			background var(--duration-fast) var(--ease-standard),
+			color var(--duration-fast) var(--ease-standard);
+	}
+	.chip:hover input:not(:checked) + span {
+		color: var(--color-ink);
+		background: var(--color-surface);
 	}
 	.chip input:checked + span {
-		border-color: var(--color-accent);
-		background: var(--color-accent-tint);
-		color: var(--color-accent-ink);
+		background: var(--color-surface);
+		color: var(--color-ink);
 		font-weight: var(--weight-strong);
+		box-shadow: 0 0 0 1px var(--color-border);
 	}
 	.chip input:focus-visible + span {
 		outline: var(--focus-ring-width) solid var(--focus-ring-color);
 		outline-offset: var(--focus-ring-offset);
+	}
+	@container (max-width: 34rem) {
+		legend {
+			float: none;
+			width: auto;
+			margin-bottom: var(--space-2);
+			line-height: var(--leading-tight);
+		}
+		/* A track that wraps looks broken: in a narrow place the options are pills that wrap. */
+		.chips {
+			gap: var(--space-2);
+			max-width: 100%;
+			padding: 0;
+			background: none;
+		}
+		.chip span {
+			border: 1px solid var(--color-border-strong);
+			border-radius: var(--radius-pill);
+		}
+		.chip input:checked + span {
+			border-color: var(--color-ink);
+			background: var(--color-ink);
+			color: var(--color-on-ink);
+			box-shadow: none;
+		}
 	}
 </style>
