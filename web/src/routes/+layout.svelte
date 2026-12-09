@@ -1,10 +1,12 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { afterNavigate } from '$app/navigation';
 	import { page } from '$app/state';
 	import '#lib/styles/base.css';
 	import SiteHeader from '#lib/components/SiteHeader.svelte';
 	import SiteFooter from '#lib/components/SiteFooter.svelte';
-	import { loadLocale, t } from '#lib/i18n/index.svelte.ts';
+	import { capturePageview } from '#lib/analytics/posthog.ts';
+	import { getLocale, loadLocale, t } from '#lib/i18n/index.svelte.ts';
 
 	let { children } = $props();
 
@@ -12,7 +14,28 @@
 	const app = $derived(page.route.id === '/sandbox' || page.route.id === '/soal/[id]');
 
 	// The pages are prerendered in Indonesian; this applies the language the user saved.
-	onMount(loadLocale);
+	// Register the offline service worker after `load` + idle so precaching never competes with LCP.
+	onMount(() => {
+		loadLocale();
+		if (import.meta.env.DEV || !('serviceWorker' in navigator)) return;
+		const register = () => {
+			void navigator.serviceWorker.register('/service-worker.js').catch(() => undefined);
+		};
+		const schedule = () => {
+			setTimeout(register, 3000);
+		};
+		if (document.readyState === 'complete') {
+			schedule();
+		} else {
+			window.addEventListener('load', schedule, { once: true });
+		}
+	});
+
+	afterNavigate(({ to }) => {
+		if (to?.url.pathname) {
+			capturePageview(to.url.pathname, getLocale());
+		}
+	});
 </script>
 
 <a class="skip" href="#main">{t('nav.skip')}</a>

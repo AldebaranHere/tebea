@@ -72,7 +72,7 @@ test('a link that is cut says so, and changes nothing', async ({ page }) => {
 	await expect.poll(async () => (await records(page)).length).toBe(1);
 	await page.goto('/sandbox#m1=abcde');
 	await page.locator('.editor[data-ready]').waitFor();
-	await expect(page.locator('.notice')).toContainText('bukan mesin Tebea yang utuh');
+	await expect(page.locator('.notice')).toContainText('bukan mesin TEBEA yang utuh');
 	expect(await records(page)).toHaveLength(1);
 });
 

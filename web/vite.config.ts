@@ -28,6 +28,8 @@ export default defineConfig({
 	plugins: [
 		sveltekit({
 			adapter: adapter({ strict: true }),
+			// Register after window load in +layout.svelte so precaching never competes with LCP.
+			serviceWorker: { register: false },
 			// Prerendered pages get this as a <meta> tag, with a hash for SvelteKit's one inline script.
 			// Directives that only work as headers (frame-ancestors) live in static/_headers.
 			csp: {

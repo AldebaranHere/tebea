@@ -178,7 +178,7 @@ test('a link that is cut says so, and the machine of the student is not touched'
 	const link = await linkOf(page);
 	await page.goto(link.slice(0, link.length - 40));
 	await page.locator('.editor[data-ready]').waitFor();
-	await expect(note(page)).toContainText('Tautan ini bukan mesin Tebea yang utuh');
+	await expect(note(page)).toContainText('Tautan ini bukan mesin TEBEA yang utuh');
 	await expect(state(page, 'q0')).toBeVisible();
 	const all = await records(page);
 	expect(all).toHaveLength(1);
@@ -197,7 +197,7 @@ test('links of nonsense and of another kind are refused calmly', async ({ page }
 	]) {
 		await page.goto(`/sandbox#${fragment}`);
 		await page.locator('.editor[data-ready]').waitFor();
-		await expect(note(page), fragment).toContainText(/bukan mesin Tebea|tidak valid/);
+		await expect(note(page), fragment).toContainText(/bukan mesin TEBEA|tidak valid/);
 	}
 });
 
@@ -214,7 +214,7 @@ test('a link of a newer version is refused with the words for it', async ({ page
 	const doc = { schemaVersion: 2, title: 'Nanti' };
 	await page.goto(`/sandbox#m1=${base64url(deflateRawSync(Buffer.from(JSON.stringify(doc))))}`);
 	await page.locator('.editor[data-ready]').waitFor();
-	await expect(note(page)).toContainText('Tebea versi yang lebih baru');
+	await expect(note(page)).toContainText('TEBEA versi yang lebih baru');
 });
 
 test('a link of a big machine warns that a chat may cut it, and still opens', async ({
