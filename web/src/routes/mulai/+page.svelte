@@ -143,8 +143,11 @@
 		list?.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' });
 	}
 
-	const text = (value: { id: string; en?: string }) => value[locale] ?? value.id;
 	const index = (i: number) => String(i + 1).padStart(2, '0');
+	// Not words to translate: the host in a card's address bar (as on the home page), and the name of
+	// the start state in the header, in the notation of the course.
+	const HOST = 'tebea';
+	const START_STATE = 'q₀';
 </script>
 
 <svelte:head>
@@ -181,7 +184,7 @@
 				<path class="wire" d="M0 20h16" />
 				<path class="tip" d="M14 15.5 20 20l-6 4.5z" />
 				<circle cx="36" cy="20" r="14" />
-				<text x="36" y="20">q₀</text>
+				<text x="36" y="20">{START_STATE}</text>
 			</svg>
 			<h1 class="sr-only">{t('start.question')}</h1>
 		</div>
@@ -205,7 +208,7 @@
 					<span class="window" aria-hidden="true">
 						<span class="bar">
 							<span class="dots"><i></i><i></i><i></i></span>
-							<span class="url">tebea{item.route}</span>
+							<span class="url">{HOST}{item.route}</span>
 						</span>
 						<span class="picture">
 							{#if item.id === 'sandbox'}

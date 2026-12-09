@@ -30,6 +30,15 @@ export default defineConfig({
 			adapter: adapter({ strict: true }),
 			// Register after window load in +layout.svelte so precaching never competes with LCP.
 			serviceWorker: { register: false },
+			prerender: {
+				// A guide's "Buka di editor" link for a machine drawn in the guide is a share link,
+				// `/sandbox#m1u=...` (src/lib/share/link.ts): the fragment holds the machine, it is not the
+				// id of an element. Any other missing id is still an error.
+				handleMissingId: ({ path, id, message }) => {
+					if (path === '/sandbox' && /^m1u?=/.test(id)) return;
+					throw new Error(message);
+				}
+			},
 			// Prerendered pages get this as a <meta> tag, with a hash for SvelteKit's one inline script.
 			// Directives that only work as headers (frame-ancestors) live in static/_headers.
 			csp: {
