@@ -1,0 +1,137 @@
+# yaml-language-server: $schema=./schema.json
+#
+# From HW04, Teori Bahasa dan Automata, Fasilkom UI 2026 (its deadline has
+# passed), imported with the approval of the team lead (ADR 0075). The solution was built and
+# checked against a brute-force definition of the language by a generator script.
+
+schemaVersion: 1
+id: beda-simetris-regex-03-dan-04
+
+title:
+  id: "Beda simetris regex 3 dan 4"
+  en: "Symmetric difference of regex 3 and 4"
+
+statement:
+  id: |-
+    Misalkan `L1 = L((bac(a ∪ cb) ∪ c*ab)*)` dan `L2 = L((bac(a ∪ cb) ∪ c*ba)*)`. Buat NDFSM atas alfabet `Σ = {a, b, c}` yang menerima `L1 ⊖ L2`, beda simetris kedua bahasa itu: `L1 ⊖ L2 = (L1 − L2) ∪ (L2 − L1)`.
+  en: |-
+    Let `L1 = L((bac(a ∪ cb) ∪ c*ab)*)` and `L2 = L((bac(a ∪ cb) ∪ c*ba)*)`. Build an NDFSM over `Σ = {a, b, c}` that accepts `L1 ⊖ L2`, the symmetric difference of the two languages: `L1 ⊖ L2 = (L1 − L2) ∪ (L2 − L1)`.
+
+type: build-ndfsm
+alphabet: [a, b, c]
+
+difficulty: 3
+week: 8
+pattern: beda-simetris
+
+hints:
+  - id: "Bangun dulu mesin `M1` untuk `L1` dan `M2` untuk `L2`."
+    en: "First build a machine `M1` for `L1` and `M2` for `L2`."
+  - id: "Dari DFSM lengkap keduanya, mesin produk dapat menerima `L1 − L2` dan `L2 − L1`."
+    en: "From complete DFSMs of both, a product machine can accept `L1 − L2` and `L2 − L1`."
+  - id: "Sebuah string diterima jika tepat satu dari `M1` dan `M2` menerimanya."
+    en: "A string is accepted when exactly one of `M1` and `M2` accepts it."
+
+examples:
+  accept: ["ab", "ba", "cab", "abcab", "ccabcab", "ccbabaca"]
+  reject: ["", "a", "b", "aaaaa", "bccbaabc", "acacbcabc"]
+
+solution:
+  start: q0
+  accepting: [q5, q6, q12, q14, q21, q22, q23, q24]
+  states:
+    [
+      q0,
+      q1,
+      q2,
+      q3,
+      q4,
+      q5,
+      q6,
+      q7,
+      q8,
+      q9,
+      q10,
+      q11,
+      q12,
+      q13,
+      q14,
+      q15,
+      q16,
+      q17,
+      q18,
+      q19,
+      q20,
+      q21,
+      q22,
+      q23,
+      q24,
+    ]
+  transitions:
+    - q0 a q1
+    - q0 b q2
+    - q0 c q3
+    - q1 a,c q4
+    - q1 b q5
+    - q2 a q6
+    - q2 b,c q4
+    - q3 a q1
+    - q3 b q7
+    - q3 c q3
+    - q4 a,b,c q4
+    - q5 a q1
+    - q5 b q8
+    - q5 c q9
+    - q6 a q4
+    - q6 b q10
+    - q6 c q11
+    - q7 a q12
+    - q7 b,c q4
+    - q8 a q13
+    - q8 b,c q4
+    - q9 a q1
+    - q9 b q4
+    - q9 c q9
+    - q10 a q14
+    - q10 b,c q4
+    - q11 a q0
+    - q11 b q7
+    - q11 c q15
+    - q12 a q4
+    - q12 b q10
+    - q12 c q16
+    - q13 a,b q4
+    - q13 c q17
+    - q14 a q4
+    - q14 b q10
+    - q14 c q18
+    - q15 a q4
+    - q15 b q19
+    - q15 c q16
+    - q16 a q4
+    - q16 b q7
+    - q16 c q16
+    - q17 a q5
+    - q17 b q4
+    - q17 c q1
+    - q18 a q12
+    - q18 b q7
+    - q18 c q20
+    - q19 a q21
+    - q19 b q2
+    - q19 c q3
+    - q20 a q4
+    - q20 b q22
+    - q20 c q16
+    - q21 a q4
+    - q21 b q23
+    - q21 c q16
+    - q22 a q12
+    - q22 b q10
+    - q22 c q16
+    - q23 a q24
+    - q23 b q8
+    - q23 c q9
+    - q24 a q4
+    - q24 b q23
+    - q24 c q18

@@ -1,7 +1,7 @@
 // Logic for the Turing machine edge label form (popover on laptop, sheet on phone).
 // Mirrors `pda-label.ts`: turns form rows into `TmCommand[]` for `commitEdge`.
 import type { MessageKey } from '#lib/i18n/id.ts';
-import { hasMessage } from '#lib/i18n/translate.ts';
+import { hasMessage } from '#lib/i18n/core.ts';
 import { checkNewSymbol } from './document.ts';
 import type { Refusal } from './interaction/editor.ts';
 import type { MenuAction } from './interaction/menu.ts';

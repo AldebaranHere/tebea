@@ -3,7 +3,15 @@
 	let { name }: { name: 'select' | 'state' | 'transition' | 'delete' | 'undo' | 'redo' } = $props();
 </script>
 
-<svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+<svg
+	width="20"
+	height="20"
+	viewBox="0 0 24 24"
+	fill="none"
+	stroke="currentColor"
+	stroke-width="1.8"
+	aria-hidden="true"
+>
 	{#if name === 'select'}
 		<path d="M5 3l14 8-6 2-2 6z" stroke-linejoin="round" />
 	{:else if name === 'state'}
@@ -21,10 +29,3 @@
 		<path d="M20 12H10a6 6 0 000 12" stroke-linecap="round" />
 	{/if}
 </svg>
-
-<style>
-	svg {
-		stroke: currentColor;
-		stroke-width: 1.8;
-	}
-</style>

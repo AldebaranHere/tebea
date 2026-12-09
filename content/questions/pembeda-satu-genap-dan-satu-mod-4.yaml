@@ -1,0 +1,81 @@
+# yaml-language-server: $schema=./schema.json
+#
+# Written for Tebea. The solution (and any machine in the statement) was checked against a
+# brute-force definition of the language by a generator script.
+
+schemaVersion: 1
+id: pembeda-satu-genap-dan-satu-mod-4
+
+title:
+  id: "String pembeda: jumlah 1 genap dan kelipatan 4"
+  en: "Telling machines apart: even number of 1, multiple of 4"
+
+statement:
+  id: |-
+    Mesin `M1` punya state `q0` sampai `q1`, start state `q0`, dan accepting state `q0`. Fungsi transisinya:
+
+    `q0`: `0` → `q0`, `1` → `q1`
+
+    `q1`: `0` → `q1`, `1` → `q0`
+
+    Mesin `M2` punya state `q0` sampai `q3`, start state `q0`, dan accepting state `q0`. Fungsi transisinya:
+
+    `q0`: `0` → `q0`, `1` → `q1`
+
+    `q1`: `0` → `q1`, `1` → `q2`
+
+    `q2`: `0` → `q2`, `1` → `q3`
+
+    `q3`: `0` → `q3`, `1` → `q0`
+
+    `M1` dan `M2` tidak ekuivalen. Buat DFSM atas alfabet `Σ = {0, 1}` yang menerima tepat string yang membedakan keduanya: string yang diterima oleh tepat satu dari `M1` dan `M2`.
+  en: |-
+    Machine `M1` has the states `q0` to `q1`, the start state `q0`, and the accepting states `q0`. Its transition function:
+
+    `q0`: `0` → `q0`, `1` → `q1`
+
+    `q1`: `0` → `q1`, `1` → `q0`
+
+    Machine `M2` has the states `q0` to `q3`, the start state `q0`, and the accepting states `q0`. Its transition function:
+
+    `q0`: `0` → `q0`, `1` → `q1`
+
+    `q1`: `0` → `q1`, `1` → `q2`
+
+    `q2`: `0` → `q2`, `1` → `q3`
+
+    `q3`: `0` → `q3`, `1` → `q0`
+
+    `M1` and `M2` are not equivalent. Build a DFSM over `Σ = {0, 1}` that accepts exactly the strings that tell them apart: the strings accepted by exactly one of `M1` and `M2`.
+
+type: build-dfsm
+alphabet: [0, 1]
+
+difficulty: 3
+week: 4
+pattern: uji-ekuivalensi
+
+hints:
+  - id: "Dua mesin ekuivalen jika tidak ada string yang diterima oleh tepat satu dari keduanya."
+    en: "Two machines are equivalent when no string is accepted by exactly one of them."
+  - id: "Pakai mesin produk: setiap state adalah pasangan state `(M1, M2)`."
+    en: "Use a product machine: each state is a pair of states `(M1, M2)`."
+  - id: "Sebuah pasangan menjadi accepting state jika tepat satu dari kedua state-nya accepting."
+    en: "A pair is accepting when exactly one of its two states is accepting."
+
+examples:
+  accept: ["11", "011", "101", "00011", "00001001", "000001010"]
+  reject: ["", "0", "1", "00000", "00011110", "000010000"]
+
+solution:
+  start: q0
+  accepting: [q2]
+  transitions:
+    - q0 0 q0
+    - q0 1 q1
+    - q1 0 q1
+    - q1 1 q2
+    - q2 0 q2
+    - q2 1 q3
+    - q3 0 q3
+    - q3 1 q0

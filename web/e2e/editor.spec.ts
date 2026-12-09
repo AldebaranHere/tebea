@@ -45,7 +45,10 @@ test('a state appears where the pointer clicked, also after the view was panned'
 }) => {
 	test.skip(isMobile, 'a mouse click');
 	await emptyCanvas(page);
-	await page.getByRole('button', { name: 'Tambah state' }).click();
+	await page
+		.getByRole('toolbar', { name: 'Alat editor' })
+		.getByRole('button', { name: 'Tambah state' })
+		.click();
 	const area = (await canvas(page).boundingBox())!;
 	// Pan the view with the wheel (the canvas has no native scroll).
 	await page.mouse.move(area.x + 20, area.y + 20);
@@ -66,7 +69,10 @@ test('build four states with the mouse, drag one, and undo the drag', async ({
 }) => {
 	test.skip(isMobile, 'a mouse');
 	await emptyCanvas(page);
-	await page.getByRole('button', { name: 'Tambah state' }).click();
+	await page
+		.getByRole('toolbar', { name: 'Alat editor' })
+		.getByRole('button', { name: 'Tambah state' })
+		.click();
 	const area = (await canvas(page).boundingBox())!;
 	for (const { dx, dy } of [
 		{ dx: 120, dy: 120 },
@@ -77,7 +83,10 @@ test('build four states with the mouse, drag one, and undo the drag', async ({
 		await page.mouse.click(area.x + dx, area.y + dy);
 	}
 	await expect(nodes(page)).toHaveCount(4);
-	await page.getByRole('button', { name: 'Pilih' }).click();
+	await page
+		.getByRole('toolbar', { name: 'Alat editor' })
+		.getByRole('button', { name: 'Pilih' })
+		.click();
 
 	const first = nodes(page).first();
 	const before = await center(first);
@@ -142,7 +151,10 @@ test('touch: the tools are at least 44 px and a tap adds a state', async ({ page
 		expect(box?.height, name).toBeGreaterThanOrEqual(44);
 		expect(box?.width, name).toBeGreaterThanOrEqual(44);
 	}
-	await page.getByRole('button', { name: 'Tambah state' }).click();
+	await page
+		.getByRole('toolbar', { name: 'Alat editor' })
+		.getByRole('button', { name: 'Tambah state' })
+		.click();
 	const area = (await canvas(page).boundingBox())!;
 	await page.touchscreen.tap(area.x + area.width / 2, area.y + area.height / 2);
 	await expect(nodes(page)).toHaveCount(1);

@@ -1,0 +1,77 @@
+# yaml-language-server: $schema=./schema.json
+#
+# Written for Tebea. The solution (and any machine in the statement) was checked against a
+# brute-force definition of the language by a generator script.
+
+schemaVersion: 1
+id: minimalisasi-memuat-bb
+
+title:
+  id: "Minimalisasi DFSM 3 (6 state)"
+  en: "Minimizing DFSM 3 (6 states)"
+
+statement:
+  id: |-
+    Mesin `M` punya state `q0` sampai `q5`, start state `q0`, dan accepting state `q3`, `q4`, `q5`. Fungsi transisinya:
+
+    `q0`: `a` → `q0`, `b` → `q2`
+
+    `q1`: `a` → `q0`, `b` → `q4`
+
+    `q2`: `a` → `q0`, `b` → `q3`
+
+    `q3`: `a` → `q3`, `b` → `q4`
+
+    `q4`: `a` → `q4`, `b` → `q3`
+
+    `q5`: `a` → `q0`, `b` → `q0`
+
+    Buat DFSM minimal yang ekuivalen dengan `M`: lengkap, dan tidak ada DFSM lain untuk bahasa yang sama dengan state lebih sedikit.
+  en: |-
+    Machine `M` has the states `q0` to `q5`, the start state `q0`, and the accepting states `q3`, `q4`, `q5`. Its transition function:
+
+    `q0`: `a` → `q0`, `b` → `q2`
+
+    `q1`: `a` → `q0`, `b` → `q4`
+
+    `q2`: `a` → `q0`, `b` → `q3`
+
+    `q3`: `a` → `q3`, `b` → `q4`
+
+    `q4`: `a` → `q4`, `b` → `q3`
+
+    `q5`: `a` → `q0`, `b` → `q0`
+
+    Build the minimal DFSM equivalent to `M`: complete, and with no other DFSM for the same language having fewer states.
+
+type: build-dfsm
+alphabet: [a, b]
+
+constraints:
+  minimal: true
+
+difficulty: 2
+week: 5
+pattern: minimalisasi
+
+hints:
+  - id: "Buang dulu state yang unreachable."
+    en: "First remove the unreachable states."
+  - id: "Mulai dari dua kelompok: accepting dan bukan accepting. Pisahkan kelompok yang state-nya pergi ke kelompok berbeda dengan simbol yang sama."
+    en: "Start from two groups: accepting and not accepting. Split a group whose states go to different groups on the same symbol."
+  - id: "Mesin minimalnya punya 3 state."
+    en: "The minimal machine has 3 states."
+
+examples:
+  accept: ["bb", "abb", "bba", "aaabb", "aabbbbaa", "aaabbabba"]
+  reject: ["", "a", "b", "aaaaa", "ababaab", "baaaabab"]
+
+solution:
+  start: q0
+  accepting: [q2]
+  transitions:
+    - q0 a q0
+    - q0 b q1
+    - q1 a q0
+    - q1 b q2
+    - q2 a,b q2

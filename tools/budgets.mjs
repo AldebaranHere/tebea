@@ -29,8 +29,8 @@ const LIST = {
 // One row per audited route. The home page uses the sandbox budget. The other pages are
 // placeholders until S4 (sandbox), Q3 (soal) and G1 (panduan); their budgets are the real ones.
 export const ROUTES = [
-	{ path: '/', scores: SANDBOX },
-	// Owner approved 3200 ms LCP ceiling for /sandbox on 2026-12-09.
+	// Owner approved 3200 ms LCP ceiling for `/` (2026-12-08) and `/sandbox` (2026-12-09).
+	{ path: '/', scores: SANDBOX, lcpMs: 3200 },
 	{ path: '/sandbox', scores: SANDBOX, lcpMs: 3200 },
 	{ path: '/soal', scores: LIST },
 	// The page of a question has the editor, so it has the budget of the sandbox.

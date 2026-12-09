@@ -1,0 +1,68 @@
+# yaml-language-server: $schema=./schema.json
+#
+# Written for Tebea. The solution (and any machine in the statement) was checked against a
+# brute-force definition of the language by a generator script.
+
+schemaVersion: 1
+id: ndfsm-ke-dfsm-nol-satu-nol
+
+title:
+  id: "Ubah NDFSM ke DFSM: 0*1*0*"
+  en: "NDFSM to DFSM: 0*1*0*"
+
+statement:
+  id: |-
+    Mesin `N` adalah NDFSM dengan state `r0`, `r1`, `r2`, start state `r0`, dan accepting state `r2`. Transisinya:
+
+    `r0`: `ε` → `r1`; `0` → `r0`
+
+    `r1`: `ε` → `r2`; `1` → `r1`
+
+    `r2`: `0` → `r2`
+
+    Buat DFSM atas alfabet `Σ = {0, 1}` yang ekuivalen dengan `N`: menerima tepat bahasa yang sama.
+
+    Mesinmu harus lengkap.
+  en: |-
+    Machine `N` is an NDFSM with the states `r0`, `r1`, `r2`, the start state `r0`, and the accepting states `r2`. Its transitions:
+
+    `r0`: `ε` → `r1`; `0` → `r0`
+
+    `r1`: `ε` → `r2`; `1` → `r1`
+
+    `r2`: `0` → `r2`
+
+    Build a DFSM over `Σ = {0, 1}` that is equivalent to `N`: it accepts exactly the same language.
+
+    Your machine must be complete.
+
+type: build-dfsm
+alphabet: [0, 1]
+
+difficulty: 2
+week: 4
+pattern: ndfsm-ke-dfsm
+
+hints:
+  - id: "Pakai konstruksi subset: setiap state DFSM adalah himpunan state NDFSM."
+    en: "Use the subset construction: each DFSM state is a set of NDFSM states."
+  - id: "Mulai dari ε-closure start state, lalu hanya buat himpunan yang benar-benar terjangkau."
+    en: "Start from the ε-closure of the start state, and make only the sets that can be reached."
+  - id: "Himpunan kosong menjadi dead state."
+    en: "The empty set becomes a dead state."
+
+examples:
+  accept: ["", "0", "1", "00000", "111111", "00001000"]
+  reject: ["101", "0101", "1001", "00101", "01001100", "001000011"]
+
+solution:
+  start: q0
+  accepting: [q0, q1, q2]
+  transitions:
+    - q0 0 q0
+    - q0 1 q1
+    - q1 0 q2
+    - q1 1 q1
+    - q2 0 q2
+    - q2 1 q3
+    - q3 0,1 q3

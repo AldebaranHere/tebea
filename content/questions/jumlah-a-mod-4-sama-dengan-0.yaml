@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=./schema.json
+#
+# From HW02 7-12, Teori Bahasa dan Automata, Fasilkom UI 2026 (its deadline has
+# passed), imported with the approval of the team lead (ADR 0075). The solution was built and
+# checked against a brute-force definition of the language by a generator script.
+
+schemaVersion: 1
+id: jumlah-a-mod-4-sama-dengan-0
+
+title:
+  id: "Jumlah a mod 4 = 0"
+  en: "Number of a mod 4 = 0"
+
+statement:
+  id: |-
+    Buat DFSM atas alfabet `Σ = {a, b}` yang menerima `{w ∈ {a, b}* : #a(w) mod 4 = 0}`, dengan `#a(w)` adalah jumlah `a` di `w`.
+
+    Mesinmu harus lengkap.
+  en: |-
+    Build a DFSM over `Σ = {a, b}` that accepts `{w ∈ {a, b}* : #a(w) mod 4 = 0}`, where `#a(w)` is the number of `a` in `w`.
+
+    Your machine must be complete.
+
+type: build-dfsm
+alphabet: [a, b]
+
+difficulty: 1
+week: 2
+pattern: hitung-mod-k
+
+hints:
+  - id: "Cukup ingat sisa pembagian jumlah `a` dengan 4."
+    en: "It is enough to remember the number of `a` modulo 4."
+  - id: "Simbol `b` tidak mengubah sisa itu."
+    en: "The symbol `b` does not change it."
+  - id: "Mesin terkecilnya punya 4 state."
+    en: "The smallest machine has 4 states."
+
+examples:
+  accept: ["", "b", "bb", "aaaab", "bbbabbaaab", "bbbbbaaabba"]
+  reject: ["a", "aa", "ab", "aaaaa", "aaaaabbbbbb", "aaaaaabaaaba"]
+
+solution:
+  start: q0
+  accepting: [q0]
+  states: [q0, q1, q2, q3]
+  transitions:
+    - q0 a q1
+    - q0 b q0
+    - q1 a q2
+    - q1 b q1
+    - q2 a q3
+    - q2 b q2
+    - q3 a q0
+    - q3 b q3

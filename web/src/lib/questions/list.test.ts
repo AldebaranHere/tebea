@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import type { QuestionType } from './types.ts';
 import {
+	groupByTopic,
 	NO_FILTERS,
 	positionOf,
 	activeCount,
@@ -141,5 +143,32 @@ describe('activeCount', () => {
 		expect(activeCount(NO_FILTERS)).toBe(0);
 		expect(activeCount({ week: 1, type: null, difficulty: 2 })).toBe(2);
 		expect(activeCount({ week: 1, type: 'write-regex', difficulty: 2 })).toBe(3);
+	});
+});
+
+describe('groupByTopic', () => {
+	const q = (id: string, type: QuestionType, pattern: string) => ({ id, type, pattern });
+	it('puts each question under its topic, in the order of the syllabus', () => {
+		const groups = groupByTopic([
+			q('sym', 'build-ndfsm', 'beda-simetris'),
+			q('guess', 'build-ndfsm', 'menebak'),
+			q('mod', 'build-dfsm', 'hitung-mod-k'),
+			q('rx', 'build-ndfsm', 'regex-ke-ndfsm'),
+			q('prod', 'build-dfsm', 'mesin-produk')
+		]);
+		expect(groups.map((g) => [g.topic, g.items.map((i) => i.id)])).toEqual([
+			['dfsm', ['mod']],
+			['ndfsm', ['guess']],
+			['regex-to-fsm', ['rx']],
+			['closure', ['sym', 'prod']]
+		]);
+	});
+	it('keeps the questions of one pattern together', () => {
+		const groups = groupByTopic([
+			q('a1', 'build-dfsm', 'a'),
+			q('b1', 'build-dfsm', 'b'),
+			q('a2', 'build-dfsm', 'a')
+		]);
+		expect(groups[0]?.items.map((i) => i.id)).toEqual(['a1', 'a2', 'b1']);
 	});
 });

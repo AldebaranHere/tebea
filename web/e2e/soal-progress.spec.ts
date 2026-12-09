@@ -12,7 +12,9 @@ const ID = 'berakhiran-10';
 const panel = (page: Page) => page.getByRole('complementary', { name: 'Panel' });
 const feedback = (page: Page) => panel(page).locator('#panel-pane-feedback');
 const check = (page: Page) =>
-	feedback(page).getByRole('button', { name: /^(Periksa jawaban|Periksa lagi)$/ });
+	page
+		.locator('.inspector-head, #panel-pane-feedback')
+		.getByRole('button', { name: /^(Periksa jawaban|Periksa lagi)$/ });
 const card = (page: Page) =>
 	page
 		.getByRole('article')
@@ -48,7 +50,9 @@ test('a wrong answer makes the question "Sudah dicoba", on the list and on the p
 }) => {
 	await checkWith(page, ENDS_WITH_1);
 	await expect.poll(() => progressOf(page)).toMatchObject({ checks: 1, solved: false });
-	await expect(page.locator('.statement .meta .status')).toHaveText('Sudah dicoba');
+	await expect(page.locator('.statement .meta .status, .strip .strip-meta .status')).toHaveText(
+		'Sudah dicoba'
+	);
 	await page.goto('/soal');
 	await expect(card(page).locator('.status')).toHaveText('Sudah dicoba');
 	await expect(summary(page)).toContainText(/Progres: 0 dari \d+ soal selesai/);

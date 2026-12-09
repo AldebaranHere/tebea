@@ -6,7 +6,7 @@ import { readStoredDocument } from './migrate.ts';
 import type { Unreadable } from './migrate.ts';
 import { isQuestionRecord } from './question-work.ts';
 import { isFsmRecord, newId } from './store.ts';
-import type { MachineStore, SavedFsmMachine, Titles } from './store.ts';
+import type { AnySavedMachine, MachineStore, SavedFsmMachine, Titles } from './store.ts';
 
 /** What the Sandbox opens when nothing is saved: a document, and its titles if it is from our content. */
 export interface Sample {
@@ -109,10 +109,11 @@ export async function placeExample(
 export async function openLatest(
 	store: MachineStore,
 	makeSample: () => Sample,
-	now: () => number = Date.now
+	now: () => number = Date.now,
+	prefetched?: readonly AnySavedMachine[]
 ): Promise<Opened> {
 	// The machines of the questions are not machines of the Sandbox (question-work.ts).
-	const records = (await store.list())
+	const records = (prefetched ?? (await store.list()))
 		.filter((r): r is SavedFsmMachine => isFsmRecord(r) && !isQuestionRecord(r.id))
 		.sort((a, b) => b.openedAt - a.openedAt || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
 	const skipped: Skipped[] = [];

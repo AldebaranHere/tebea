@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { random, scalingRatio } from '../testing.ts';
 import {
 	NAME_ROOM,
+	nameWidth,
 	LABEL_GAP,
 	RADIUS,
 	edgeGeometry,
@@ -459,11 +460,41 @@ describe('the names of states', () => {
 		expect(long.content.length).toBeLessThan(10);
 	});
 
-	it('fit inside the inner circle of an accepting state', () => {
-		for (const name of ['q0', 'abcd', 'abcdef']) {
+	it('fit inside the inner circle of an accepting state, wide letters too', () => {
+		for (const name of [
+			'q0',
+			'abcd',
+			'abcdef',
+			'Pending',
+			'WWWWWWWW',
+			'mmmmmmmmm',
+			'x'.repeat(32)
+		]) {
 			const { content, fontSize } = stateText(name);
-			expect([...content].length * fontSize * 0.6).toBeLessThanOrEqual(NAME_ROOM + 1e-9);
+			expect(nameWidth(content, fontSize), name).toBeLessThanOrEqual(NAME_ROOM + 1e-9);
 		}
+	});
+
+	it('keep the names of an app state machine whole: a word of seven letters is not cut', () => {
+		for (const name of [
+			'Pending',
+			'Expired',
+			'Selesai',
+			'Idle',
+			'Paid',
+			'tanda',
+			'bulat',
+			'titik'
+		]) {
+			expect(stateText(name).truncated, name).toBe(false);
+		}
+	});
+
+	it('count a narrow letter as narrower than a wide one', () => {
+		expect(nameWidth('iiii', 10)).toBeLessThan(nameWidth('mmmm', 10));
+		expect(nameWidth('Ab', 10)).toBeGreaterThan(nameWidth('ab', 10));
+		// An emoji is drawn wider than a letter, so it is never counted as narrow.
+		expect(nameWidth('😀', 10)).toBeGreaterThan(nameWidth('W', 10));
 	});
 
 	it('are in the shapes with the id and the full name', () => {

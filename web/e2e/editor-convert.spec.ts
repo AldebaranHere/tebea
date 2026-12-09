@@ -78,7 +78,9 @@ test('NDFSM → DFSM steps through the trace, shows the result on the canvas, an
 	await button(page, 'Hasil').click();
 
 	await panel(page).getByRole('button', { name: 'Buka sebagai mesin baru' }).click();
-	await expect(page.locator('.bar .title')).toHaveText('DFSM dari Pilihan dengan transisi ε');
+	await expect(page.locator('.bar .title, .sidebar .file .title')).toHaveText(
+		'DFSM dari Pilihan dengan transisi ε'
+	);
 	await expect(shown(page)).toHaveCount(0);
 	// The first machine is still in the list, unchanged.
 	await page.getByRole('button', { name: /^Mesin saya \(2\)/ }).click();
@@ -204,7 +206,9 @@ test('complement flips the accepting states step by step, and opens as a new mac
 	await expect(table.getByRole('row', { name: /^q0 .*✓/ })).toBeVisible();
 	await expect(table.getByRole('row', { name: /^q2 .*✓/ })).toHaveCount(0);
 	await panel(page).getByRole('button', { name: 'Buka sebagai mesin baru' }).click();
-	await expect(page.locator('.bar .title')).toHaveText('Komplemen dari Berakhiran 01');
+	await expect(page.locator('.bar .title, .sidebar .file .title')).toHaveText(
+		'Komplemen dari Berakhiran 01'
+	);
 });
 
 test('complement says why it does not fit an NDFSM', async ({ page }) => {
@@ -249,10 +253,10 @@ test('union needs a second machine, takes it from the list, and opens the result
 	await button(page, 'Hasil').click();
 	await button(page, 'Ke hasil').click();
 	await panel(page).getByRole('button', { name: 'Buka sebagai mesin baru' }).click();
-	await expect(page.locator('.bar .title')).toHaveText(
+	await expect(page.locator('.bar .title, .sidebar .file .title')).toHaveText(
 		'Gabungan Berakhiran 01 dan Berakhiran 01 (salinan)'
 	);
-	await expect(page.locator('.bar .count')).toHaveText('7 state');
+	await expect(page.locator('.bar .count, .sidebar .file .count')).toHaveText('7 state');
 });
 
 test('"Konversi selesai!" shows for two seconds when the last step is reached, and again after a step back', async ({
@@ -320,7 +324,7 @@ test('intersection of an NDFSM with a copy of itself goes through all seven stag
 	);
 	await expect(panel(page).getByText('Konversi selesai!')).toBeVisible();
 	await panel(page).getByRole('button', { name: 'Buka sebagai mesin baru' }).click();
-	await expect(page.locator('.bar .title')).toHaveText(
+	await expect(page.locator('.bar .title, .sidebar .file .title')).toHaveText(
 		'Irisan Pilihan dengan transisi ε dan Pilihan dengan transisi ε (salinan)'
 	);
 });
@@ -383,7 +387,7 @@ test('XOR of a machine with a copy of itself accepts nothing, and says that the 
 	await expect(table.getByText('✓')).toHaveCount(0);
 	await expectNoAxeViolations(page);
 	await panel(page).getByRole('button', { name: 'Buka sebagai mesin baru' }).click();
-	await expect(page.locator('.bar .title')).toHaveText(
+	await expect(page.locator('.bar .title, .sidebar .file .title')).toHaveText(
 		'XOR Berakhiran 01 dan Berakhiran 01 (salinan)'
 	);
 });
@@ -530,7 +534,9 @@ test('Regex → NDFSM shows the alphabet of the text, builds the machine part by
 	await expect(panel(page).getByText('Konversi selesai!')).toBeVisible();
 	await expectNoAxeViolations(page);
 	await button(page, 'Buka sebagai mesin baru').click();
-	await expect(page.locator('.bar .title')).toHaveText('NDFSM dari (a∪b)*abb');
+	await expect(page.locator('.bar .title, .sidebar .file .title')).toHaveText(
+		'NDFSM dari (a∪b)*abb'
+	);
 });
 
 test('the buttons put an operator at the caret of the field and keep the focus there', async ({

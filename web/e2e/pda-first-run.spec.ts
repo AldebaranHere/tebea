@@ -217,7 +217,7 @@ test('F4: "Mulai dari kanvas kosong" leaves the card for the visit, and undo doe
 
 	// A state with a tap: still no card.
 	await page.getByRole('button', { name: /^Tambah state/ }).click();
-	await page.locator('.stage svg').click({ position: { x: 200, y: 200 } });
+	await page.locator('.stage svg.world').click({ position: { x: 200, y: 200 } });
 	await expect(state(page, 'q0')).toBeVisible();
 	await expect(card(page)).toHaveCount(0);
 
@@ -259,7 +259,7 @@ test('F6: a refused write shows a calm note, loses nothing, and the editor still
 	});
 	await blank(page).click();
 	await page.getByRole('button', { name: /^Tambah state/ }).click();
-	await page.locator('.stage svg').click({ position: { x: 200, y: 200 } });
+	await page.locator('.stage svg.world').click({ position: { x: 200, y: 200 } });
 	await expect(state(page, 'q0')).toBeVisible();
 	await expect(status(page)).toHaveClass(/saved/);
 });

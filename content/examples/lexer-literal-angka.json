@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "id": "lexer-literal-angka",
+  "order": 5,
+  "title": {
+    "id": "Lexer: literal angka",
+    "en": "Lexer: number literal"
+  },
+  "description": {
+    "id": "Lexer mengenali literal angka seperti -7 atau 3.14. Seperti di buku Teknik Kompilasi, d berarti satu digit 0–9.",
+    "en": "A lexer recognizes number literals such as -7 or 3.14. As in a compilers textbook, d stands for one digit 0–9."
+  },
+  "kind": "ndfsm",
+  "alphabet": [
+    "d",
+    ".",
+    "-"
+  ],
+  "states": [
+    {
+      "name": "awal",
+      "x": 140,
+      "y": 240
+    },
+    {
+      "name": "tanda",
+      "x": 300,
+      "y": 420
+    },
+    {
+      "name": "bulat",
+      "x": 460,
+      "y": 240
+    },
+    {
+      "name": "titik",
+      "x": 660,
+      "y": 240
+    },
+    {
+      "name": "desimal",
+      "x": 860,
+      "y": 240
+    }
+  ],
+  "start": "awal",
+  "accepting": [
+    "bulat",
+    "desimal"
+  ],
+  "transitions": [
+    {
+      "from": "awal",
+      "on": "-",
+      "to": "tanda"
+    },
+    {
+      "from": "awal",
+      "on": "d",
+      "to": "bulat"
+    },
+    {
+      "from": "tanda",
+      "on": "d",
+      "to": "bulat"
+    },
+    {
+      "from": "bulat",
+      "on": "d",
+      "to": "bulat"
+    },
+    {
+      "from": "bulat",
+      "on": ".",
+      "to": "titik"
+    },
+    {
+      "from": "titik",
+      "on": "d",
+      "to": "desimal"
+    },
+    {
+      "from": "desimal",
+      "on": "d",
+      "to": "desimal"
+    }
+  ],
+  "accept": [
+    "dd",
+    "-d",
+    "d.dd",
+    "d.d"
+  ],
+  "reject": [
+    "d.",
+    ".d",
+    "--d",
+    "d.d.d"
+  ]
+}

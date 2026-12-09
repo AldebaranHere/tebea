@@ -14,7 +14,9 @@
 		applyFilters,
 		facets,
 		filtersToSearch,
-		parseFilters
+		parseFilters,
+		topicOf,
+		TOPICS
 	} from '#lib/questions/list.ts';
 	import type { Filters } from '#lib/questions/list.ts';
 
@@ -32,6 +34,19 @@
 
 	const shown = $derived(applyFilters(data.questions, filters));
 	const active = $derived(activeCount(filters));
+
+	// The list in weeks, the order of the course: each week says what it trains and how much of it is done.
+	const weeks = $derived(
+		[...new Set(shown.map((item) => item.week))].map((week) => {
+			const items = shown.filter((item) => item.week === week);
+			return {
+				week,
+				items,
+				topics: TOPICS.filter((topic) => items.some((item) => topicOf(item) === topic)),
+				solved: items.filter((item) => statusOf(progress?.get(item.id)) === 'solved').length
+			};
+		})
+	);
 
 	// The progress of the student, read from the device once the page is in the browser (the page is prerendered
 	// and has none). It is shown only when the browser keeps it: with no storage there is nothing to show.
@@ -99,29 +114,39 @@
 </svelte:head>
 
 <div class="page">
-	<h1>{t('nav.soal')}</h1>
-	<p class="intro">{t('soal.intro')}</p>
-	<!-- The line is read from the device after the page opens: its place is kept, so that the list does not jump. -->
-	<div class="progress">
-		{#if summary}
-			<p class="muted" role="status">
-				{t('soal.progress', { solved: summary.solved, total: summary.total })}
-				{#if resetDone}<span class="sr-only"> {t('soal.reset_done')}</span>{/if}
-			</p>
-			{#if summary.solved + summary.attempted > 0 && !confirming}
-				<button
-					type="button"
-					class="plain"
-					onclick={() => {
-						confirming = true;
-						resetDone = false;
-					}}
-				>
-					{t('soal.reset')}
-				</button>
+	<header class="head">
+		<div>
+			<h1 class="page-title">{t('nav.soal')}</h1>
+			<p class="page-lead">{t('soal.intro')}</p>
+		</div>
+		<!-- The card is read from the device after the page opens: its place is kept, so that the list does not jump. -->
+		<div class="progress">
+			{#if summary}
+				<p class="tally" aria-hidden="true">
+					<span class="solved">{summary.solved}</span><span class="total">/ {summary.total}</span>
+				</p>
+				<div class="bar" aria-hidden="true">
+					<span style:--done={summary.total ? summary.solved / summary.total : 0}></span>
+				</div>
+				<p class="muted" role="status">
+					{t('soal.progress', { solved: summary.solved, total: summary.total })}
+					{#if resetDone}<span class="sr-only"> {t('soal.reset_done')}</span>{/if}
+				</p>
+				{#if summary.solved + summary.attempted > 0 && !confirming}
+					<button
+						type="button"
+						class="plain"
+						onclick={() => {
+							confirming = true;
+							resetDone = false;
+						}}
+					>
+						{t('soal.reset')}
+					</button>
+				{/if}
 			{/if}
-		{/if}
-	</div>
+		</div>
+	</header>
 	{#if summary}
 		{#if confirming}
 			<div class="confirm" role="alertdialog" aria-labelledby="soal-reset-question">
@@ -141,14 +166,23 @@
 	{#if data.questions.length === 0}
 		<p class="empty">{t('soal.empty')}</p>
 	{:else}
-		<div class="filters">
-			<FilterGroups name="page" {available} value={filters} onchange={apply} />
+		<div class="panel">
+			<div class="filters">
+				<FilterGroups name="page" {available} value={filters} onchange={apply} />
+			</div>
+			<div class="panel-foot">
+				<button type="button" class="sheet-button" onclick={openSheet}>
+					{t('soal.filter_button', { count: active })}
+				</button>
+				<p class="count" role="status">{t('soal.count', { count: shown.length })}</p>
+				<!-- With nothing to show, the empty state below has the same button, so it is not here twice. -->
+				{#if active > 0 && shown.length > 0}
+					<button type="button" class="plain clear" onclick={() => apply(NO_FILTERS)}
+						>{t('soal.clear')}</button
+					>
+				{/if}
+			</div>
 		</div>
-		<button type="button" class="sheet-button" onclick={openSheet}>
-			{t('soal.filter_button', { count: active })}
-		</button>
-
-		<p class="count" role="status">{t('soal.count', { count: shown.length })}</p>
 
 		{#if shown.length === 0}
 			<div class="empty">
@@ -156,11 +190,26 @@
 				<button type="button" onclick={() => apply(NO_FILTERS)}>{t('soal.clear')}</button>
 			</div>
 		{:else}
-			<ul class="cards">
-				{#each shown as item (item.id)}
-					<li><QuestionCard {item} status={statusOf(progress?.get(item.id))} /></li>
-				{/each}
-			</ul>
+			{#each weeks as group (group.week)}
+				<section class="week" aria-labelledby="soal-week-{group.week}">
+					<header class="week-head">
+						<h2 id="soal-week-{group.week}">{t('soal.week', { week: group.week })}</h2>
+						<p class="topics">{group.topics.map((topic) => t(`topic.${topic}`)).join(' · ')}</p>
+						<p class="week-count">
+							{progress
+								? t('soal.week_solved', { solved: group.solved, total: group.items.length })
+								: t('soal.count', { count: group.items.length })}
+						</p>
+					</header>
+					<ul class="cards">
+						{#each group.items as item (item.id)}
+							<li>
+								<QuestionCard {item} status={statusOf(progress?.get(item.id))} showWeek={false} />
+							</li>
+						{/each}
+					</ul>
+				</section>
+			{/each}
 		{/if}
 	{/if}
 </div>
@@ -184,32 +233,75 @@
 		display: flex;
 		flex-direction: column;
 		gap: var(--space-3);
-		max-width: 64rem;
+		max-width: var(--page-width);
 		margin: 0 auto;
-		padding: var(--space-8) var(--space-4);
+		padding: var(--space-10) var(--space-4) var(--space-16);
 	}
-	h1,
 	h2,
 	p {
 		margin: 0;
 	}
-	h1 {
-		font-size: var(--text-2xl);
-		line-height: var(--leading-tight);
+	/* The head: the title and what the page is for on the left, the progress of the student on the right. */
+	.head {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(15rem, 19rem);
+		align-items: end;
+		gap: var(--space-6) var(--space-10);
+		margin-bottom: var(--space-5);
 	}
-	.intro {
-		max-width: 40rem;
-		color: var(--color-muted);
+	.head > div {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-3);
 	}
 	.progress {
 		display: flex;
-		min-height: 1.5rem;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: var(--space-3);
+		flex-direction: column;
+		gap: var(--space-2);
+		min-height: 6.25rem; /* the card's height, kept before the progress is read */
 	}
-	.progress p {
-		margin: 0;
+	.progress:has(p) {
+		padding: var(--space-4) var(--space-5);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-2xl);
+		background: var(--color-surface);
+	}
+	.tally {
+		display: flex;
+		align-items: baseline;
+		gap: var(--space-1-5);
+		font-family: var(--font-display);
+	}
+	.solved {
+		font-size: var(--text-xl);
+		font-weight: 500;
+		line-height: 1;
+	}
+	.total {
+		color: var(--color-muted);
+		font-size: var(--text-base);
+	}
+	.bar {
+		height: 0.375rem;
+		overflow: hidden;
+		border-radius: var(--radius-pill);
+		background: var(--color-neutral-tint);
+	}
+	.bar span {
+		display: block;
+		height: 100%;
+		border-radius: inherit;
+		background: var(--color-success);
+		transform: scaleX(var(--done));
+		transform-origin: 0 50%;
+		transition: transform var(--duration-base) var(--ease-standard);
+	}
+	.progress .plain {
+		align-self: flex-start;
+		min-height: 0;
+		padding: 0;
+		color: var(--color-muted);
+		font-size: var(--text-sm);
 	}
 	.muted {
 		color: var(--color-muted);
@@ -237,9 +329,70 @@
 		border-color: var(--color-warning-ink);
 		font-weight: var(--weight-strong);
 	}
+	/* The filters, the count and the way back to the whole list: one panel. */
+	.panel {
+		margin-bottom: var(--space-3);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-2xl);
+		background: var(--color-surface);
+	}
+	.filters {
+		padding: var(--space-4) var(--space-5);
+		border-bottom: 1px solid var(--color-border);
+	}
+	.panel-foot {
+		display: flex;
+		align-items: center;
+		gap: var(--space-3);
+		min-height: calc(var(--target-min) + var(--space-2));
+		padding: var(--space-1) var(--space-5);
+	}
 	.count {
 		color: var(--color-muted);
 		font-size: var(--text-sm);
+		font-weight: var(--weight-strong);
+	}
+	.clear {
+		margin-inline-start: auto;
+		padding: 0 var(--space-2);
+		font-size: var(--text-sm);
+	}
+	/* A week: its name, what it trains and how much is done, on a bar that stays in view while its
+	   questions scroll under the site header. */
+	.week {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-3);
+		margin-bottom: var(--space-6);
+	}
+	.week-head {
+		position: sticky;
+		top: var(--header-height);
+		z-index: 1;
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr) auto;
+		align-items: baseline;
+		gap: var(--space-1) var(--space-3);
+		padding: var(--space-3) 0;
+		border-bottom: 1px solid var(--color-border);
+		background: var(--color-ground);
+	}
+	.week-head h2 {
+		font: 500 var(--text-xl) / var(--leading-tight) var(--font-display);
+		letter-spacing: -0.01em;
+	}
+	.topics {
+		overflow: hidden;
+		color: var(--color-muted);
+		font-size: var(--text-sm);
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.week-count {
+		color: var(--color-muted);
+		font-size: var(--text-sm);
+		font-variant-numeric: tabular-nums;
+		white-space: nowrap;
 	}
 	.cards {
 		display: grid;
@@ -324,7 +477,21 @@
 		}
 		.sheet-button {
 			display: block;
-			align-self: flex-start;
+		}
+		.panel-foot {
+			padding-inline-start: var(--space-2);
+		}
+		.head {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		/* A phone puts the topics on their own line under the name of the week. */
+		.week-head {
+			grid-template-columns: minmax(0, 1fr) auto;
+		}
+		.topics {
+			grid-column: 1 / -1;
+			grid-row: 2;
+			white-space: normal;
 		}
 		dialog.sheet {
 			width: 100%;

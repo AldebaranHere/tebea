@@ -135,8 +135,8 @@ test.describe('E1: the tab and the RNF stepper', () => {
 		expect(after.find((row) => row.id === 'pda-conv')!.doc).toBe(sourceBefore.doc);
 		await expect(
 			page
-				.getByRole('toolbar', { name: 'Alat editor' })
-				.getByRole('button', { name: 'Urungkan', exact: true })
+				.getByRole('toolbar', { name: 'Alat editor', includeHidden: true })
+				.getByRole('button', { name: 'Urungkan', exact: true, includeHidden: true })
 		).toBeDisabled();
 
 		await last(page);
@@ -219,8 +219,8 @@ test.describe('E2: the grammar stepper and the close', () => {
 		await expect(page.locator('p.title')).toHaveText('wcwR');
 		await expect(
 			page
-				.getByRole('toolbar', { name: 'Alat editor' })
-				.getByRole('button', { name: 'Urungkan', exact: true })
+				.getByRole('toolbar', { name: 'Alat editor', includeHidden: true })
+				.getByRole('button', { name: 'Urungkan', exact: true, includeHidden: true })
 		).toBeDisabled();
 		expect((await records(page)).find((row) => row.id === 'pda-conv')!.doc).toBe(before.doc);
 		await expectNoAxeViolations(page);

@@ -126,13 +126,14 @@ test('rename: the open machine through the editor (undo works), another one dire
 	await page.keyboard.press('Enter');
 	await expect(row(page, 'Genap a')).toContainText('Sedang dibuka');
 	await closeList(page, isMobile);
-	await expect(page.locator('.bar .title')).toHaveText('Genap a');
+	const editorTitle = page.locator('.bar .title, .sidebar .file .title');
+	await expect(editorTitle).toHaveText('Genap a');
 	// The title is one step of the editor's history.
 	await page.getByRole('application', { name: 'Kanvas mesin' }).focus();
 	await page.keyboard.press('Control+z');
-	await expect(page.locator('.bar .title')).toHaveText('Berakhiran 01');
+	await expect(editorTitle).toHaveText('Berakhiran 01');
 	await page.keyboard.press('Control+y');
-	await expect(page.locator('.bar .title')).toHaveText('Genap a');
+	await expect(editorTitle).toHaveText('Genap a');
 
 	// Another machine: a copy, renamed directly. A title that is too long is refused and nothing changes.
 	await openList(page, isMobile);

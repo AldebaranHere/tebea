@@ -6,13 +6,6 @@ import type { Page } from '@playwright/test';
 const card = (page: Page, title: string) =>
 	page.getByRole('article').filter({ has: page.getByRole('heading', { name: title }) });
 
-async function chooseTopic(page: Page, option: string) {
-	await page
-		.getByRole('group', { name: 'Filter topik' })
-		.getByRole('radio', { name: option, exact: true })
-		.check({ force: true });
-}
-
 test('lists the starter guide with its topic, summary, question count and reading time', async ({
 	page
 }) => {
@@ -22,7 +15,8 @@ test('lists the starter guide with its topic, summary, question count and readin
 	await expect(one).toBeVisible();
 	await expect(one).toContainText('DFSM');
 	await expect(one).toContainText('State mengingat akhiran terpanjang yang cocok dengan awal x.');
-	await expect(one).toContainText('1 soal terkait · 6 menit');
+	// Other questions train the same pattern, so the number is not fixed.
+	await expect(one).toContainText(/\d+ soal terkait · 6 menit/);
 	await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
 		'content',
 		'Panduan · Tebea'
@@ -31,29 +25,9 @@ test('lists the starter guide with its topic, summary, question count and readin
 	await expect(page.locator('meta[property="og:locale"]')).toHaveAttribute('content', 'id_ID');
 });
 
-test('topic filters narrow the list, keep the choice in the address, and "Tampilkan semua" resets an empty filter', async ({
-	page
-}) => {
+test('topic filters stay hidden when only one guide topic exists', async ({ page }) => {
 	await page.goto('/panduan');
-	await chooseTopic(page, 'DFSM');
-	await expect(page).toHaveURL(/\/panduan\?topik=dfsm$/);
-	await expect(card(page, 'String berakhiran x')).toBeVisible();
-
-	await page.reload();
-	await expect(page).toHaveURL(/\/panduan\?topik=dfsm$/);
-	await expect(
-		page.getByRole('group', { name: 'Filter topik' }).getByRole('radio', {
-			name: 'DFSM',
-			exact: true
-		})
-	).toBeChecked();
-	await expect(card(page, 'String berakhiran x')).toBeVisible();
-
-	await chooseTopic(page, 'Regex');
-	await expect(page).toHaveURL(/\/panduan\?topik=regex$/);
-	await expect(page.getByText('Tidak ada panduan yang cocok dengan topik ini.')).toBeVisible();
-	await page.getByRole('button', { name: 'Tampilkan semua', exact: true }).click();
-	await expect(page).toHaveURL(/\/panduan$/);
+	await expect(page.getByRole('group', { name: 'Filter topik' })).toHaveCount(0);
 	await expect(card(page, 'String berakhiran x')).toBeVisible();
 });
 

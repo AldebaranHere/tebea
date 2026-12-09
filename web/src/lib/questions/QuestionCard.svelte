@@ -6,14 +6,22 @@
 
 	// One question in the list: where it belongs in the syllabus, its title, its type and its difficulty.
 	// The title is the link to the page of the question; the whole card is its target (see the style).
-	let { item, status = 'none' }: { item: ListItem; status?: Status } = $props();
+	// `showWeek` is off when the list already says the week above the card.
+	let {
+		item,
+		status = 'none',
+		showWeek = true
+	}: { item: ListItem; status?: Status; showWeek?: boolean } = $props();
 
 	const title = $derived(getLocale() === 'en' ? item.title.en : item.title.id);
 	const pattern = $derived(item.pattern.replaceAll('-', ' '));
 </script>
 
 <article>
-	<p class="meta">{t('soal.week', { week: item.week })} · {t('soal.pattern', { pattern })}</p>
+	<p class="meta">
+		{#if showWeek}{t('soal.week', { week: item.week })} ·
+		{/if}{t('soal.pattern', { pattern })}
+	</p>
 	<h2><a href={resolve('/soal/[id]', { id: item.id })}>{title}</a></h2>
 	<p class="tags">
 		<span class="type">{t(`soal.type.${item.type}`)}</span>
@@ -32,7 +40,7 @@
 		gap: var(--space-2);
 		padding: var(--space-4);
 		border: 1px solid var(--color-border);
-		border-radius: var(--radius-lg);
+		border-radius: var(--radius-xl);
 		background: var(--color-surface);
 	}
 	p,
@@ -56,7 +64,7 @@
 		content: '';
 		position: absolute;
 		inset: 0;
-		border-radius: var(--radius-lg);
+		border-radius: var(--radius-xl);
 	}
 	h2 a:focus-visible::after {
 		outline: var(--focus-ring-width) solid var(--focus-ring-color);
@@ -91,5 +99,32 @@
 	}
 	.level {
 		color: var(--color-muted);
+	}
+	/* A phone shows many cards in one column: less padding, a smaller title. */
+	@media (max-width: 40rem) {
+		/* Two lines: the title, then the pattern and the tags side by side. */
+		article {
+			display: grid;
+			grid-template-columns: auto minmax(0, 1fr);
+			grid-template-areas: 'title title' 'tags meta';
+			align-items: center;
+			gap: var(--space-1-5) var(--space-2);
+			padding: var(--space-3) var(--space-4);
+		}
+		h2 {
+			grid-area: title;
+		}
+		.tags {
+			grid-area: tags;
+		}
+		.meta {
+			grid-area: meta;
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+		}
+		h2 {
+			font-size: var(--text-md);
+		}
 	}
 </style>

@@ -18,7 +18,10 @@
 	}
 
 	let topic = $state<GuideTopic | null>(initialTopic());
-	const shown = $derived(applyTopicFilter(data.guides, topic));
+	// A topic is a choice only when it has a guide; with one topic or none, the filter would choose
+	// nothing, so it is not shown and a topic in the address is not applied.
+	const topics = $derived(TOPICS.filter((option) => data.guides.some((g) => g.topic === option)));
+	const shown = $derived(applyTopicFilter(data.guides, topics.length > 1 ? topic : null));
 	const pageTitle = $derived(`${t('nav.panduan')} · ${t('app.name')}`);
 	const localeTag = $derived(ogLocale(getLocale()));
 
@@ -48,13 +51,13 @@
 
 <div class="page">
 	<header class="head">
-		<h1>{t('nav.panduan')}</h1>
-		<p class="intro">{t('panduan.intro')}</p>
+		<h1 class="page-title">{t('nav.panduan')}</h1>
+		<p class="page-lead">{t('panduan.intro')}</p>
 	</header>
 
 	{#if data.guides.length === 0}
 		<p class="empty">{t('panduan.empty')}</p>
-	{:else}
+	{:else if topics.length > 1}
 		<fieldset class="filters">
 			<legend class="sr-only">{t('panduan.filter.label')}</legend>
 			<div class="chips">
@@ -68,7 +71,7 @@
 					/>
 					<span>{t('panduan.filter.all')}</span>
 				</label>
-				{#each TOPICS as option (option)}
+				{#each topics as option (option)}
 					<label class="chip">
 						<input
 							type="radio"
@@ -84,7 +87,8 @@
 		</fieldset>
 
 		<p class="count" role="status">{t('panduan.count', { count: shown.length })}</p>
-
+	{/if}
+	{#if data.guides.length > 0}
 		{#if shown.length === 0}
 			<div class="empty">
 				<p>{t('panduan.no_match')}</p>
@@ -105,27 +109,18 @@
 		display: flex;
 		flex-direction: column;
 		gap: var(--space-4);
-		max-width: 72.5rem;
+		max-width: var(--page-width);
 		margin: 0 auto;
-		padding: var(--space-8) var(--space-4);
+		padding: var(--space-10) var(--space-4) var(--space-16);
 	}
 	.head {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-2);
-		max-width: 42rem;
+		gap: var(--space-3);
+		margin-bottom: var(--space-2);
 	}
-	h1,
 	p {
 		margin: 0;
-	}
-	h1 {
-		font-size: var(--text-2xl);
-		line-height: var(--leading-tight);
-	}
-	.intro {
-		color: var(--color-muted);
-		line-height: var(--leading-normal);
 	}
 	.filters {
 		margin: 0;

@@ -1,0 +1,50 @@
+# yaml-language-server: $schema=./schema.json
+#
+# Written for Tebea. The solution (and any machine in the statement) was checked against a
+# brute-force definition of the language by a generator script.
+
+schemaVersion: 1
+id: eliminasi-state-satu-ganjil
+
+title:
+  id: "DFSM ke regex: mesin 4"
+  en: "DFSM to regex: machine 4"
+
+statement:
+  id: |-
+    Mesin `M` punya state `q0` sampai `q1`, start state `q0`, dan accepting state `q1`. Fungsi transisinya:
+
+    `q0`: `0` → `q0`, `1` → `q1`
+
+    `q1`: `0` → `q1`, `1` → `q0`
+
+    Tulis ekspresi reguler atas alfabet `Σ = {0, 1}` untuk `L(M)`, bahasa yang diterima `M`. Pakai `∪` untuk union dan `ε` untuk string kosong.
+  en: |-
+    Machine `M` has the states `q0` to `q1`, the start state `q0`, and the accepting states `q1`. Its transition function:
+
+    `q0`: `0` → `q0`, `1` → `q1`
+
+    `q1`: `0` → `q1`, `1` → `q0`
+
+    Write a regular expression over `Σ = {0, 1}` for `L(M)`, the language that `M` accepts. Use `∪` for union and `ε` for the empty string.
+
+type: write-regex
+alphabet: [0, 1]
+
+difficulty: 2
+week: 7
+pattern: eliminasi-state
+
+hints:
+  - id: "Tambahkan start state baru dan satu accepting state baru, dihubungkan dengan transisi ε."
+    en: "Add a new start state and one new accepting state, joined with ε-transitions."
+  - id: "Hapus state satu per satu. Untuk setiap pasangan `p → r → q`, label baru adalah `R(p,r) R(r,r)* R(r,q)`, digabung dengan union ke label lama `p → q`."
+    en: "Remove the states one by one. For each pair `p → r → q`, the new label is `R(p,r) R(r,r)* R(r,q)`, joined with union to the old label `p → q`."
+  - id: "Dead state tidak menyumbang apa pun: hapus saja dulu."
+    en: "A dead state adds nothing: remove it first."
+
+examples:
+  accept: ["1", "01", "10", "00001", "00011001", "000010000"]
+  reject: ["", "0", "00", "00000", "00011000", "000010001"]
+
+solution: "0*1(0∪10*1)*"

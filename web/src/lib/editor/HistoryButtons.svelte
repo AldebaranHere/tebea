@@ -8,8 +8,15 @@
 		canUndo,
 		canRedo,
 		onundo,
-		onredo
-	}: { canUndo: boolean; canRedo: boolean; onundo: () => void; onredo: () => void } = $props();
+		onredo,
+		placement = 'right'
+	}: {
+		canUndo: boolean;
+		canRedo: boolean;
+		onundo: () => void;
+		onredo: () => void;
+		placement?: 'right' | 'top';
+	} = $props();
 </script>
 
 <button
@@ -21,7 +28,7 @@
 	onclick={onundo}
 >
 	<ToolIcon name="undo" />
-	<ToolTip label={t('editor.undo')} keys="Ctrl+Z" />
+	<ToolTip label={t('editor.undo')} keys="Ctrl+Z" {placement} />
 </button>
 <button
 	type="button"
@@ -32,7 +39,7 @@
 	onclick={onredo}
 >
 	<ToolIcon name="redo" />
-	<ToolTip label={t('editor.redo')} keys="Ctrl+Y" />
+	<ToolTip label={t('editor.redo')} keys="Ctrl+Y" {placement} />
 </button>
 
 <style>

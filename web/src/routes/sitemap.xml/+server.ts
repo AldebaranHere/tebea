@@ -8,6 +8,7 @@ export const prerender = true;
 export function GET() {
 	const paths = [
 		'/',
+		'/mulai',
 		'/sandbox',
 		'/soal',
 		'/panduan',

@@ -28,7 +28,7 @@ async function activate(page: Page, name: RegExp, mobile: boolean): Promise<void
 
 async function addTwoStates(page: Page, mobile: boolean): Promise<void> {
 	await activate(page, /^Tambah state/, mobile);
-	const stage = page.locator('.stage svg');
+	const stage = page.locator('.stage svg.world');
 	if (mobile) {
 		await stage.tap({ position: { x: 120, y: 100 } });
 		await stage.tap({ position: { x: 260, y: 100 } });
