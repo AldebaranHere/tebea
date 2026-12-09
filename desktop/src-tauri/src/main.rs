@@ -11,12 +11,15 @@ use tauri_plugin_opener::OpenerExt;
 /// The bundled site: `http://tauri.localhost` on Windows, `tauri://localhost` on macOS, and the
 /// Vite dev server in `tauri dev`.
 fn is_app_url(url: &Url) -> bool {
-    match (url.scheme(), url.host_str()) {
-        ("tauri", _) => true,
-        ("http" | "https", Some("tauri.localhost")) => true,
-        ("http", Some("localhost")) => cfg!(debug_assertions),
+    let bundled = match url.scheme() {
+        "tauri" => true,
+        "http" | "https" => url.host_str() == Some("tauri.localhost"),
         _ => false,
-    }
+    };
+    // Only `tauri dev` (a debug build) loads the Vite dev server.
+    let dev_server =
+        cfg!(debug_assertions) && url.scheme() == "http" && url.host_str() == Some("localhost");
+    bundled || dev_server
 }
 
 /// Links to other sites open in the default browser, so the window never leaves Tebea.

@@ -51,6 +51,8 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # tauri-build needs the icons, even to compile the tests.
+      - run: pnpm --filter desktop icons
       - run: cargo test --manifest-path desktop/src-tauri/Cargo.toml
       # Builds the WASM and the site first (beforeBuildCommand), then the installer.
       - run: pnpm --filter desktop build
