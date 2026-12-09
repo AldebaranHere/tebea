@@ -128,10 +128,10 @@
 		{ title: 'home.proof_course', body: 'home.proof_course_body' }
 	] as const;
 
-	// The reel: what students said, and empty cards that keep a place for the next ones. It slides
-	// from right to left; the list is there twice so the loop has no seam, and the copy is hidden from
-	// assistive tech. Hover, focus or the button pauses it; with reduced motion it stands still.
-	type Voice = { quote: MessageKey; name: MessageKey; role: MessageKey } | null;
+	// The reel: what students said. It slides from right to left; the list is there twice so the loop
+	// has no seam, and the copy is hidden from assistive tech. Hovering it, or focusing it with the
+	// keyboard, pauses it; with reduced motion it stands still and scrolls by hand.
+	type Voice = { quote: MessageKey; name: MessageKey; role: MessageKey };
 	const ALYSSA: Voice = {
 		quote: 'home.voice_alyssa',
 		name: 'home.voice_alyssa_name',
@@ -142,14 +142,38 @@
 		name: 'home.voice_paramita_name',
 		role: 'home.voice_paramita_role'
 	};
-	const REEL: Voice[] = [ALYSSA, null, PARAMITA, null, null, null];
+	const GORAN: Voice = {
+		quote: 'home.voice_goran',
+		name: 'home.voice_goran_name',
+		role: 'home.voice_goran_role'
+	};
+	const VEGARD: Voice = {
+		quote: 'home.voice_vegard',
+		name: 'home.voice_vegard_name',
+		role: 'home.voice_vegard_role'
+	};
+	const FAKHRI: Voice = {
+		quote: 'home.voice_fakhri',
+		name: 'home.voice_fakhri_name',
+		role: 'home.voice_fakhri_role'
+	};
+	const RAFA: Voice = {
+		quote: 'home.voice_rafa',
+		name: 'home.voice_rafa_name',
+		role: 'home.voice_rafa_role'
+	};
+	const ANYA: Voice = {
+		quote: 'home.voice_anya',
+		name: 'home.voice_anya_name',
+		role: 'home.voice_anya_role'
+	};
+	const REEL: Voice[] = [ALYSSA, GORAN, ANYA, VEGARD, PARAMITA, RAFA, FAKHRI];
 	const initials = (name: string) =>
 		name
 			.split(' ')
 			.slice(0, 2)
 			.map((part) => part.charAt(0))
 			.join('');
-	let reelPaused = $state(false);
 
 	onMount(() => {
 		// The index follows the step in the middle of the screen.
@@ -338,45 +362,26 @@
 	<section class="reel-section" aria-labelledby="home-voices">
 		<div class="reel-head bleed">
 			<h2 id="home-voices">{t('home.voices_heading')}</h2>
-			<button
-				type="button"
-				class="toggle"
-				aria-label={reelPaused ? t('home.features_play') : t('home.features_pause')}
-				onclick={() => (reelPaused = !reelPaused)}
-			>
-				<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
-					{#if reelPaused}
-						<path class="fill" d="M5 3.5v9l7.5-4.5z" />
-					{:else}
-						<path d="M5.5 3.5v9M10.5 3.5v9" />
-					{/if}
-				</svg>
-			</button>
 		</div>
-		<div class="reel" class:paused={reelPaused} role="region" aria-label={t('home.features_label')}>
+		<!-- Focusable, so a keyboard can pause it (WCAG 2.2.2), as hovering does. -->
+		<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+		<div class="reel" role="region" tabindex="0" aria-label={t('home.features_label')}>
 			<div class="track">
 				{#each [false, true] as copy (copy)}
 					<ul aria-hidden={copy || undefined} inert={copy}>
 						{#each REEL as voice, k (k)}
-							{#if voice}
-								<li class="card">
-									<figure>
-										<blockquote><p>{t(voice.quote)}</p></blockquote>
-										<figcaption>
-											<span class="avatar" aria-hidden="true">{initials(t(voice.name))}</span>
-											<span class="who">
-												<span class="name">{t(voice.name)}</span>
-												<span class="role">{t(voice.role)}</span>
-											</span>
-										</figcaption>
-									</figure>
-								</li>
-							{:else}
-								<li class="card empty">
-									<span class="lines" aria-hidden="true"><i></i><i></i><i></i></span>
-									<span class="soon">{t('home.voice_placeholder')}</span>
-								</li>
-							{/if}
+							<li class="card">
+								<figure>
+									<blockquote><p>{t(voice.quote)}</p></blockquote>
+									<figcaption>
+										<span class="avatar" aria-hidden="true">{initials(t(voice.name))}</span>
+										<span class="who">
+											<span class="name">{t(voice.name)}</span>
+											<span class="role">{t(voice.role)}</span>
+										</span>
+									</figcaption>
+								</figure>
+							</li>
 						{/each}
 					</ul>
 				{/each}
@@ -920,23 +925,9 @@
 		margin: 0;
 		font: 500 var(--text-xl) / 1.2 var(--font-display);
 	}
-	.toggle {
-		display: inline-grid;
-		place-items: center;
-		width: var(--target-min);
-		height: var(--target-min);
-		border: 1px solid var(--color-border-strong);
-		border-radius: 50%;
-		background: var(--color-surface);
-		color: var(--color-ink);
-		cursor: pointer;
-	}
-	.toggle:hover {
-		border-color: var(--color-ink);
-	}
-	.toggle .fill {
-		fill: currentColor;
-		stroke: none;
+	.reel:focus-visible {
+		outline: var(--focus-ring-width) solid var(--focus-ring-color);
+		outline-offset: var(--focus-ring-offset);
 	}
 	.reel {
 		--gap: var(--space-4);
@@ -946,11 +937,10 @@
 	.track {
 		display: flex;
 		width: max-content;
-		animation: reel 60s linear infinite;
+		animation: reel 80s linear infinite;
 	}
 	.reel:hover .track,
-	.reel:focus-within .track,
-	.reel.paused .track {
+	.reel:focus-within .track {
 		animation-play-state: paused;
 	}
 	@keyframes reel {
@@ -1026,36 +1016,6 @@
 	.who .role {
 		color: var(--color-muted);
 	}
-	.card.empty {
-		display: flex;
-		flex-direction: column;
-		justify-content: space-between;
-		padding: var(--space-6);
-		border-style: dashed;
-		border-color: var(--color-border-strong);
-		background: transparent;
-	}
-	.lines {
-		display: grid;
-		gap: var(--space-2);
-	}
-	.lines i {
-		height: var(--space-2);
-		border-radius: var(--radius-pill);
-		background: var(--color-neutral-tint);
-	}
-	.lines i:nth-child(2) {
-		width: 85%;
-	}
-	.lines i:nth-child(3) {
-		width: 55%;
-	}
-	.soon {
-		font: var(--text-xs) / 1 var(--font-notation);
-		letter-spacing: 0.06em;
-		text-transform: uppercase;
-		color: var(--color-muted);
-	}
 
 	/* ---- Outro: flat black ---- */
 	.outro {
@@ -1099,9 +1059,6 @@
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		.toggle {
-			display: none;
-		}
 		.reel {
 			overflow-x: auto;
 		}

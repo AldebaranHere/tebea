@@ -99,6 +99,26 @@ export const en: Record<keyof typeof id, string> = {
 	'home.voice_paramita': 'Tebea helps a lot, because it is easier to use than JFLAP.',
 	'home.voice_paramita_name': 'Paramita Santoso',
 	'home.voice_paramita_role': 'Student, Fasilkom UI',
+	'home.voice_goran':
+		'Really cool. The hints for the questions are dense but informative, so beginners can quickly see which part is right or wrong.',
+	'home.voice_goran_name': 'Goran Adriano Tamrella',
+	'home.voice_goran_role': 'Student, UI',
+	'home.voice_vegard':
+		'This is the first time I’ve seen a platform that can help so much in learning to understand the Theory of Computation course.',
+	'home.voice_vegard_name': 'Muhammad Vegard Fathul Islam',
+	'home.voice_vegard_role': 'Student, UI',
+	'home.voice_fakhri':
+		'This platform will help students a lot in learning Theory of Computation, great!',
+	'home.voice_fakhri_name': 'Fakhri Husaini Romza',
+	'home.voice_fakhri_role': 'Computer Science student, UI',
+	'home.voice_rafa':
+		'REALLY GOOD GUYSSS!!! BETTER THAN JFLAP DEFOO! tried it in both laptop and phone, I can still control whatever I made and use the platform properly.',
+	'home.voice_rafa_name': 'Rafa',
+	'home.voice_rafa_role': 'Computer Science (international class) student, UI',
+	'home.voice_anya':
+		'WAYY MORE USER FRIENDLY THAN JFLAP. Didn’t expect Theory of Computation to work on a mobile device. It’ll really help with small practice sessions and with going over questions that aren’t in the assignments. Huge respect',
+	'home.voice_anya_name': 'Anya Aleena Wardhany',
+	'home.voice_anya_role': 'Computer Science student, UI',
 	'home.proof_heading': 'What you get',
 	'home.proof_login': 'No account, no install',
 	'home.proof_login_body':
@@ -118,8 +138,6 @@ export const en: Record<keyof typeof id, string> = {
 	'home.demo_examples': 'Sample strings',
 	'home.demo_caption': 'This is a real machine. Type a string of 0 and 1, then run it.',
 	'home.features_label': 'Testimonials and features of Tebea',
-	'home.features_pause': 'Pause the scrolling',
-	'home.features_play': 'Play the scrolling',
 	'home.feat_simulate': 'Step-by-step simulation',
 	'home.feat_subset': 'NDFSM to DFSM',
 	'home.feat_minimize': 'Minimization',
@@ -177,7 +195,6 @@ export const en: Record<keyof typeof id, string> = {
 	'home.flow_learn_body':
 		'Guides on the patterns of machine design, with examples that open in the editor and practice questions at the end.',
 	'home.flow_learn_open': 'Read the guides',
-	'home.voice_placeholder': 'More stories soon',
 	'home.statement_1': 'Tebea does not stop at right or wrong.',
 	'home.statement_2': 'It shows which strings miss, and at which step,',
 	'home.statement_3': 'then asks one question',
