@@ -3,14 +3,15 @@
 import { expect, expectNoAxeViolations, test } from './fixtures.ts';
 import type { Page } from '@playwright/test';
 
-const ROUTES = [
+// A page whose tab title is not its heading names it in `title`.
+const ROUTES: readonly { path: string; heading: string; title?: string }[] = [
 	{ path: '/', heading: 'Teman Eksplorasi Bahasa dan Eksperimen Automata' },
 	{ path: '/sandbox', heading: 'Sandbox' },
 	{ path: '/soal', heading: 'Soal' },
 	{ path: '/panduan', heading: 'Panduan' },
-	{ path: '/mulai', heading: 'Mulai dari sini' },
+	{ path: '/mulai', heading: 'Mulai dari mana?', title: 'Mulai dari sini' },
 	{ path: '/tentang', heading: 'Tentang Tebea' }
-] as const;
+];
 
 // The header has two links: About (the landing page) and Docs (/tentang).
 const NAV = [
@@ -28,11 +29,11 @@ async function openMenuIfPhone(page: Page) {
 	}
 }
 
-for (const { path, heading } of ROUTES) {
+for (const { path, heading, title } of ROUTES) {
 	test(`${path} opens, has its heading and no accessibility violations`, async ({ page }) => {
 		await page.goto(path);
 		await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
-		await expect(page).toHaveTitle(path === '/' ? 'Tebea' : `${heading} · Tebea`);
+		await expect(page).toHaveTitle(path === '/' ? 'Tebea' : `${title ?? heading} · Tebea`);
 		await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /\S/);
 		await expect(page.locator('html')).toHaveAttribute('lang', 'id');
 		if (path === '/tentang')

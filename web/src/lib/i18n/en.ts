@@ -30,7 +30,10 @@ export const en: Record<keyof typeof id, string> = {
 	'home.proof_check_body':
 		'Every verdict is computed by a formal engine, not guessed. You can run its distinguishing strings yourself.',
 	'start.title': 'Start here',
-	'start.subtitle': 'Three parts, one editor, one engine. Pick where to begin.',
+	'start.question': 'Where do you start?',
+	'start.edge_sandbox': 'try',
+	'start.edge_soal': 'test',
+	'start.edge_panduan': 'read',
 	'start.hint': 'Pick one to see what is inside.',
 	'start.count_examples_one': '{n} example ready to open',
 	'start.count_examples_many': '{n} examples ready to open',

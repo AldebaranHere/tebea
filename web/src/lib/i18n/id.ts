@@ -34,7 +34,11 @@ export const id = {
 	'home.proof_check_body':
 		'Setiap putusan dihitung oleh mesin formal, bukan ditebak. String pembedanya bisa kamu jalankan sendiri.',
 	'start.title': 'Mulai dari sini',
-	'start.subtitle': 'Tiga bagian, satu editor, satu engine. Pilih dari mana kamu mulai.',
+	'start.question': 'Mulai dari mana?',
+	// The labels of the transitions from the start state to each part.
+	'start.edge_sandbox': 'coba',
+	'start.edge_soal': 'uji',
+	'start.edge_panduan': 'baca',
 	'start.hint': 'Pilih salah satu untuk melihat isinya.',
 	'start.count_examples_one': '{n} contoh siap dibuka',
 	'start.count_examples_many': '{n} contoh siap dibuka',
