@@ -111,3 +111,14 @@ Made by `node tools/check-contrast.mjs --markdown` (run it again when a token ch
 | Success on ground (valid, saved)            | `#1f7a4d` on `#f6f7f9` | 4.96  | 3      | pass   |
 | Border strong on surface (input edge)       | `#737b88` on `#ffffff` | 4.27  | 3      | pass   |
 | Border strong on ground (input edge)        | `#737b88` on `#f6f7f9` | 3.98  | 3      | pass   |
+
+## Section pages (Mulai, Soal, Panduan, Tentang, a guide)
+
+Every section page has the same head, so the title stays in one place and one face as the student moves through the navigation:
+
+- The column is `--page-width` (64rem), padded `--space-10` above, `--space-4` at the sides. Running text keeps `--measure` (40rem).
+- The title is `.page-title` (base.css): Space Grotesk 500, `clamp(2.25rem, 5vw, 3.25rem)`, the face of the wordmark, so it costs no extra font file. A guide uses `.article-title`, one step smaller, since its title is a sentence.
+- Under it, `.page-lead`: `--text-md`, muted, at most `--measure` wide.
+- A section heading inside a page (`h2`) is the same face at 500, `--text-xl`. Card and row titles stay in the UI face at `--weight-strong`.
+- Cards (question, guide, Mulai tiles) use `--radius-xl` with a `--color-border` edge that turns `--color-border-strong` on hover.
+- On the Mulai course path, only the current topic (the first one not finished) has a filled accent button; the others are outlined.
