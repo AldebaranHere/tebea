@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
 	buildPrecacheList,
+	isDesktopApp,
 	matchCachePath,
 	shouldHandleFetch
 } from './sw-helpers.ts';
@@ -115,5 +116,21 @@ describe('matchCachePath', () => {
 	it('returns null for uncached paths', () => {
 		expect(matchCachePath('/unknown-route', precached)).toBeNull();
 		expect(matchCachePath('/soal/missing/jawaban.json', precached)).toBeNull();
+	});
+});
+
+describe('isDesktopApp', () => {
+	it('is true for the Tauri origins on Windows and macOS', () => {
+		expect(isDesktopApp({ protocol: 'http:', hostname: 'tauri.localhost' })).toBe(true);
+		expect(isDesktopApp({ protocol: 'https:', hostname: 'tauri.localhost' })).toBe(true);
+		expect(isDesktopApp({ protocol: 'tauri:', hostname: 'localhost' })).toBe(true);
+	});
+
+	it('is false for the website and the dev server', () => {
+		expect(isDesktopApp({ protocol: 'https:', hostname: 'tebea.pages.dev' })).toBe(false);
+		expect(isDesktopApp({ protocol: 'http:', hostname: 'localhost' })).toBe(false);
+		expect(isDesktopApp({ protocol: 'https:', hostname: 'tauri.localhost.example.com' })).toBe(
+			false
+		);
 	});
 });

@@ -6,6 +6,8 @@ export default defineConfig({
 	plugins: [
 		sveltekit({
 			adapter: adapter({ strict: true }),
+			// The root layout registers the worker, except in the desktop app (docs/decisions/0077).
+			serviceWorker: { register: false },
 			// Prerendered pages get this as a <meta> tag, with a hash for SvelteKit's one inline script.
 			// Directives that only work as headers (frame-ancestors) live in static/_headers.
 			csp: {

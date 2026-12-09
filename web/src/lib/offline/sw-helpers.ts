@@ -61,3 +61,15 @@ export function matchCachePath(rawPath: string, precached: ReadonlySet<string>):
 	}
 	return null;
 }
+
+/**
+ * Returns true inside the Tauri desktop app (`desktop/`): its files are already on disk there, so
+ * it registers no service worker. Windows serves the app from `http://tauri.localhost`, macOS from
+ * `tauri://localhost`.
+ */
+export function isDesktopApp(location: {
+	readonly protocol: string;
+	readonly hostname: string;
+}): boolean {
+	return location.protocol === 'tauri:' || location.hostname === 'tauri.localhost';
+}

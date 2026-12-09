@@ -5,6 +5,7 @@
 	import SiteHeader from '#lib/components/SiteHeader.svelte';
 	import SiteFooter from '#lib/components/SiteFooter.svelte';
 	import { loadLocale, t } from '#lib/i18n/index.svelte.ts';
+	import { isDesktopApp } from '#lib/offline/sw-helpers.ts';
 
 	let { children } = $props();
 
@@ -13,6 +14,13 @@
 
 	// The pages are prerendered in Indonesian; this applies the language the user saved.
 	onMount(loadLocale);
+
+	// Offline cache for the website (docs/decisions/0076). The desktop app already has its files on disk.
+	onMount(() => {
+		if ('serviceWorker' in navigator && !isDesktopApp(location)) {
+			void navigator.serviceWorker.register('/service-worker.js', { type: 'module' });
+		}
+	});
 </script>
 
 <a class="skip" href="#main">{t('nav.skip')}</a>
