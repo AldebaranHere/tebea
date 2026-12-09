@@ -58,7 +58,8 @@ try {
 		const lcp = m('largest-contentful-paint');
 		const cls = m('cumulative-layout-shift');
 		const tbt = m('total-blocking-time');
-		check('LCP', lcp, lcp <= METRICS.lcpMs, `${Math.round(lcp)} ms (max ${METRICS.lcpMs})`);
+		const maxLcp = route.lcpMs ?? METRICS.lcpMs;
+		check('LCP', lcp, lcp <= maxLcp, `${Math.round(lcp)} ms (max ${maxLcp})`);
 		check('CLS', cls, cls <= METRICS.cls, `${cls.toFixed(3)} (max ${METRICS.cls})`);
 		check('TBT', tbt, tbt <= METRICS.tbtMs, `${Math.round(tbt)} ms (max ${METRICS.tbtMs})`);
 	}

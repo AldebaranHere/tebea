@@ -6,5 +6,5 @@
 		"noImplicitOverride": true
 	},
 	"include": ["src", "test", "e2e", "*"],
-	"exclude": ["src/service-worker", "src/lib/engine/wasm", "src/lib/engine/tm-wasm"]
+	"exclude": ["src/service-worker.ts", "src/lib/engine/wasm", "src/lib/engine/tm-wasm"]
 }

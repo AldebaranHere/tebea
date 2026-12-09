@@ -17,6 +17,9 @@ export default defineConfig({
 	reporter: 'list',
 	use: {
 		baseURL: `http://127.0.0.1:${PORT}`,
+		// Block SW by default so background precaching never interferes with route-abort tests;
+		// e2e/offline.spec.ts opts back in with `test.use({ serviceWorkers: 'allow' })`.
+		serviceWorkers: 'block',
 		trace: 'retain-on-failure',
 		launchOptions: { executablePath: process.env.CHROME_PATH || undefined }
 	},

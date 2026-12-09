@@ -35,6 +35,10 @@ function makeTempBuild() {
 	writeFileSync(join(dir, 'soal', 'berakhiran-10.html'), '<h1>Question</h1>');
 	writeFileSync(join(dir, 'soal', 'berakhiran-10', '__data.json'), '{"q":1}');
 	writeFileSync(join(dir, 'sitemap.xml'), '<urlset/>');
+	writeFileSync(join(dir, 'manifest.webmanifest'), '{"name":"Tebea"}');
+	writeFileSync(join(dir, 'icon.png'), 'png-bytes');
+	writeFileSync(join(dir, 'font.woff2'), 'woff2-bytes');
+	writeFileSync(join(dir, 'hero.webp'), 'webp-bytes');
 	writeFileSync(join(dir, 'folder', 'index.html'), '<h1>Folder index</h1>');
 	writeFileSync(join(sibling, 'secret.txt'), 'do not read');
 	return {
@@ -64,6 +68,22 @@ test('serves index.html at /, soal.html at /soal even when soal/ exists, and 404
 		assert.equal(sitemap.status, 200);
 		assert.match(sitemap.headers.get('content-type') ?? '', /application\/xml/);
 		assert.equal(await sitemap.text(), '<urlset/>');
+
+		const manifest = await fetch(`${origin}/manifest.webmanifest`);
+		assert.equal(manifest.status, 200);
+		assert.match(manifest.headers.get('content-type') ?? '', /application\/manifest\+json/);
+
+		const icon = await fetch(`${origin}/icon.png`);
+		assert.equal(icon.status, 200);
+		assert.match(icon.headers.get('content-type') ?? '', /image\/png/);
+
+		const font = await fetch(`${origin}/font.woff2`);
+		assert.equal(font.status, 200);
+		assert.match(font.headers.get('content-type') ?? '', /font\/woff2/);
+
+		const hero = await fetch(`${origin}/hero.webp`);
+		assert.equal(hero.status, 200);
+		assert.match(hero.headers.get('content-type') ?? '', /image\/webp/);
 
 		const folder = await fetch(`${origin}/folder`);
 		assert.equal(folder.status, 200);
