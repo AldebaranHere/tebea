@@ -22,7 +22,7 @@ test('the first visit shows Coba contoh over an empty machine, and saves that em
 	await openSandbox(page, { example: false });
 	await expect(card(page)).toBeVisible();
 	await expect(card(page).getByRole('heading', { name: 'Coba contoh' })).toBeVisible();
-	await expect(card(page).getByRole('listitem')).toHaveCount(3);
+	await expect(card(page).getByRole('listitem')).toHaveCount(5);
 	await expect(example(page, /^Berakhiran 01/)).toContainText('Menerima string yang diakhiri 01.');
 	await expect(example(page, /^Berakhiran 01/)).toContainText('DFSM');
 	await expect(example(page, /^Pilihan dengan transisi ε/)).toContainText('NDFSM');
