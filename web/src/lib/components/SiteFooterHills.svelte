@@ -2,11 +2,11 @@
 	import { onMount } from 'svelte';
 	import { asset } from '$app/paths';
 
-	// The landscape above the home page footer, as pixels on a grid: the hills are sampled into
+	// The landscape above the site footer, as pixels on a grid: the hills are sampled into
 	// square cells with a hairline between them. The sky dissolves into the page through an ordered
 	// (Bayer) dither, and the foot settles into the deep green of the footer the same way. The
-	// pointer fills in the dither around it. Loaded only on the home page, so the app routes do not
-	// pay for it.
+	// pointer fills in the dither around it. Loaded only when the footer nears the view, and never on
+	// the app routes, which have no footer.
 	let land = $state<HTMLElement>();
 	let field = $state<HTMLCanvasElement>();
 

@@ -21,6 +21,8 @@
 		flags = new Map(),
 		active = new Set<number>(),
 		taken = new Set<string>(),
+		next = new Set<number>(),
+		upcoming = new Set<string>(),
 		takenLines,
 		dashed = new Set<string>(),
 		alsoChosen = new Set<string>(),
@@ -41,6 +43,9 @@
 		active?: ReadonlySet<number>;
 		/** The edges ("from>to") that led to the active states at this step of a run. */
 		taken?: ReadonlySet<string>;
+		/** The states of the next step of a run, and the edges to them: drawn dashed. */
+		next?: ReadonlySet<number>;
+		upcoming?: ReadonlySet<string>;
 		/** Per-edge display line indices to emphasize in multi-line labels (PDA simulation). */
 		takenLines?: ReadonlyMap<string, ReadonlySet<number>>;
 		/** The edges ("from>to") that hold a competing transition: a DPDA's dashed edges (T-070). */
@@ -103,6 +108,8 @@
 				class="edge"
 				class:chosen={chosen(edge)}
 				class:taken={taken.has(`${edge.from}>${edge.to}`)}
+				class:upcoming={upcoming.has(`${edge.from}>${edge.to}`) &&
+					!taken.has(`${edge.from}>${edge.to}`)}
 				class:dashed={dashed.has(`${edge.from}>${edge.to}`)}
 				class:also-chosen={alsoChosenEdge(edge)}
 				data-edge="{edge.from}>{edge.to}"
@@ -156,6 +163,9 @@
 				<circle class="focus-ring" cx={state.x} cy={state.y} r={RADIUS + 9} />
 				{#if selected.has(state.id)}
 					<circle class="selection" cx={state.x} cy={state.y} r={RADIUS + 5} />
+				{/if}
+				{#if next.has(state.id)}
+					<circle class="next" cx={state.x} cy={state.y} r={RADIUS + 6} />
 				{/if}
 				<circle class="state" cx={state.x} cy={state.y} r={RADIUS} />
 				{#if state.accepting}
@@ -393,6 +403,19 @@
 	.label tspan.taken {
 		fill: var(--color-accent-ink);
 		font-weight: var(--weight-strong);
+	}
+	/* The next step of a run: a dashed accent ring and a dashed edge (the dash is the sign that is
+	   not a colour), lighter than the step that is shown. */
+	.next {
+		fill: none;
+		stroke: var(--color-accent);
+		stroke-width: 2;
+		stroke-dasharray: 5 4;
+	}
+	.edge.upcoming .line {
+		stroke: var(--color-accent);
+		stroke-width: 2;
+		stroke-dasharray: 6 4;
 	}
 	/* A run: the active states are filled and drawn with a thick line (not by color alone). */
 	.node.active .state {

@@ -2,15 +2,17 @@
 	import type { Component } from 'svelte';
 	import { resolve } from '$app/paths';
 	import { t } from '#lib/i18n/index.svelte.ts';
+	import AsciiBand from './AsciiBand.svelte';
 
-	// The footer of the site. On the home page (`scenic`) it stands under a landscape (lazy-loaded
-	// via `SiteFooterHills` so app routes like `/sandbox` do not pay for its canvas script and CSS).
-	let { scenic = false }: { scenic?: boolean } = $props();
+	// The footer of the site: a band of ASCII, a landscape under it, and the links on the deep green
+	// at its foot. The landscape is lazy-loaded via `SiteFooterHills` when the footer comes near the
+	// view, so a page pays for its canvas script and picture only when it is scrolled to. The app
+	// routes (`/sandbox`, `/soal/[id]`) have no footer at all.
 
 	let Hills = $state<Component | null>(null);
 	let placeholder = $state<HTMLElement>();
 	$effect(() => {
-		if (!scenic || Hills || !placeholder) return;
+		if (Hills || !placeholder) return;
 		const load = () => {
 			if (!Hills) {
 				void import('./SiteFooterHills.svelte').then((module) => (Hills = module.default));
@@ -33,13 +35,12 @@
 	});
 </script>
 
-<footer class="site-footer" class:scenic>
-	{#if scenic}
-		{#if Hills}
-			<Hills />
-		{:else}
-			<div class="land-placeholder" bind:this={placeholder} aria-hidden="true"></div>
-		{/if}
+<AsciiBand />
+<footer class="site-footer">
+	{#if Hills}
+		<Hills />
+	{:else}
+		<div class="land-placeholder" bind:this={placeholder} aria-hidden="true"></div>
 	{/if}
 	<div class="inner">
 		<div class="brand-row">
@@ -68,16 +69,23 @@
 
 <style>
 	.site-footer {
-		border-top: 1px solid var(--color-border);
-		background: var(--color-surface);
-		color: var(--color-muted);
+		position: relative;
+		padding: 0 0 var(--space-8);
+		background: var(--color-hills-shade);
+		color: var(--color-hills-muted);
 		font-size: var(--text-sm);
-		padding: var(--space-6) var(--space-4);
+	}
+
+	.land-placeholder {
+		height: clamp(16rem, 36vw, 30rem);
+		background: var(--hills-to-shade), var(--color-ground);
 	}
 
 	.inner {
+		position: relative;
 		max-width: 72rem;
-		margin: 0 auto;
+		margin: calc(-1 * var(--space-10)) auto 0;
+		padding: 0 var(--space-4);
 		display: flex;
 		flex-direction: column;
 		gap: var(--space-3);
@@ -88,19 +96,22 @@
 		flex-wrap: wrap;
 		align-items: baseline;
 		gap: var(--space-2);
-		color: var(--color-ink);
+		color: var(--color-hills-ink);
 	}
 
 	.brand-name {
+		font-family: var(--font-display);
+		font-size: var(--text-lg);
 		font-weight: 600;
+		color: var(--color-hills-ink);
 	}
 
-	.brand-sep {
-		color: var(--color-muted);
+	.brand-sep,
+	.brand-tagline {
+		color: var(--color-hills-muted);
 	}
 
 	.brand-tagline {
-		color: var(--color-muted);
 		font-size: var(--text-sm);
 	}
 
@@ -117,13 +128,18 @@
 		display: inline-flex;
 		align-items: center;
 		min-height: var(--target-min);
-		color: var(--color-accent);
+		color: var(--color-hills-link);
 		text-decoration: underline;
 		text-underline-offset: 2px;
 	}
 
 	.footer-links a:hover {
-		color: var(--color-accent-hover, var(--color-accent));
+		color: var(--color-hills-ink);
+	}
+
+	a:focus-visible {
+		outline: var(--focus-ring-width) solid var(--color-hills-ink);
+		outline-offset: var(--focus-ring-offset);
 	}
 
 	.meta-row {
@@ -132,7 +148,7 @@
 		align-items: center;
 		gap: var(--space-2);
 		font-size: var(--text-xs);
-		color: var(--color-muted);
+		color: var(--color-hills-muted);
 	}
 
 	/* A phone wraps these rows: a dot at the end of a line reads as a stray mark, so the dots go and
@@ -148,46 +164,5 @@
 			align-items: flex-start;
 			gap: var(--space-1);
 		}
-	}
-
-	/* ---- The home page: the landscape, and the footer on the deep green under it ---- */
-	.scenic {
-		position: relative;
-		padding: 0 0 var(--space-8);
-		border-top: 0;
-		background: var(--color-hills-shade);
-		color: var(--color-hills-muted);
-	}
-	.land-placeholder {
-		height: clamp(16rem, 36vw, 30rem);
-		background: var(--hills-to-shade), var(--color-ground);
-	}
-	.scenic .inner {
-		position: relative;
-		margin-top: calc(-1 * var(--space-10));
-		padding: 0 var(--space-4);
-	}
-	.scenic .brand-row,
-	.scenic .brand-name {
-		color: var(--color-hills-ink);
-	}
-	.scenic .brand-name {
-		font-family: var(--font-display);
-		font-size: var(--text-lg);
-	}
-	.scenic .brand-sep,
-	.scenic .brand-tagline,
-	.scenic .meta-row {
-		color: var(--color-hills-muted);
-	}
-	.scenic .footer-links a {
-		color: var(--color-hills-link);
-	}
-	.scenic .footer-links a:hover {
-		color: var(--color-hills-ink);
-	}
-	.scenic a:focus-visible {
-		outline: var(--focus-ring-width) solid var(--color-hills-ink);
-		outline-offset: var(--focus-ring-offset);
 	}
 </style>

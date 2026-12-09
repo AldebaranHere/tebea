@@ -7,7 +7,11 @@ test('filters the guide list, opens the guide, and follows a related question', 
 }) => {
 	await page.goto('/panduan');
 	await expect(page.getByRole('heading', { level: 1, name: 'Panduan' })).toBeVisible();
-	await expect(page.getByRole('group', { name: 'Filter topik' })).toHaveCount(0);
+	await page
+		.getByRole('group', { name: 'Filter topik' })
+		.getByRole('radio', { name: 'DFSM', exact: true })
+		.check({ force: true });
+	await expect(page).toHaveURL(/\/panduan\?topik=dfsm$/);
 
 	await page
 		.getByRole('article')

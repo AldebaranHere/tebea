@@ -9,6 +9,7 @@
 </script>
 
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import { t } from '#lib/i18n/index.svelte.ts';
 
 	// "Coba contoh": what an empty Sandbox shows. A short list of examples (one click each), a way to
@@ -18,6 +19,7 @@
 	let {
 		examples,
 		tourSeen = false,
+		returning = false,
 		failed,
 		onexample,
 		onblank,
@@ -26,6 +28,9 @@
 		examples: readonly FirstRunRow[];
 		/** The tour was seen on this device: it is no longer offered here (the "?" button has it). */
 		tourSeen?: boolean;
+		/** The Sandbox was opened on this device before: on a phone the sheet starts folded, so it does
+		 *  not cover the canvas of a student who knows the examples. A laptop shows it whole. */
+		returning?: boolean;
 		/** The last example could not be opened. */
 		failed: boolean;
 		onexample: (id: string) => void;
@@ -33,41 +38,60 @@
 		/** Where the tour opens. No function, no tour button (the PDA mode has no tour yet). */
 		ontour?: () => void;
 	} = $props();
+
+	// untrack: the first value decides; the student folds and unfolds it after that.
+	let folded = $state(untrack(() => returning));
 </script>
 
 <div class="layer">
-	<section class="card" aria-labelledby="first-title">
-		<h2 id="first-title">{t('first.title')}</h2>
-		<p class="subtitle">{t('first.subtitle')}</p>
-
-		<ul class="examples">
-			{#each examples as example (example.id)}
-				<li>
-					<button type="button" class="example" onclick={() => onexample(example.id)}>
-						<span class="text">
-							<span class="name">{example.title}</span>
-							<span class="about">{example.description}</span>
-						</span>
-						<span class="kind">{example.chip}</span>
-					</button>
-				</li>
-			{/each}
-		</ul>
-
-		{#if failed}<p class="note" aria-live="polite">{t('first.failed')}</p>{/if}
-
-		<button type="button" class="blank" onclick={onblank}>{t('first.blank')}</button>
-
-		<div class="foot">
-			{#if !tourSeen && ontour}
-				<button type="button" class="tour" onclick={() => ontour?.()}>{t('first.tour')}</button>
-			{/if}
-			<p class="privacy">
-				<svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-					<path d="M3 8.5l3.2 3L13 4.5" stroke-linecap="round" stroke-linejoin="round" />
+	<section class="card" class:folded aria-labelledby="first-title">
+		<div class="head">
+			<h2 id="first-title">{t('first.title')}</h2>
+			<button
+				type="button"
+				class="fold"
+				aria-expanded={!folded}
+				aria-controls="first-body"
+				onclick={() => (folded = !folded)}
+			>
+				<span class="sr-only">{folded ? t('first.show') : t('first.hide')}</span>
+				<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+					<path d="M4 10l4-4 4 4" stroke-linecap="round" stroke-linejoin="round" />
 				</svg>
-				{t('first.privacy')}
-			</p>
+			</button>
+		</div>
+		<div class="body" id="first-body">
+			<p class="subtitle">{t('first.subtitle')}</p>
+
+			<ul class="examples">
+				{#each examples as example (example.id)}
+					<li>
+						<button type="button" class="example" onclick={() => onexample(example.id)}>
+							<span class="text">
+								<span class="name">{example.title}</span>
+								<span class="about">{example.description}</span>
+							</span>
+							<span class="kind">{example.chip}</span>
+						</button>
+					</li>
+				{/each}
+			</ul>
+
+			{#if failed}<p class="note" aria-live="polite">{t('first.failed')}</p>{/if}
+
+			<button type="button" class="blank" onclick={onblank}>{t('first.blank')}</button>
+
+			<div class="foot">
+				{#if !tourSeen && ontour}
+					<button type="button" class="tour" onclick={() => ontour?.()}>{t('first.tour')}</button>
+				{/if}
+				<p class="privacy">
+					<svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+						<path d="M3 8.5l3.2 3L13 4.5" stroke-linecap="round" stroke-linejoin="round" />
+					</svg>
+					{t('first.privacy')}
+				</p>
+			</div>
 		</div>
 	</section>
 </div>
@@ -103,6 +127,39 @@
 	}
 	h2 {
 		font-size: var(--text-xl);
+	}
+	.head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--space-3);
+	}
+	.body {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-3);
+	}
+	/* Folding is for a phone, where the sheet covers the canvas; a laptop always shows the card. */
+	.fold {
+		display: none;
+		flex: none;
+		align-items: center;
+		justify-content: center;
+		width: var(--target-min);
+		height: var(--target-min);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-pill);
+		background: var(--color-surface);
+		color: var(--color-ink);
+		cursor: pointer;
+	}
+	.fold svg {
+		stroke: currentColor;
+		stroke-width: 1.8;
+		transition: transform var(--duration-base) var(--ease-standard);
+	}
+	.card:not(.folded) .fold svg {
+		transform: rotate(180deg);
 	}
 	.subtitle {
 		color: var(--color-muted);
@@ -219,6 +276,15 @@
 			border-radius: var(--radius-2xl) var(--radius-2xl) 0 0;
 			border-bottom: 0;
 			padding: var(--space-4);
+		}
+		.fold {
+			display: inline-flex;
+		}
+		.folded {
+			padding-block: var(--space-2);
+		}
+		.folded .body {
+			display: none;
 		}
 	}
 </style>

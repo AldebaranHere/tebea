@@ -14,7 +14,8 @@
 	import type { TableViewProps as TableProps } from './table-props.ts';
 	import type { ConversionProps, ConversionShown } from './conversion-props.ts';
 	import type { Kind } from './document.ts';
-	import { addTest, readTests, removeTest } from './test-list.ts';
+	import { TEST_LIMITS, addTest, readTests, removeTest } from './test-list.ts';
+	import { coverStrings } from './cover.ts';
 	import { createTester } from './tester.ts';
 	import { createChecker } from './checker.ts';
 	import { flagsOf } from './checks.ts';
@@ -71,6 +72,8 @@
 		firstRun?: {
 			examples: readonly Example[];
 			tourSeen: boolean;
+			/** The Sandbox was opened on this device before: on a phone the sheet starts folded. */
+			returning?: boolean;
 			failed: boolean;
 			onexample: (id: string) => void;
 			ontour: () => void;
@@ -214,7 +217,21 @@
 		const added = addTest(testList, text);
 		if (!added.ok) return added.error;
 		changeTests(added.list);
+		addedTest = true;
 		return null;
+	}
+	// "Buat string uji otomatis": one string per transition, the ones not in the list yet.
+	function addCover(): Text {
+		const doc = editor.getState().doc;
+		if (doc.start === null) return { key: 'test.cover_no_start', params: {} };
+		const room = TEST_LIMITS.count - testList.length;
+		const fresh = coverStrings(doc, TEST_LIMITS.count).filter((s) => !testList.includes(s));
+		if (fresh.length === 0) return { key: 'test.cover_none', params: {} };
+		if (room <= 0) return { key: 'test.too_many', params: { limit: TEST_LIMITS.count } };
+		const added = fresh.slice(0, room);
+		changeTests([...testList, ...added]);
+		addedTest = true;
+		return { key: 'test.cover_done', params: { count: added.length } };
 	}
 
 	// "Coba contoh" is over the canvas while the machine is empty. It goes away for good (in this
@@ -356,6 +373,10 @@
 
 	const active = $derived(new Set(run.view?.active ?? []));
 	const taken = $derived(new Set(run.view?.taken.map((e) => `${e.from}>${e.to}`) ?? []));
+	// Where the next symbol goes, drawn dashed: students asked to see the current and the next state
+	// (survey feedback, 2026-12).
+	const next = $derived(new Set(run.view?.next ?? []));
+	const upcoming = $derived(new Set(run.view?.upcoming.map((e) => `${e.from}>${e.to}`) ?? []));
 	// A string from the feedback of a question: Simulasi opens and the run starts at its first step.
 	function tryString(input: string) {
 		chooseTab('simulation');
@@ -363,7 +384,10 @@
 	}
 	// The next steps of the sidebar: what a machine needs, then the last action of the page (on a question,
 	// "Periksa jawaban"; in the Sandbox, a run of one string). Each step does itself, or its first part.
+	// Only what the student did here counts: an example arrives with its test strings saved, and a
+	// list the student never ran must not tick "Uji sebuah string" (survey feedback, 2026-12).
 	let ran = $state(false);
+	let addedTest = $state(false);
 	$effect(() => {
 		if (run.status === 'ready') ran = true;
 	});
@@ -436,7 +460,7 @@
 				: {
 						label: 'goal.test',
 						hint: 'goal.test_hint',
-						done: ran || testList.length > 0,
+						done: ran || addedTest,
 						ready: has,
 						run: runPrimary
 					}
@@ -611,6 +635,8 @@
 			{flags}
 			{active}
 			{taken}
+			{next}
+			{upcoming}
 			onlayout={() => void autoLayout()}
 		>
 			{#snippet label(slot)}
@@ -632,6 +658,7 @@
 				<FirstRun
 					examples={firstRunRows}
 					tourSeen={firstRun.tourSeen}
+					returning={firstRun.returning}
 					failed={firstRun.failed}
 					onexample={firstRun.onexample}
 					onblank={() => (leftFirstRun = true)}
@@ -672,6 +699,7 @@
 							onadd={addString}
 							onremove={(text) => changeTests(removeTest(testList, text))}
 							onretry={() => tester.retry()}
+							oncover={addCover}
 						/>
 					{/if}
 					{#if ChecksList}

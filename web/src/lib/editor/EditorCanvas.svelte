@@ -50,6 +50,9 @@
 		flags?: ReadonlyMap<number, 'error' | 'warning'>;
 		active?: ReadonlySet<number>;
 		taken?: ReadonlySet<string>;
+		/** The states and edges of the next step of a run, drawn dashed. */
+		next?: ReadonlySet<number>;
+		upcoming?: ReadonlySet<string>;
 		takenLines?: ReadonlyMap<string, ReadonlySet<number>>;
 		/** The edges to draw dashed, "from>to" keys (the PDA's competing edges, T-070). */
 		dashed?: ReadonlySet<string>;
@@ -76,6 +79,8 @@
 		flags = new Map(),
 		active = new Set<number>(),
 		taken = new Set<string>(),
+		next = new Set<number>(),
+		upcoming = new Set<string>(),
 		takenLines,
 		dashed = new Set<string>(),
 		alsoChosen = new Set<string>(),
@@ -190,8 +195,61 @@
 		if (mode === 'in') camera = zoomBy(camera, middle, ZOOM_STEP);
 		else if (mode === 'out') camera = zoomBy(camera, middle, 1 / ZOOM_STEP);
 		else if (mode === 'reset') camera = zoomAt(camera, middle, 1);
-		else camera = fitted = fit(machineBounds(), now);
+		else {
+			const target = fit(machineBounds(), now);
+			const same =
+				Math.abs(target.x - camera.x) < 0.5 &&
+				Math.abs(target.y - camera.y) < 0.5 &&
+				Math.abs(target.scale - camera.scale) < 0.001;
+			fitted = target;
+			glideTo(target, same, middle);
+		}
 	}
+
+	// "Pas" moves the camera in a short glide, so the student sees what it did; when the machine is
+	// already fitted it gives a small bounce instead of nothing (survey feedback, 2026-12: "the fit
+	// button didn't do anything on my phone", where an example opens fitted). A press or a wheel on
+	// the canvas stops the glide; with reduced motion the camera jumps.
+	let glide = 0;
+	function glideTo(target: Camera, bounce: boolean, middle: Point) {
+		cancelAnimationFrame(glide);
+		if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+			camera = target;
+			return;
+		}
+		const from = camera;
+		const start = performance.now();
+		const ms = bounce ? 320 : 280;
+		const step = (now: number) => {
+			const t = Math.min(1, (now - start) / ms);
+			if (t >= 1) {
+				camera = target;
+				return;
+			}
+			if (bounce) {
+				camera = zoomAt(target, middle, target.scale * (1 - 0.06 * Math.sin(Math.PI * t)));
+			} else {
+				const e = 1 - (1 - t) ** 3;
+				camera = {
+					x: from.x + (target.x - from.x) * e,
+					y: from.y + (target.y - from.y) * e,
+					scale: from.scale + (target.scale - from.scale) * e
+				};
+			}
+			glide = requestAnimationFrame(step);
+		};
+		glide = requestAnimationFrame(step);
+	}
+	$effect(() => {
+		const stop = () => cancelAnimationFrame(glide);
+		viewport.addEventListener('pointerdown', stop, true);
+		viewport.addEventListener('wheel', stop, { capture: true, passive: true });
+		return () => {
+			stop();
+			viewport.removeEventListener('pointerdown', stop, true);
+			viewport.removeEventListener('wheel', stop, true);
+		};
+	});
 
 	// ---- coordinates: from the screen to the canvas, with the matrix of the moved group ----
 
@@ -882,6 +940,8 @@
 				{flags}
 				{active}
 				{taken}
+				{next}
+				{upcoming}
 				{takenLines}
 				{dashed}
 				{alsoChosen}

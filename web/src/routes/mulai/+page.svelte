@@ -2,6 +2,7 @@
 	import { onMount, tick } from 'svelte';
 	import { resolve } from '$app/paths';
 	import { EXAMPLES } from '#lib/examples/examples.ts';
+	import GuideModules from '#lib/guides/GuideModules.svelte';
 	import { groupByTopic } from '#lib/questions/list.ts';
 	import { getLocale, t } from '#lib/i18n/index.svelte.ts';
 	import type { MessageKey } from '#lib/i18n/id.ts';
@@ -28,15 +29,26 @@
 	let progress = $state.raw<ReadonlyMap<string, Progress>>(new Map());
 	const solved = $derived(data.questions.filter((q) => statusOf(progress.get(q.id)) === 'solved'));
 
-	const CHOICES: { id: Choice; title: MessageKey; body: MessageKey; count: () => string }[] = [
+	const CHOICES: {
+		id: Choice;
+		route: string;
+		edge: MessageKey;
+		title: MessageKey;
+		body: MessageKey;
+		count: () => string;
+	}[] = [
 		{
 			id: 'sandbox',
+			route: '/sandbox',
+			edge: 'start.edge_sandbox',
 			title: 'nav.sandbox',
 			body: 'start.choice_sandbox_body',
 			count: () => plural(examples.length, 'start.count_examples_one', 'start.count_examples_many')
 		},
 		{
 			id: 'soal',
+			route: '/soal',
+			edge: 'start.edge_soal',
 			title: 'nav.soal',
 			body: 'start.choice_soal_body',
 			count: () => {
@@ -52,6 +64,8 @@
 		},
 		{
 			id: 'panduan',
+			route: '/panduan',
+			edge: 'start.edge_panduan',
 			title: 'nav.panduan',
 			body: 'start.choice_panduan_body',
 			count: () => plural(data.guides.length, 'start.count_guides_one', 'start.count_guides_many')
@@ -129,8 +143,11 @@
 		list?.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' });
 	}
 
-	const text = (value: { id: string; en?: string }) => value[locale] ?? value.id;
 	const index = (i: number) => String(i + 1).padStart(2, '0');
+	// Not words to translate: the host in a card's address bar (as on the home page), and the name of
+	// the start state in the header, in the notation of the course.
+	const HOST = 'tebea';
+	const START_STATE = 'q₀';
 </script>
 
 <svelte:head>
@@ -161,9 +178,21 @@
 {/snippet}
 
 <div class="page">
-	<header class="intro">
-		<h1 class="page-title">{t('start.title')}</h1>
-		<p class="page-lead">{t('start.subtitle')}</p>
+	<header class="branch">
+		<div class="origin">
+			<svg viewBox="0 0 56 40" width="56" height="40" aria-hidden="true">
+				<path class="wire" d="M0 20h16" />
+				<path class="tip" d="M14 15.5 20 20l-6 4.5z" />
+				<circle cx="36" cy="20" r="14" />
+				<text x="36" y="20">{START_STATE}</text>
+			</svg>
+			<h1 class="sr-only">{t('start.question')}</h1>
+		</div>
+		<div class="wires" aria-hidden="true">
+			{#each CHOICES as item (item.id)}
+				<span class:on={choice === item.id}><em>{t(item.edge)}</em></span>
+			{/each}
+		</div>
 	</header>
 
 	<ul class="choices" class:open={choice !== null}>
@@ -176,58 +205,66 @@
 					aria-controls="start-list"
 					onclick={() => choose(item.id)}
 				>
-					<span class="picture" aria-hidden="true">
-						{#if item.id === 'sandbox'}
-							<!-- A DFSM reads one symbol: a token runs along the transition, the state accepts. -->
-							<svg viewBox="0 0 160 64">
-								<path class="line" d="M14 32h18" />
-								<path class="line" d="M68 32h36" />
-								<path class="head" d="M100 28l6 4-6 4z" />
-								<circle class="node" cx="50" cy="32" r="16" />
-								<circle class="node goal" cx="124" cy="32" r="16" />
-								<circle class="ring" cx="124" cy="32" r="11.5" />
-								<circle class="token" cx="70" cy="32" r="4" />
-								<text x="86" y="25">1</text>
-							</svg>
-						{:else if item.id === 'soal'}
-							<!-- The feedback of a question: the wrong strings come in, one is flagged. -->
-							<svg viewBox="0 0 160 64">
-								<g class="pop p1">
-									<rect class="chip" x="10" y="14" width="40" height="16" rx="4" />
-									<text x="30" y="26">1010</text>
-								</g>
-								<g class="pop p2">
-									<rect class="chip" x="56" y="14" width="46" height="16" rx="4" />
-									<text x="79" y="26">01010</text>
-								</g>
-								<g class="pop p3 flag">
-									<rect class="chip warn" x="108" y="14" width="42" height="16" rx="4" />
-									<text x="129" y="26">11010</text>
-								</g>
-								<path class="bar draw d1" pathLength="1" d="M10 44h96" />
-								<path class="bar draw d2" pathLength="1" d="M10 52h60" />
-							</svg>
-						{:else}
-							<!-- A page of a guide is written, and its machine is drawn. -->
-							<svg viewBox="0 0 160 64">
-								<path class="bar strong draw d1" pathLength="1" d="M10 14h70" />
-								<path class="bar draw d2" pathLength="1" d="M10 28h84" />
-								<path class="bar draw d3" pathLength="1" d="M10 38h76" />
-								<path class="bar draw d4" pathLength="1" d="M10 48h52" />
-								<circle class="node" cx="116" cy="32" r="10" />
-								<path class="line draw d3" pathLength="1" d="M126 32h10" />
-								<circle class="node goal" cx="146" cy="32" r="10" />
-							</svg>
-						{/if}
+					<span class="window" aria-hidden="true">
+						<span class="bar">
+							<span class="dots"><i></i><i></i><i></i></span>
+							<span class="url">{HOST}{item.route}</span>
+						</span>
+						<span class="picture">
+							{#if item.id === 'sandbox'}
+								<!-- A DFSM reads one symbol: a token runs along the transition, the state accepts. -->
+								<svg viewBox="0 0 160 64">
+									<path class="line" d="M14 32h18" />
+									<path class="line" d="M68 32h36" />
+									<path class="head" d="M100 28l6 4-6 4z" />
+									<circle class="node" cx="50" cy="32" r="16" />
+									<circle class="node goal" cx="124" cy="32" r="16" />
+									<circle class="ring" cx="124" cy="32" r="11.5" />
+									<circle class="token" cx="70" cy="32" r="4" />
+									<text x="86" y="25">1</text>
+								</svg>
+							{:else if item.id === 'soal'}
+								<!-- The feedback of a question: the wrong strings come in, one is flagged. -->
+								<svg viewBox="0 0 160 64">
+									<g class="pop p1">
+										<rect class="chip" x="10" y="14" width="40" height="16" rx="4" />
+										<text x="30" y="26">1010</text>
+									</g>
+									<g class="pop p2">
+										<rect class="chip" x="56" y="14" width="46" height="16" rx="4" />
+										<text x="79" y="26">01010</text>
+									</g>
+									<g class="pop p3 flag">
+										<rect class="chip warn" x="108" y="14" width="42" height="16" rx="4" />
+										<text x="129" y="26">11010</text>
+									</g>
+									<path class="bar draw d1" pathLength="1" d="M10 44h96" />
+									<path class="bar draw d2" pathLength="1" d="M10 52h60" />
+								</svg>
+							{:else}
+								<!-- A page of a guide is written, and its machine is drawn. -->
+								<svg viewBox="0 0 160 64">
+									<path class="bar strong draw d1" pathLength="1" d="M10 14h70" />
+									<path class="bar draw d2" pathLength="1" d="M10 28h84" />
+									<path class="bar draw d3" pathLength="1" d="M10 38h76" />
+									<path class="bar draw d4" pathLength="1" d="M10 48h52" />
+									<circle class="node" cx="116" cy="32" r="10" />
+									<path class="line draw d3" pathLength="1" d="M126 32h10" />
+									<circle class="node goal" cx="146" cy="32" r="10" />
+								</svg>
+							{/if}
+						</span>
 					</span>
 					<span class="text">
 						<span class="name">{t(item.title)}</span>
 						<span class="body">{t(item.body)}</span>
 						<span class="foot">
 							<span class="count">{item.count()}</span>
-							<svg class="chevron" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
-								<path d="m4 6 4 4 4-4" />
-							</svg>
+							<span class="more" aria-hidden="true">
+								<svg class="chevron" viewBox="0 0 16 16" width="16" height="16">
+									<path d="m4 6 4 4 4-4" />
+								</svg>
+							</span>
 						</span>
 					</span>
 				</button>
@@ -380,26 +417,7 @@
 		{:else}
 			<section aria-labelledby="start-panduan">
 				{@render head('start-panduan', 'start.panduan_heading', '/panduan', 'start.panduan_all')}
-				<ul>
-					{#each data.guides as item, i (item.id)}
-						<li>
-							<a href={resolve('/panduan/[id]', { id: item.id })}>
-								<span class="index">{index(i)}</span>
-								<span class="row-title">{text(item.cardTitle)}</span>
-								<span class="row-body">{text(item.summary)}</span>
-								<span class="tags">
-									<span class="tag">
-										{t('panduan.card_meta', {
-											questions: item.questionCount,
-											minutes: item.readingMinutes
-										})}
-									</span>
-								</span>
-								{@render arrow()}
-							</a>
-						</li>
-					{/each}
-				</ul>
+				<GuideModules guides={data.guides} practice={data.questions} {progress} level={3} />
 			</section>
 		{/if}
 	</div>
@@ -407,6 +425,7 @@
 
 <style>
 	.page {
+		--choice-gap: clamp(var(--space-4), 4vw, var(--space-10));
 		display: flex;
 		flex-direction: column;
 		gap: var(--space-8);
@@ -414,21 +433,143 @@
 		margin: 0 auto;
 		padding: var(--space-10) var(--space-4) var(--space-16);
 	}
-	.intro {
+	/* ---- The header: the page as a machine ----------------------------------------------------
+	   A start arrow into q₀ asks the question; a wire leaves it and branches into each card, with
+	   the label of its transition. The branch to the card that is open or pointed at turns blue. */
+	.branch {
+		margin-bottom: calc(-1 * var(--space-8));
+	}
+	.origin {
 		display: flex;
-		flex-direction: column;
+		align-items: center;
 		gap: var(--space-3);
+	}
+	.origin h1 {
+		margin: 0;
+		font: 500 clamp(1.5rem, 1rem + 1vw, 2rem) / 1.1 var(--font-display);
+		letter-spacing: -0.025em;
+	}
+	.origin svg {
+		flex: none;
+		overflow: visible;
+	}
+	.origin .wire {
+		fill: none;
+		stroke: var(--color-neutral-ink);
+		stroke-width: 1.5;
+	}
+	.origin .tip {
+		fill: var(--color-neutral-ink);
+		stroke: none;
+	}
+	.origin circle {
+		fill: var(--color-surface);
+		stroke: var(--color-accent);
+		stroke-width: 1.5;
+	}
+	.origin text {
+		fill: var(--color-accent-ink);
+		font: var(--text-sm) var(--font-notation);
+		text-anchor: middle;
+		dominant-baseline: central;
+	}
+	.wires {
+		position: relative;
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		gap: var(--choice-gap);
+		height: 3.25rem;
+	}
+	/* The bus: from under the start state to the middle of the last card. */
+	.wires::before {
+		content: '';
+		position: absolute;
+		top: 1rem;
+		left: 35.25px;
+		right: calc((100% - 2 * var(--choice-gap)) / 6);
+		height: 1.5px;
+		background: var(--color-border-strong);
+	}
+	.wires::after {
+		content: '';
+		position: absolute;
+		top: -6px;
+		left: 35.25px;
+		width: 1.5px;
+		height: calc(1rem + 7.5px);
+		background: var(--color-border-strong);
+	}
+	.wires span {
+		position: relative;
+	}
+	.wires span::before {
+		content: '';
+		position: absolute;
+		top: 1rem;
+		bottom: 6px;
+		left: calc(50% - 0.75px);
+		width: 1.5px;
+		background: var(--color-border-strong);
+		transition: background var(--duration-base) var(--ease-standard);
+	}
+	.wires span::after {
+		content: '';
+		position: absolute;
+		bottom: 2px;
+		left: calc(50% - 4.5px);
+		border: 4.5px solid transparent;
+		border-top: 6px solid var(--color-border-strong);
+		border-bottom: 0;
+		transition: border-color var(--duration-base) var(--ease-standard);
+	}
+	.wires em {
+		position: absolute;
+		top: 1.5rem;
+		left: calc(50% + var(--space-2));
+		color: var(--color-muted);
+		font: var(--text-xs) / 1 var(--font-notation);
+		font-style: normal;
+		transition: color var(--duration-base) var(--ease-standard);
+	}
+	.wires span.on::before,
+	.page:has(.choices li:nth-child(1) .card:hover) .wires span:nth-child(1)::before,
+	.page:has(.choices li:nth-child(2) .card:hover) .wires span:nth-child(2)::before,
+	.page:has(.choices li:nth-child(3) .card:hover) .wires span:nth-child(3)::before {
+		background: var(--color-accent);
+	}
+	.wires span.on::after,
+	.page:has(.choices li:nth-child(1) .card:hover) .wires span:nth-child(1)::after,
+	.page:has(.choices li:nth-child(2) .card:hover) .wires span:nth-child(2)::after,
+	.page:has(.choices li:nth-child(3) .card:hover) .wires span:nth-child(3)::after {
+		border-top-color: var(--color-accent);
+	}
+	.wires span.on em,
+	.page:has(.choices li:nth-child(1) .card:hover) .wires span:nth-child(1) em,
+	.page:has(.choices li:nth-child(2) .card:hover) .wires span:nth-child(2) em,
+	.page:has(.choices li:nth-child(3) .card:hover) .wires span:nth-child(3) em {
+		color: var(--color-accent-ink);
+	}
+	/* The wires only line up with the cards when the three stand side by side. */
+	@media (max-width: 60rem) {
+		.wires {
+			display: none;
+		}
+		.branch {
+			margin-bottom: 0;
+		}
 	}
 
 	/* ---- The three cards ---------------------------------------------------------------------- */
 	.choices {
 		display: grid;
 		grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
-		gap: clamp(var(--space-4), 4vw, var(--space-10));
+		gap: var(--choice-gap);
 		margin: 0;
 		padding: 0;
 		list-style: none;
 	}
+	/* Each card is a window of the app, as on the home page: a hairline frame, a bar with the
+	   address, and a picture of the part on a faint grid. */
 	.card {
 		position: relative;
 		display: flex;
@@ -436,7 +577,7 @@
 		width: 100%;
 		height: 100%;
 		padding: 0;
-		border: 1px solid var(--color-border-strong);
+		border: 1px solid var(--color-border);
 		border-radius: var(--radius-xl);
 		background: var(--color-surface);
 		color: var(--color-ink);
@@ -449,19 +590,21 @@
 			transform var(--duration-base) var(--ease-standard);
 	}
 	.card:hover {
-		border-color: var(--color-ink);
-		box-shadow: var(--shadow-feedback);
-		transform: translateY(-3px);
+		border-color: var(--color-border-strong);
+		box-shadow: var(--shadow-window);
+		transform: translateY(-2px);
 	}
 	.card[aria-expanded='true'] {
 		border-color: var(--color-accent);
-		box-shadow: 0 0 0 1px var(--color-accent);
+		box-shadow:
+			0 0 0 1px var(--color-accent),
+			var(--shadow-window);
 		transform: none;
 	}
 	/* While a card is open, the others step back a little. */
 	.open .card[aria-expanded='false']:not(:hover) .picture {
 		filter: grayscale(1);
-		opacity: 0.7;
+		opacity: 0.6;
 	}
 	/* The caret that ties the open card to its list. */
 	.card[aria-expanded='true']::after {
@@ -477,25 +620,57 @@
 		transform: translateX(-50%) rotate(45deg);
 	}
 
+	.window {
+		display: block;
+		overflow: hidden;
+		border-bottom: 1px solid var(--color-border);
+		border-radius: calc(var(--radius-xl) - 1px) calc(var(--radius-xl) - 1px) 0 0;
+	}
+	.bar {
+		display: flex;
+		align-items: center;
+		gap: var(--space-3);
+		height: 2rem;
+		padding: 0 var(--space-3);
+		border-bottom: 1px solid var(--color-border);
+	}
+	.dots {
+		display: flex;
+		gap: var(--space-1);
+	}
+	.dots i {
+		width: 0.4375rem;
+		height: 0.4375rem;
+		border: 1px solid var(--color-border-strong);
+		border-radius: 50%;
+		opacity: 0.6;
+	}
+	.url {
+		color: var(--color-muted);
+		font: var(--text-xs) / 1 var(--font-notation);
+	}
 	.picture {
 		display: grid;
 		place-items: center;
-		height: 7.5rem;
-		overflow: hidden;
-		border-bottom: 1px solid var(--color-border-strong);
-		border-radius: calc(var(--radius-xl) - 1px) calc(var(--radius-xl) - 1px) 0 0;
-		background-color: var(--color-neutral-tint);
-		background-image: radial-gradient(var(--color-border-strong) 0.8px, transparent 1px);
-		background-size: 14px 14px;
+		height: 7rem;
+		background-color: var(--color-surface);
+		background-image: radial-gradient(var(--color-border) 1px, transparent 1.2px);
+		background-size: 16px 16px;
 		background-position: center;
 		transition:
 			background-color var(--duration-base) var(--ease-standard),
 			filter var(--duration-base) var(--ease-standard),
 			opacity var(--duration-base) var(--ease-standard);
 	}
-	[aria-expanded='true'] .picture {
+	[aria-expanded='true'] .window {
 		border-bottom-color: var(--color-accent);
+	}
+	[aria-expanded='true'] .picture {
 		background-color: var(--color-accent-tint);
+	}
+	[aria-expanded='true'] .dots i {
+		border-color: var(--color-accent);
+		opacity: 1;
 	}
 	.picture svg {
 		width: 11rem;
@@ -654,28 +829,54 @@
 		flex-direction: column;
 		gap: var(--space-1-5);
 		padding: var(--space-5) var(--space-5) var(--space-4);
+		text-align: center;
 	}
 	.name {
-		font: var(--weight-strong) var(--text-lg) var(--font-ui);
-		letter-spacing: -0.01em;
+		font: 500 var(--text-xl) / 1.15 var(--font-display);
+		letter-spacing: -0.02em;
 	}
 	.body {
 		color: var(--color-muted);
 		font-size: var(--text-base);
-		line-height: var(--leading-normal);
+		line-height: var(--leading-relaxed);
+		text-wrap: pretty;
 	}
 	.foot {
 		display: flex;
 		align-items: center;
-		justify-content: space-between;
+		justify-content: center;
 		gap: var(--space-3);
 		margin-top: auto;
-		padding-top: var(--space-3);
+		padding-top: var(--space-4);
 	}
 	.count {
+		color: var(--color-muted);
+		font: var(--weight-strong) var(--text-xs) / 1.3 var(--font-notation);
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+	}
+	.card:hover .count,
+	[aria-expanded='true'] .count {
 		color: var(--color-accent-ink);
-		font-size: var(--text-sm);
-		font-weight: var(--weight-strong);
+	}
+	.more {
+		display: grid;
+		flex: none;
+		place-items: center;
+		width: 2rem;
+		height: 2rem;
+		border: 1px solid var(--color-border);
+		border-radius: 50%;
+		transition:
+			background var(--duration-base) var(--ease-standard),
+			border-color var(--duration-base) var(--ease-standard);
+	}
+	.card:hover .more {
+		border-color: var(--color-border-strong);
+	}
+	[aria-expanded='true'] .more {
+		border-color: var(--color-accent);
+		background: var(--color-accent);
 	}
 	.chevron {
 		flex: none;
@@ -686,8 +887,8 @@
 		stroke-linejoin: round;
 		transition: transform var(--duration-base) var(--ease-standard);
 	}
-	[aria-expanded='true'] .chevron {
-		stroke: var(--color-accent-ink);
+	[aria-expanded='true'] .more .chevron {
+		stroke: var(--color-on-accent);
 		transform: rotate(180deg);
 	}
 

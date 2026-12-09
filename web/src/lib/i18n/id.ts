@@ -34,7 +34,11 @@ export const id = {
 	'home.proof_check_body':
 		'Setiap putusan dihitung oleh mesin formal, bukan ditebak. String pembedanya bisa kamu jalankan sendiri.',
 	'start.title': 'Mulai dari sini',
-	'start.subtitle': 'Tiga bagian, satu editor, satu engine. Pilih dari mana kamu mulai.',
+	'start.question': 'Mulai dari mana?',
+	// The labels of the transitions from the start state to each part.
+	'start.edge_sandbox': 'coba',
+	'start.edge_soal': 'uji',
+	'start.edge_panduan': 'baca',
 	'start.hint': 'Pilih salah satu untuk melihat isinya.',
 	'start.count_examples_one': '{n} contoh siap dibuka',
 	'start.count_examples_many': '{n} contoh siap dibuka',
@@ -57,6 +61,12 @@ export const id = {
 	'start.sandbox_blank': 'Mulai dari kanvas kosong',
 	'start.panduan_heading': 'Panduan pola',
 	'start.panduan_all': 'Lihat semua panduan',
+	'start.module': 'Modul {n}: {name}',
+	'start.count_articles_one': '{n} artikel',
+	'start.count_articles_many': '{n} artikel',
+	'start.minutes': '{n} menit',
+	// A guide with no practice questions of its own.
+	'start.theory': 'Teori',
 	'start.topic_done': '{done}/{total} selesai',
 	'start.topic_done_label': '{done} dari {total} soal selesai',
 	'start.topic_start': 'Mulai',
@@ -103,6 +113,25 @@ export const id = {
 	'home.voice_paramita': 'TEBEA sangat membantu karena lebih mudah digunakan daripada JFLAP.',
 	'home.voice_paramita_name': 'Paramita Santoso',
 	'home.voice_paramita_role': 'Mahasiswi Fasilkom UI',
+	'home.voice_goran':
+		'Sangat keren, hints untuk soal nya sangat padat tapi informatif, jadi pemula bisa cepat paham benar / salah di bagian mana',
+	'home.voice_goran_name': 'Goran Adriano Tamrella',
+	'home.voice_goran_role': 'Mahasiswa UI',
+	'home.voice_vegard':
+		'Baru pertama kali liat platform yang bisa sangat membantu pembelajaran untuk memahami mata kuliah TBA.',
+	'home.voice_vegard_name': 'Muhammad Vegard Fathul Islam',
+	'home.voice_vegard_role': 'Mahasiswa UI',
+	'home.voice_fakhri': 'Platform ini akan sangat membantu mahasiswa dalam belajar TBA, great!',
+	'home.voice_fakhri_name': 'Fakhri Husaini Romza',
+	'home.voice_fakhri_role': 'Mahasiswa Ilmu Komputer UI',
+	'home.voice_rafa':
+		'REALLY GOOD GUYSSS!!! BETTER THAN JFLAP DEFOO! tried it in both laptop and phone, I can still control whatever I made and use the platform properly.',
+	'home.voice_rafa_name': 'Rafa',
+	'home.voice_rafa_role': 'Mahasiswa Ilmu Komputer KKI UI',
+	'home.voice_anya':
+		'JAUHH LEBIH USER FRIENDLY DIBANDING JFLAP. Ga expect tba tba ini bisa dioperasikan di mobile device. Akan sangat membantu sih buat latihan-latihan kecil, bahas bahas soal yang ga ada di tugas. Rispek parah',
+	'home.voice_anya_name': 'Anya Aleena Wardhany',
+	'home.voice_anya_role': 'Mahasiswa Ilmu Komputer UI',
 	'home.proof_heading': 'Yang kamu dapat',
 	'home.proof_login': 'Tanpa akun, tanpa instalasi',
 	'home.proof_login_body':
@@ -122,8 +151,6 @@ export const id = {
 	'home.demo_examples': 'Contoh string',
 	'home.demo_caption': 'Ini mesin sungguhan. Ketik string dari 0 dan 1, lalu jalankan.',
 	'home.features_label': 'Testimoni dan fitur TEBEA',
-	'home.features_pause': 'Jeda geseran',
-	'home.features_play': 'Putar geseran',
 	'home.feat_simulate': 'Simulasi langkah demi langkah',
 	'home.feat_subset': 'NDFSM ke DFSM',
 	'home.feat_minimize': 'Minimisasi',
@@ -181,7 +208,6 @@ export const id = {
 	'home.flow_learn_body':
 		'Panduan berbahasa Indonesia tentang pola merancang mesin, dengan contoh yang bisa dibuka di editor dan soal latihan di akhirnya.',
 	'home.flow_learn_open': 'Baca panduan',
-	'home.voice_placeholder': 'Testimoni menyusul',
 	'home.statement_1': 'TEBEA tidak berhenti di benar atau salah.',
 	'home.statement_2': 'Ia menunjukkan string mana yang meleset dan di langkah mana,',
 	'home.statement_3': 'lalu bertanya satu hal',
@@ -248,6 +274,7 @@ export const id = {
 	'editor.hint_pick_source': 'Pilih state asal transisi.',
 	'editor.hint_pick_target': 'Pilih state tujuan.',
 	'editor.label_field': 'Simbol transisi',
+	'editor.label_hint': 'Beberapa simbol? Pisahkan dengan koma: a, b',
 	'editor.type_epsilon': 'Ketik ε',
 	'editor.ask_split': 'Apakah "{text}" beberapa simbol?',
 	'editor.ask_whole': 'Satu simbol {text}',
@@ -688,10 +715,17 @@ export const id = {
 	'test.too_many': 'Paling banyak {limit} string.',
 	'test.too_long': 'String ini terlalu panjang (paling banyak {limit} karakter).',
 	'test.duplicate': 'String ini sudah ada di daftar.',
+	'test.cover': 'Buat string uji otomatis',
+	'test.cover_done':
+		'{count} string ditambahkan. Bersama-sama, string ini melewati setiap transisi.',
+	'test.cover_none': 'Semua string uji otomatis sudah ada di daftar.',
+	'test.cover_no_start': 'Tentukan start state dulu.',
 	// TODO(review): the wording of the first run and of the tour is a draft until the feedback guide (U4).
 	'first.title': 'Coba contoh',
 	'first.subtitle': 'Pilih satu untuk dibuka di kanvas. Semua contoh bisa diubah.',
 	'first.blank': 'Mulai dari kanvas kosong',
+	'first.show': 'Tampilkan contoh',
+	'first.hide': 'Sembunyikan contoh',
 	'first.tour': 'Tur 1 menit (opsional)',
 	'first.privacy': 'Tersimpan di perangkat ini. Tanpa akun.',
 	'first.failed': 'Contoh ini belum bisa dibuka. Coba lagi.',
@@ -834,6 +868,10 @@ export const id = {
 	'panduan.topic.regex': 'Regex',
 	'panduan.topic.operasi': 'Operasi',
 	'panduan.count': '{count} panduan',
+	'panduan.stat_guides': 'panduan',
+	'panduan.stat_modules': 'modul',
+	'panduan.stat_hours': 'jam membaca',
+	'panduan.stat_practice': 'soal latihan',
 	'panduan.empty': 'Belum ada panduan.',
 	'panduan.no_match': 'Tidak ada panduan yang cocok dengan topik ini.',
 	'panduan.clear': 'Tampilkan semua',
@@ -866,6 +904,8 @@ export const id = {
 	'convert.reason_empty': 'Buat minimal satu state dulu.',
 	'convert.reason_no_start': 'Tentukan start state dulu.',
 	'convert.reason_already_dfsm': 'Mesin ini sudah DFSM.',
+	'convert.auto_dfsm':
+		'Transisi mesin ini deterministik, jadi operasi khusus DFSM menjalankannya sebagai DFSM. Jenis di tab Tabel tetap NDFSM.',
 	'convert.reason_needs_dfsm':
 		'Hanya untuk DFSM. Ubah jenis mesin di tab Tabel, atau lakukan NDFSM → DFSM dulu.',
 	'convert.reason_too_big':
