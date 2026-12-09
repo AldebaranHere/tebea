@@ -242,7 +242,11 @@
 
 	// The share dialog is code that is needed only when it is opened: it is loaded then.
 	let sharing = $state.raw<MachineDocument | null>(null);
-	let ShareDialog = $state<Component<{ doc: MachineDocument; onclose: () => void }> | null>(null);
+	let ShareDialog = $state<Component<{
+		doc: MachineDocument;
+		onclose: () => void;
+		onexport?: () => void;
+	}> | null>(null);
 	$effect(() => {
 		if (sharing && !ShareDialog) {
 			void import('#lib/share/ShareDialog.svelte').then((module) => (ShareDialog = module.default));
@@ -260,6 +264,22 @@
 	});
 	function share(doc: MachineDocument) {
 		sharing = doc;
+	}
+
+	// "Ekspor ke kode" is code that is needed only when it is opened: it is loaded then.
+	let exporting = $state.raw<MachineDocument | null>(null);
+	let ExportDialog = $state<Component<{ doc: MachineDocument; onclose: () => void }> | null>(null);
+	$effect(() => {
+		if (exporting && !ExportDialog) {
+			void import('#lib/export/ExportDialog.svelte').then(
+				(module) => (ExportDialog = module.default)
+			);
+		}
+	});
+	/** From the share dialog (a phone has no export button in its bar): the one dialog gives way. */
+	function exportShared() {
+		exporting = sharing;
+		sharing = null;
 	}
 
 	// The list is code that is needed only when it is opened: it is loaded then.
@@ -391,6 +411,7 @@
 			onhelp={openTour}
 			onopendoc={(doc) => void library.openDocument(doc, true)}
 			onshare={share}
+			onexport={(doc) => (exporting = doc)}
 			machines={{ others, load: (id) => library.readDocument(id) }}
 		/>
 	{/key}
@@ -398,7 +419,12 @@
 	<div class="frame" aria-busy="true"></div>
 {/if}
 {#if Dialog}<Dialog />{/if}
-{#if sharing && ShareDialog}<ShareDialog doc={sharing} onclose={() => (sharing = null)} />{/if}
+{#if sharing && ShareDialog}
+	<ShareDialog doc={sharing} onclose={() => (sharing = null)} onexport={exportShared} />
+{/if}
+{#if exporting && ExportDialog}
+	<ExportDialog doc={exporting} onclose={() => (exporting = null)} />
+{/if}
 {#if tourOpen && Tour}<Tour onclose={closeTour} />{/if}
 {#if library.deleted && !library.open}
 	<div class="toast-slot">

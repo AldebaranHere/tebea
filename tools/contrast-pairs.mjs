@@ -148,6 +148,21 @@ export const PAIRS = [
 		"--color-bar-ink",
 		"--color-bar-deep",
 	),
+	// The code panel of "Ekspor ke kode".
+	text("Code ink on the code panel", "--color-code-ink", "--color-code"),
+	text("Code ink on the file bar", "--color-code-ink", "--color-code-raised"),
+	text("Code muted on the code panel", "--color-code-muted", "--color-code"),
+	text("Code muted on the file bar", "--color-code-muted", "--color-code-raised"),
+	text("Code keyword on the code panel", "--color-code-keyword", "--color-code"),
+	text("Code keyword on the file bar", "--color-code-keyword", "--color-code-raised"),
+	text("Code string on the code panel", "--color-code-string", "--color-code"),
+	text("Code string on the file bar", "--color-code-string", "--color-code-raised"),
+	text("Code type on the code panel", "--color-code-type", "--color-code"),
+	text("Code type on the file bar", "--color-code-type", "--color-code-raised"),
+	text("Code function on the code panel", "--color-code-function", "--color-code"),
+	text("Code function on the file bar", "--color-code-function", "--color-code-raised"),
+	text("Code number on the code panel", "--color-code-number", "--color-code"),
+	text("Code number on the file bar", "--color-code-number", "--color-code-raised"),
 ];
 
 // Colors that are not required to be seen: separators and the dots of the canvas.
@@ -168,4 +183,7 @@ export const DECORATIVE = [
 	// The ASCII texture and the grid over the landscape at the foot of the home page.
 	"--color-hills-glyph",
 	"--color-hills-grid",
+	// Separators and hover fills of the code panel.
+	"--color-code-line",
+	"--color-code-hover",
 ];

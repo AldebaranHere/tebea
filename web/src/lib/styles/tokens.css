@@ -144,6 +144,9 @@
 
 	/* The site header: sticky over the content pages, a little glass so the page shows through. */
 	--header-height: var(--space-14);
+	/* The column of every section page (Mulai, Soal, Panduan, Tentang), and the measure of running text. */
+	--page-width: 64rem;
+	--measure: 40rem;
 	--color-header-glass: rgb(255 255 255 / 0.82);
 	--shadow-header: 0 1px 0 rgb(10 20 40 / 0.04), 0 8px 24px -12px rgb(10 20 40 / 0.12);
 
@@ -163,6 +166,20 @@
 		rgb(13 42 20 / 0.6) 82%,
 		var(--color-hills-shade) 100%
 	);
+
+	/* The code panel of "Ekspor ke kode": a dark editor surface, so that the code reads as code. Every
+	   text color is at least 7:1 on --color-code and 4.5:1 on --color-code-raised. */
+	--color-code: #0f1c1f; /* the code */
+	--color-code-raised: #172a2e; /* the bar of the file above the code */
+	--color-code-line: rgb(255 255 255 / 0.08); /* separators on the code panel (decorative) */
+	--color-code-hover: rgb(255 255 255 / 0.1); /* a button on the bar, hovered (decorative) */
+	--color-code-ink: #e6eef0; /* plain code */
+	--color-code-muted: #93a8ad; /* line numbers and comments */
+	--color-code-keyword: #f3bf6f; /* saffron */
+	--color-code-string: #a6e3b5; /* green */
+	--color-code-type: #93cdfb; /* blue */
+	--color-code-function: #e2c4ff; /* lilac */
+	--color-code-number: #ffb8a8; /* coral */
 
 	/* Motion. Turned off by prefers-reduced-motion in base.css. */
 	--duration-fast: 120ms;

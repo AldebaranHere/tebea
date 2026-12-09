@@ -49,6 +49,7 @@
 		onhelp,
 		onopendoc,
 		onshare,
+		onexport,
 		machines,
 		tabs = SANDBOX_TABS,
 		startTab,
@@ -80,6 +81,8 @@
 		onopendoc?: (doc: MachineDocument) => void;
 		/** The share button: the page shows the dialog for this document (the machine as it is now). */
 		onshare?: (doc: MachineDocument) => void;
+		/** The "Ekspor ke kode" button: the page shows the export dialog for this document. */
+		onexport?: (doc: MachineDocument) => void;
 		/** The other saved machines, for the second machine of a union, and how to read one. */
 		machines?: Pick<ConversionProps, 'others' | 'load'>;
 		/** The tabs of the panel, in order. A page of a question leaves out Konversi and adds Umpan balik. */
@@ -562,6 +565,24 @@
 					<circle cx="12" cy="12" r="9" />
 					<path d="M9.6 9.4a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1.1.9-1.1 1.6" stroke-linecap="round" />
 					<path d="M12 16.8h.01" stroke-linecap="round" />
+				</svg>
+			</button>
+		{/if}
+		{#if onexport && snapshot.doc.states.length > 0}
+			<button
+				type="button"
+				class="share export"
+				aria-label={t('export.open_button')}
+				title={t('export.open_button')}
+				onclick={() => onexport(snapshot.doc)}
+			>
+				<svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+					<path
+						d="M8.5 7L3.5 12l5 5M15.5 7l5 5-5 5"
+						stroke-linecap="round"
+						stroke-linejoin="round"
+					/>
+					<path d="M13.4 4.5l-2.8 15" stroke-linecap="round" />
 				</svg>
 			</button>
 		{/if}
