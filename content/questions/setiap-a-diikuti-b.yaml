@@ -1,0 +1,48 @@
+# yaml-language-server: $schema=./schema.json
+#
+# Written for Tebea. The solution (and any machine in the statement) was checked against a
+# brute-force definition of the language by a generator script.
+
+schemaVersion: 1
+id: setiap-a-diikuti-b
+
+title:
+  id: "Setiap a langsung diikuti b"
+  en: "Every a is followed by b"
+
+statement:
+  id: |-
+    Buat DFSM atas alfabet `Σ = {a, b}` yang menerima semua string yang setiap `a`-nya langsung diikuti oleh `b`. String tanpa `a`, termasuk string kosong, diterima.
+
+    Mesinmu harus lengkap.
+  en: |-
+    Build a DFSM over `Σ = {a, b}` that accepts every string in which each `a` is immediately followed by `b`. Strings with no `a`, the empty string included, are accepted.
+
+    Your machine must be complete.
+
+type: build-dfsm
+alphabet: [a, b]
+
+difficulty: 2
+week: 1
+pattern: awalan-akhiran
+
+hints:
+  - id: "Setelah membaca `a`, mesin menunggu `b`."
+    en: "After reading `a`, the machine waits for a `b`."
+  - id: "`aa` tidak bisa diperbaiki lagi: arahkan ke dead state."
+    en: "`aa` cannot be repaired any more: send it to a dead state."
+
+examples:
+  accept: ["", "b", "ab", "ababb", "babbbab", "bbababbb"]
+  reject: ["a", "aa", "ba", "aaaaa", "aabaaaab", "aaaabbaba"]
+
+solution:
+  start: q0
+  accepting: [q0]
+  transitions:
+    - q0 a q1
+    - q0 b q0
+    - q1 a q2
+    - q1 b q0
+    - q2 a,b q2

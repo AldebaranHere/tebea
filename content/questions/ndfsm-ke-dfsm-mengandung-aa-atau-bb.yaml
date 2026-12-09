@@ -1,0 +1,72 @@
+# yaml-language-server: $schema=./schema.json
+#
+# Written for Tebea. The solution (and any machine in the statement) was checked against a
+# brute-force definition of the language by a generator script.
+
+schemaVersion: 1
+id: ndfsm-ke-dfsm-mengandung-aa-atau-bb
+
+title:
+  id: "Ubah NDFSM ke DFSM: memuat aa atau bb"
+  en: "NDFSM to DFSM: contains aa or bb"
+
+statement:
+  id: |-
+    Mesin `N` adalah NDFSM dengan state `s0`, `s1`, `s3`, `s2`, start state `s0`, dan accepting state `s3`. Transisinya:
+
+    `s0`: `a` → `s0`, `s1`; `b` → `s0`, `s2`
+
+    `s1`: `a` → `s3`
+
+    `s3`: `a` → `s3`; `b` → `s3`
+
+    `s2`: `b` → `s3`
+
+    Buat DFSM atas alfabet `Σ = {a, b}` yang ekuivalen dengan `N`: menerima tepat bahasa yang sama.
+
+    Mesinmu harus lengkap.
+  en: |-
+    Machine `N` is an NDFSM with the states `s0`, `s1`, `s3`, `s2`, the start state `s0`, and the accepting states `s3`. Its transitions:
+
+    `s0`: `a` → `s0`, `s1`; `b` → `s0`, `s2`
+
+    `s1`: `a` → `s3`
+
+    `s3`: `a` → `s3`; `b` → `s3`
+
+    `s2`: `b` → `s3`
+
+    Build a DFSM over `Σ = {a, b}` that is equivalent to `N`: it accepts exactly the same language.
+
+    Your machine must be complete.
+
+type: build-dfsm
+alphabet: [a, b]
+
+difficulty: 3
+week: 4
+pattern: ndfsm-ke-dfsm
+
+hints:
+  - id: "Pakai konstruksi subset: setiap state DFSM adalah himpunan state NDFSM."
+    en: "Use the subset construction: each DFSM state is a set of NDFSM states."
+  - id: "Mulai dari ε-closure start state, lalu hanya buat himpunan yang benar-benar terjangkau."
+    en: "Start from the ε-closure of the start state, and make only the sets that can be reached."
+  - id: "Himpunan kosong menjadi dead state."
+    en: "The empty set becomes a dead state."
+
+examples:
+  accept: ["aa", "bb", "aaa", "aaaaa", "aaabbabb", "aaaabaaba"]
+  reject: ["", "a", "b", "ababa", "ababab", "abababa"]
+
+solution:
+  start: q0
+  accepting: [q3]
+  transitions:
+    - q0 a q1
+    - q0 b q2
+    - q1 a q3
+    - q1 b q2
+    - q2 a q1
+    - q2 b q3
+    - q3 a,b q3

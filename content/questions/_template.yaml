@@ -9,7 +9,8 @@
 #   pnpm check:questions --schema-only  only the shape of the files (no Rust or WASM needed)
 #
 # Everything is read as text: 0110 stays 0110 and yes stays yes. Questions must be original:
-# never copy or closely paraphrase current or past homework or exams.
+# never copy or closely paraphrase active homework or exams (past problems require explicit
+# owner/lecturer approval; see docs/decisions/0075-approved-past-homework-questions.md).
 
 schemaVersion: 1
 id: nama-soal # lowercase letters, digits and single hyphens; the same as the name of the file

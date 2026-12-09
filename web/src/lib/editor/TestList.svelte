@@ -16,7 +16,8 @@
 		problem,
 		onadd,
 		onremove,
-		onretry
+		onretry,
+		oncover
 	}: {
 		rows: { text: string; outcome: StringOutcome | undefined }[];
 		status: TestStatus;
@@ -25,7 +26,10 @@
 		onadd: (text: string) => Text | null;
 		onremove: (text: string) => void;
 		onretry: () => void;
+		/** Adds strings made from the machine (one per transition); returns what to say. */
+		oncover?: () => Text;
 	} = $props();
+	let coverNote = $state<Text | null>(null);
 
 	let draft = $state('');
 	let note = $state<Text | null>(null);
@@ -112,6 +116,12 @@
 		<p id="test-hint" class="muted">{t('test.hint')}</p>
 		{#if note}<p class="note" aria-live="polite">{t(note.key, note.params)}</p>{/if}
 	</form>
+	{#if oncover}
+		<button type="button" class="cover" onclick={() => (coverNote = oncover())}>
+			{t('test.cover')}
+		</button>
+		<p class="muted" aria-live="polite">{coverNote ? t(coverNote.key, coverNote.params) : ''}</p>
+	{/if}
 </div>
 
 <style>
@@ -236,6 +246,26 @@
 		background: var(--color-surface);
 		color: var(--color-ink);
 		font-weight: var(--weight-strong);
+	}
+	.cover {
+		align-self: flex-start;
+		min-height: var(--target-min);
+		padding: 0 var(--space-4);
+		border: 1px dashed var(--color-border-strong);
+		border-radius: var(--radius-lg);
+		background: var(--color-surface);
+		color: var(--color-ink);
+		font: inherit;
+		font-size: var(--text-sm);
+		font-weight: var(--weight-strong);
+		cursor: pointer;
+	}
+	.cover:hover {
+		border-color: var(--color-ink);
+	}
+	.cover:focus-visible {
+		outline: var(--focus-ring-width) solid var(--focus-ring-color);
+		outline-offset: var(--focus-ring-offset);
 	}
 	.note {
 		padding: var(--space-2) var(--space-3);

@@ -246,7 +246,7 @@ test('PDA label form (phone sheet and desktop popover): inputs and buttons are n
 	isMobile
 }) => {
 	await openPda(page);
-	const stage = page.locator('.stage svg');
+	const stage = page.locator('.stage svg.world');
 
 	const addStateBtn = page.getByRole('button', { name: /^Tambah state/ });
 	if (isMobile) {

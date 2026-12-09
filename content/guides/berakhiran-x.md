@@ -1,7 +1,7 @@
 ---
 schemaVersion: 1
 id: berakhiran-x
-order: 1
+order: 7
 topic: dfsm
 readingMinutes: 6
 cardTitle:

@@ -199,11 +199,12 @@
 		min-height: var(--target-min);
 		padding: var(--space-1) var(--space-3);
 		background: var(--color-surface);
-		border: 1px solid var(--color-border);
+		/* The edge is the only thing that shows a control here: 3:1 (WCAG 1.4.11, design-system.md). */
+		border: 1px solid var(--color-border-strong);
 		border-radius: var(--radius-md);
 		color: var(--color-ink);
 		font-family: var(--font-ui);
-		font-size: var(--text-xs);
+		font-size: var(--text-sm);
 		font-weight: var(--weight-strong);
 		cursor: pointer;
 		transition:
@@ -235,7 +236,7 @@
 	.trigger-chevron {
 		color: var(--color-muted);
 		font-size: var(--text-2xs);
-		transition: transform 0.15s ease;
+		transition: transform var(--duration-fast) var(--ease-standard);
 	}
 
 	.switcher-trigger.active .trigger-chevron {
@@ -247,8 +248,8 @@
 		top: calc(100% + var(--space-1));
 		left: 0;
 		z-index: 100;
-		min-width: 260px;
-		max-width: calc(100vw - 32px);
+		min-width: 16rem;
+		max-width: calc(100vw - 2 * var(--space-4));
 		background: var(--color-surface);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-md);
@@ -291,11 +292,13 @@
 		background: transparent;
 		color: var(--color-ink);
 		font-family: var(--font-ui);
-		font-size: var(--text-xs);
+		font-size: var(--text-sm);
 		font-weight: var(--weight-strong);
 		text-align: left;
 		cursor: pointer;
-		transition: all 0.12s ease;
+		transition:
+			background-color var(--duration-fast) var(--ease-standard),
+			color var(--duration-fast) var(--ease-standard);
 	}
 
 	.switcher-item:hover:not(.disabled) {
@@ -324,7 +327,7 @@
 	.coming-soon-badge {
 		font-size: var(--text-2xs);
 		font-weight: normal;
-		padding: 1px 6px;
+		padding: 0 var(--space-1-5);
 		border-radius: var(--radius-sm);
 		background: var(--color-ground);
 		color: var(--color-muted);

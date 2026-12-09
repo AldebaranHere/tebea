@@ -112,10 +112,10 @@ Status legend: `proposed` | `todo` | `in-progress` | `blocked` | `done` | `rejec
 **Owner:** planner (the owner asked for it directly on 2026-12-09)
 **Branch:** `dev-becca`
 **Goal:** a Windows setup `.exe` and a macOS `.dmg` that open Tebea in its own window, offline, with no browser.
-**Scope (in):** ADR 0077.
+**Scope (in):** ADR 0080.
 **Non-goals (out):** code signing, auto-update, Linux, app stores.
 **Files expected to touch:** `desktop/`, `pnpm-workspace.yaml`, `pnpm-lock.yaml`, `.gitignore`, `web/vite.config.ts`, `web/src/routes/+layout.svelte`, `web/src/lib/offline/sw-helpers*.ts`, `.github/workflows/desktop.yml`, `tools/check-workflows.mjs`, `CLAUDE.md`, `docs/`.
-**Design reference:** ADR 0077.
+**Design reference:** ADR 0080.
 **Acceptance criteria:**
 - AC1: `desktop.yml` is green on Windows and macOS and uploads both installers.
 - AC2: on Windows 11 the installer needs no administrator rights, and the app opens the home page, the Sandbox (simulate a DFSM), a question and a guide with Wi-Fi off.

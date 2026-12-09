@@ -36,8 +36,8 @@ const LABEL_HEIGHT = 20;
 const LABEL_PADDING = 8;
 const MONO_CHAR = 9.6; // JetBrains Mono at --text-md (16 px): 0.6 em
 const UI_CHAR = 7; // Plus Jakarta Sans at 12 px, on average
-/** The room for the name of a state: inside the inner circle of an accepting state. */
-export const NAME_ROOM = 2 * INNER_RADIUS - 10;
+/** The room for the name of a state: inside the inner circle of an accepting state, 3 px from each side. */
+export const NAME_ROOM = 2 * INNER_RADIUS - 6;
 const NAME_SIZE = { max: 16, min: 11 };
 const EMPTY_BOUNDS = { x: 0, y: 0, width: 400, height: 240 };
 
@@ -227,19 +227,68 @@ export function overflowTarget(label: LabelShape): Box | null {
 	};
 }
 
+/**
+ * The widths of the characters of a name, in em: Plus Jakarta Sans at weight 600, measured in the
+ * browser and rounded up, so that the estimate is never narrower than the text. A character that is
+ * not here (a Greek letter, a symbol) counts as wide.
+ */
+const LOWER_EM = [
+	0.59, 0.68, 0.62, 0.68, 0.63, 0.42, 0.67, 0.6, 0.26, 0.26, 0.58, 0.26, 0.93, 0.6, 0.67, 0.68,
+	0.68, 0.38, 0.53, 0.42, 0.6, 0.57, 0.87, 0.55, 0.58, 0.49
+];
+const UPPER_EM = [
+	0.71, 0.71, 0.79, 0.76, 0.62, 0.6, 0.83, 0.75, 0.29, 0.4, 0.69, 0.55, 0.89, 0.75, 0.89, 0.66,
+	0.89, 0.67, 0.66, 0.55, 0.73, 0.7, 1.02, 0.65, 0.66, 0.59
+];
+const DIGIT_EM = [0.73, 0.41, 0.61, 0.63, 0.66, 0.63, 0.62, 0.57, 0.65, 0.62];
+const widths = (chars: string, ems: readonly number[]) =>
+	[...chars].map((c, i) => [c, ems[i]!] as const);
+const CHAR_EM: ReadonlyMap<string, number> = new Map([
+	...widths('abcdefghijklmnopqrstuvwxyz', LOWER_EM),
+	...widths('ABCDEFGHIJKLMNOPQRSTUVWXYZ', UPPER_EM),
+	...widths('0123456789', DIGIT_EM),
+	...widths(
+		`<>&"'()[]{},.:;!?*+=/#$%@^~|`,
+		[
+			0.66, 0.66, 0.79, 0.48, 0.3, 0.37, 0.37, 0.4, 0.4, 0.39, 0.39, 0.34, 0.36, 0.36, 0.38, 0.36,
+			0.57, 0.53, 0.66, 0.66, 0.5, 0.89, 0.66, 1.04, 0.94, 0.66, 0.66, 0.38
+		]
+	),
+	...widths('εΣ∅δλ', [0.46, 0.55, 0.66, 0.61, 0.53]),
+	['_', 0.66],
+	['-', 0.58],
+	['…', 0.76],
+	[' ', 0.28]
+]);
+/** Any other character of the Basic Multilingual Plane, and one beyond it (an emoji, drawn wider). */
+const OTHER_EM = 0.9;
+const ASTRAL_EM = 1.4;
+
+/** The width of `text` at `fontSize` px, by the classes of its characters. */
+export function nameWidth(text: string, fontSize: number): number {
+	let em = 0;
+	for (const c of text) em += CHAR_EM.get(c) ?? (c.length > 1 ? ASTRAL_EM : OTHER_EM);
+	return em * fontSize;
+}
+
 /** The name in a circle: full size if it fits, then smaller, then cut with an ellipsis. */
 export function stateText(name: string): StateShape['text'] {
-	const chars = [...name];
-	const size = Math.min(NAME_SIZE.max, NAME_ROOM / (0.6 * Math.max(1, chars.length)));
+	const perPx = Math.max(nameWidth(name, 1), 0.01);
+	const size = Math.min(NAME_SIZE.max, NAME_ROOM / perPx);
 	if (size >= NAME_SIZE.min) {
 		return { content: name, fontSize: Math.floor(size * 10) / 10, truncated: false };
 	}
-	const fit = Math.floor(NAME_ROOM / (0.6 * NAME_SIZE.min));
-	return {
-		content: chars.slice(0, fit - 1).join('') + '…',
-		fontSize: NAME_SIZE.min,
-		truncated: true
-	};
+	// The longest start of the name that fits with its ellipsis.
+	const chars = [...name];
+	let content = '…';
+	for (let n = chars.length - 1; n > 0; n--) {
+		const cut = chars.slice(0, n).join('') + '…';
+		if (nameWidth(cut, NAME_SIZE.min) <= NAME_ROOM) {
+			content = cut;
+			break;
+		}
+	}
+	return { content, fontSize: NAME_SIZE.min, truncated: true };
 }
 
 // ---- angles ----

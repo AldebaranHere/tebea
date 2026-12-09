@@ -53,12 +53,18 @@ async function withEdge(page: Page) {
 		expect(await nodes(page).count()).toBe(0);
 	}).toPass();
 	// Two states far enough apart that the line between them has room around it.
-	await page.getByRole('button', { name: 'Tambah state', exact: true }).click();
+	await page
+		.getByRole('toolbar', { name: 'Alat editor' })
+		.getByRole('button', { name: 'Tambah state', exact: true })
+		.click();
 	const area = (await canvas(page).boundingBox())!;
 	await page.mouse.click(area.x + 80, area.y + 160);
 	await page.mouse.click(area.x + area.width - 80, area.y + 160);
 	await expect(nodes(page)).toHaveCount(2);
-	await page.getByRole('button', { name: 'Tambah transisi', exact: true }).click();
+	await page
+		.getByRole('toolbar', { name: 'Alat editor' })
+		.getByRole('button', { name: 'Tambah transisi', exact: true })
+		.click();
 	await q(page, 'q0').click();
 	await q(page, 'q1').click();
 	await expect(box(page)).toBeFocused();
@@ -171,7 +177,10 @@ test.describe('with a mouse', () => {
 		page
 	}) => {
 		await withEdge(page);
-		await page.getByRole('button', { name: 'Tambah state', exact: true }).click();
+		await page
+			.getByRole('toolbar', { name: 'Alat editor' })
+			.getByRole('button', { name: 'Tambah state', exact: true })
+			.click();
 		const at = await edgeMiddle(page);
 		await page.mouse.click(at.x, at.y);
 		await expect(nodes(page)).toHaveCount(3);
@@ -198,7 +207,9 @@ test.describe('with a mouse', () => {
 		await menu(page).getByRole('menuitem', { name: 'Tambah transisi dari sini' }).click();
 		await expect(page.getByText('Pilih state tujuan.').first()).toBeVisible();
 		await expect(
-			page.getByRole('button', { name: 'Tambah transisi', exact: true })
+			page
+				.getByRole('toolbar', { name: 'Alat editor' })
+				.getByRole('button', { name: 'Tambah transisi', exact: true })
 		).toHaveAttribute('aria-pressed', 'true');
 		await q(page, 'q0').click();
 		await expect(box(page)).toBeFocused();

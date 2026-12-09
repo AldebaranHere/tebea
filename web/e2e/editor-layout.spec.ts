@@ -34,7 +34,10 @@ test('the button of the bar has air above and below it, and a hit area of 44 px'
 	await openSandbox(page);
 	const button = page.getByRole('button', { name: 'Tata letak otomatis' });
 	const box = (await button.boundingBox())!;
-	const bar = (await page.locator('.editor .work > .bar').boundingBox())!;
+	const bar = (await page
+		.locator('.editor .inspector-head, .editor .work > .bar')
+		.first()
+		.boundingBox())!;
 	// It does not touch the lines of the bar: at least 3 px above and below.
 	expect(box.y - bar.y).toBeGreaterThanOrEqual(3);
 	expect(bar.y + bar.height - (box.y + box.height)).toBeGreaterThanOrEqual(3);

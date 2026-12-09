@@ -10,7 +10,7 @@ Every question is one YAML file in this folder: `content/questions/<id>.yaml`. A
 
 ### 1. Aturan utama
 
-- **Ajarkan pola, bukan jawaban tugas.** Soal harus asli: jangan menyalin atau memparafrasekan soal dari tugas, kuis, atau ujian mata kuliah mana pun (termasuk Fasilkom UI).
+- **Ajarkan pola, bukan jawaban tugas.** Soal harus asli: jangan menyalin atau memparafrasekan soal dari tugas, kuis, atau ujian yang sedang dipakai (soal tugas terdahulu hanya diperbolehkan dengan persetujuan eksplisit pemilik/dosen; lihat [`docs/decisions/0075-approved-past-homework-questions.md`](../../docs/decisions/0075-approved-past-homework-questions.md)).
 - **Kunci jawaban bersifat publik.** Tebea tidak punya server backend. Saat situs dibangun, `solution` dikirim ke browser sebagai `/soal/<id>/jawaban.json` agar jawaban mahasiswa bisa diperiksa langsung di perangkatnya. Ini wajar untuk alat belajar mandiri — karena itu, jangan pernah memakai soal yang sedang dipakai untuk penilaian.
 - **Gunakan istilah dari glosarium.** Lihat [`docs/glossary.md`](../../docs/glossary.md) (`state`, `start state`, `accepting state`, `dead state`, `transisi`, `string`, `alfabet`, `simbol`).
 
@@ -76,7 +76,7 @@ Untuk `write-regex`, `solution` berupa satu string ekspresi reguler dengan notas
 
 ### 5. Daftar periksa sebelum membuka pull request
 
-- [ ] Soal ini asli (bukan dari tugas, kuis, atau ujian) dan melatih pola di `pattern`.
+- [ ] Soal ini asli (atau soal tugas terdahulu yang sudah disetujui sesuai [ADR 0075](../../docs/decisions/0075-approved-past-homework-questions.md), bukan penilaian aktif) dan melatih pola di `pattern`.
 - [ ] `pnpm check:questions --report` lulus, dan daftar string yang diterima pada laporan sesuai dengan kalimat di `statement`.
 - [ ] Semua syarat di dalam `statement` (misalnya "harus lengkap", "paling banyak 3 state", "tanpa transisi ε") sama dengan yang tertulis di `type` dan `constraints`.
 - [ ] `examples.accept` dan `examples.reject` mencakup kasus batas (string kosong `""`, string 1 simbol, dan string yang hampir diterima).
@@ -88,7 +88,7 @@ Untuk `write-regex`, `solution` berupa satu string ekspresi reguler dengan notas
 
 ### 1. Core rules
 
-- **Teach patterns, not homework answers.** Questions must be original: never copy or closely paraphrase a question from homework, a quiz or an exam of any course.
+- **Teach patterns, not homework answers.** Questions must be original: never copy or closely paraphrase a question from active homework, quizzes or exams (past course problems are permitted only with explicit owner/lecturer approval; see [`docs/decisions/0075-approved-past-homework-questions.md`](../../docs/decisions/0075-approved-past-homework-questions.md)).
 - **The reference solution is public.** Tebea has no backend server. At build time, `solution` is shipped to the browser as `/soal/<id>/jawaban.json` so that student answers can be graded on the device. This is normal for a self-study tool — never add a question that is used for grading.
 - **Follow the glossary.** See [`docs/glossary.md`](../../docs/glossary.md) for Indonesian terms.
 
@@ -128,7 +128,7 @@ Every value in the YAML file is read as text first, so an unquoted `0110` stays 
 
 ### 4. Pull-request checklist for a question
 
-- [ ] The question is original and practises the pattern named in `pattern`.
+- [ ] The question is original (or an approved past problem per [ADR 0075](../../docs/decisions/0075-approved-past-homework-questions.md), never active assessment) and practises the pattern named in `pattern`.
 - [ ] `pnpm check:questions --report` passes, and the printed accepted strings match the wording of `statement`.
 - [ ] Every requirement mentioned in `statement` matches `type` and `constraints`.
 - [ ] `examples.accept` and `examples.reject` cover edge cases (the empty string, single-symbol strings, near-misses).

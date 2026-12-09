@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=./schema.json
+#
+# Written for Tebea. The solution (and any machine in the statement) was checked against a
+# brute-force definition of the language by a generator script.
+
+schemaVersion: 1
+id: irisan-memuat-11-nol-ganjil
+
+title:
+  id: "Irisan: memuat 11 dan jumlah 0 ganjil"
+  en: "Intersection: contains 11 and an odd number of 0"
+
+statement:
+  id: |-
+    Buat DFSM atas alfabet `Σ = {0, 1}` yang menerima semua string yang memuat `11` sebagai substring dan jumlah `0`-nya ganjil.
+  en: |-
+    Build a DFSM over `Σ = {0, 1}` that accepts every string that contains `11` as a substring and has an odd number of `0`.
+
+type: build-dfsm
+alphabet: [0, 1]
+
+difficulty: 3
+week: 8
+pattern: irisan
+
+hints:
+  - id: "Ini irisan dua bahasa: pakai mesin produk."
+    en: "This is the intersection of two languages: use a product machine."
+  - id: 'Mesin untuk "memuat `11`" punya 3 state dan mesin untuk "jumlah `0` ganjil" punya 2, jadi produknya paling banyak 6 state.'
+    en: 'The machine for "contains `11`" has 3 states and the one for "odd number of `0`" has 2, so the product has at most 6 states.'
+
+examples:
+  accept: ["011", "110", "0111", "00011", "00111011", "000110110"]
+  reject: ["", "0", "1", "00000", "00000100", "11111100"]
+
+solution:
+  start: q0
+  accepting: [q5]
+  transitions:
+    - q0 0 q1
+    - q0 1 q2
+    - q1 0 q0
+    - q1 1 q3
+    - q2 0 q1
+    - q2 1 q4
+    - q3 0 q0
+    - q3 1 q5
+    - q4 0 q5
+    - q4 1 q4
+    - q5 0 q4
+    - q5 1 q5

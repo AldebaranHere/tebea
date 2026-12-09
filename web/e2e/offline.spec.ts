@@ -1,6 +1,8 @@
 // The service worker precaches the whole site, so it still works with the network off.
 import { expect, test } from './fixtures.ts';
 
+test.use({ serviceWorkers: 'allow' });
+
 test('works offline after one visit', async ({ page, context }) => {
 	await page.goto('/');
 	await page.evaluate(() => navigator.serviceWorker.ready);

@@ -14,8 +14,8 @@ test('a check makes the question "Sudah dicoba" after a reload, and the reset ta
 	await page.reload();
 	await page.locator('.editor[data-ready]').waitFor();
 	const panel = page.getByRole('complementary', { name: 'Panel' });
-	await panel
-		.locator('#panel-pane-feedback')
+	await page
+		.locator('.inspector-head, #panel-pane-feedback')
 		.getByRole('button', { name: 'Periksa jawaban' })
 		.click();
 	await expect(panel.locator('#panel-pane-feedback').getByRole('status')).toContainText(

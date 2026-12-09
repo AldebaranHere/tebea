@@ -22,7 +22,16 @@
 	// return of the focus come with it; on a phone it is a sheet from the bottom. The link holds the whole
 	// machine in its fragment, so nothing is sent to a server, and the dialog says that anyone with the
 	// link can see the machine.
-	let { doc, onclose }: { doc: MachineDocument; onclose: () => void } = $props();
+	let {
+		doc,
+		onclose,
+		onexport
+	}: {
+		doc: MachineDocument;
+		onclose: () => void;
+		/** Opens "Ekspor ke kode" for the same machine (the page closes this dialog first). */
+		onexport?: () => void;
+	} = $props();
 
 	let dialog: HTMLDialogElement;
 	let field = $state<HTMLInputElement>();
@@ -202,6 +211,12 @@
 					{t('share.download_png')}
 				</button>
 			</div>
+			{#if onexport}
+				<p class="muted">{t('share.export_code_note')}</p>
+				<div class="actions">
+					<button type="button" onclick={onexport}>{t('share.export_code')}</button>
+				</div>
+			{/if}
 			{#if fileProblem}
 				<p class="warning" role="status">{t(fileProblem.key, fileProblem.params)}</p>
 			{/if}

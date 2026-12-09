@@ -243,9 +243,11 @@ describe('what cannot run', () => {
 		const noStart = documentFrom({ states: [[0, 0]] });
 		expect(refusalOf(noStart, 'minimize')?.key).toBe('convert.reason_no_start');
 		const n = of(ndfsm, 'ndfsm');
+		// A real NDFSM is refused; a DFSM marked NDFSM runs as a DFSM (conversion-kind.test.ts).
+		expect(refusalOf(n, 'minimize')?.key).toBe('convert.reason_needs_dfsm');
+		expect(refusalOf(n, 'trap')?.key).toBe('convert.reason_needs_dfsm');
 		const asNdfsm = { ...documentFrom(redundant), kind: 'ndfsm' as const };
-		expect(refusalOf(asNdfsm, 'minimize')?.key).toBe('convert.reason_needs_dfsm');
-		expect(refusalOf(asNdfsm, 'trap')?.key).toBe('convert.reason_needs_dfsm');
+		expect(refusalOf(asNdfsm, 'minimize')).toBeNull();
 		expect(refusalOf(documentFrom(redundant), 'determinize')?.key).toBe(
 			'convert.reason_already_dfsm'
 		);

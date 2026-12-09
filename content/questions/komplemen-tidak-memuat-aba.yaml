@@ -1,0 +1,50 @@
+# yaml-language-server: $schema=./schema.json
+#
+# Written for Tebea. The solution (and any machine in the statement) was checked against a
+# brute-force definition of the language by a generator script.
+
+schemaVersion: 1
+id: komplemen-tidak-memuat-aba
+
+title:
+  id: "Komplemen: tidak memuat aba"
+  en: "Complement: does not contain aba"
+
+statement:
+  id: |-
+    Misalkan `L` adalah bahasa string atas `Σ = {a, b}` yang memuat `aba` sebagai substring. Buat DFSM untuk komplemen `¬L`: semua string yang tidak memuat `aba`.
+
+    Mesinmu harus lengkap.
+  en: |-
+    Let `L` be the language of strings over `Σ = {a, b}` that contain `aba` as a substring. Build a DFSM for the complement `¬L`: every string that does not contain `aba`.
+
+    Your machine must be complete.
+
+type: build-dfsm
+alphabet: [a, b]
+
+difficulty: 2
+week: 8
+pattern: komplemen
+
+hints:
+  - id: "Bangun dulu DFSM lengkap untuk `L`."
+    en: "First build a complete DFSM for `L`."
+  - id: "Lalu tukar accepting state dengan state lainnya. Ini hanya benar untuk DFSM yang lengkap."
+    en: "Then swap the accepting states and the other states. This is only right for a complete DFSM."
+
+examples:
+  accept: ["", "a", "b", "aaaaa", "bbabbba", "bbbaaabb"]
+  reject: ["aba", "aaba", "abaa", "aaaba", "abaaaaab", "aaabbabaa"]
+
+solution:
+  start: q0
+  accepting: [q0, q1, q2]
+  transitions:
+    - q0 a q1
+    - q0 b q0
+    - q1 a q1
+    - q1 b q2
+    - q2 a q3
+    - q2 b q0
+    - q3 a,b q3

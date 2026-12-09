@@ -13,6 +13,7 @@
 		planResult,
 		refusalOf,
 		resultDocument,
+		runKind,
 		runConversion,
 		secondRefusalOf
 	} from './conversion.ts';
@@ -564,6 +565,9 @@
 		<p class="progress" role="status">{working ? t('convert.in_progress') : ''}</p>
 		{#if note}
 			<p class="note" role="status">{t(note.key, note.params)}</p>
+		{/if}
+		{#if doc.kind === 'ndfsm' && runKind(doc) === 'dfsm'}
+			<p class="muted">{t('convert.auto_dfsm')}</p>
 		{/if}
 		{#if canRaise}
 			<button type="button" class="raise" onclick={() => void startRegex('fsm_to_regex', true)}>

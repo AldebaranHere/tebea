@@ -3,10 +3,30 @@
 
 const NON_PUBLIC_STATIC = new Set(['/_headers']);
 const DOTFILE_SEGMENT = /(^|\/)\.[^/]+$/;
+const WORKER_WASM_REF = /assets\/[A-Za-z0-9._-]+\.wasm/g;
 
 /** Returns true when a static file path is meant to be served publicly and precached. */
 function isPublicStaticFile(path: string): boolean {
 	return !NON_PUBLIC_STATIC.has(path) && !DOTFILE_SEGMENT.test(path);
+}
+
+/**
+ * Extracts content-hashed `.wasm` asset pathnames referenced inside a built Web Worker bundle
+ * (which Vite emits under `_app/immutable/workers/assets/*.wasm`, outside SvelteKit's `$app/manifest`).
+ */
+export function extractWorkerAssetPaths(workerPath: string, source: string): string[] {
+	const dirEnd = workerPath.lastIndexOf('/');
+	const baseDir = dirEnd >= 0 ? workerPath.slice(0, dirEnd + 1) : '/';
+	const out = new Set<string>();
+	for (const match of source.matchAll(WORKER_WASM_REF)) {
+		out.add(`${baseDir}${match[0]}`);
+	}
+	return [...out];
+}
+
+/** True when `pathname` is a content-hashed immutable build asset under `/_app/immutable/`. */
+export function isImmutableAssetPath(pathname: string): boolean {
+	return pathname.startsWith('/_app/immutable/');
 }
 
 /**

@@ -38,6 +38,8 @@ describe('the messages', () => {
 		for (const key of keys) {
 			// A language is always named in its own language, so the same text is right there.
 			if (key.startsWith('lang.')) continue;
+			// A testimonial is quoted as it was said, and a name is the same in every language.
+			if (/^home\.voice_[a-z]+(_name)?$/.test(key)) continue;
 			if (id[key] === en[key]) expect(id[key].length, key).toBeLessThan(20);
 		}
 	});

@@ -5,11 +5,15 @@
 	// already). It follows WCAG 1.4.13: the pointer can go onto it and it stays, and Escape dismisses
 	// it (the rail sets `data-tips-off`). The button that holds it needs the class `has-tip`, and
 	// `position: relative`.
-	let { label, keys }: { label: string; keys?: string } = $props();
+	let {
+		label,
+		keys,
+		placement = 'right'
+	}: { label: string; keys?: string; placement?: 'right' | 'top' } = $props();
 </script>
 
 <!-- The outer part has a transparent bridge to the button, so that the pointer can cross it. -->
-<span class="tip" aria-hidden="true">
+<span class="tip" class:top={placement === 'top'} aria-hidden="true">
 	<span class="bubble">
 		{label}
 		{#if keys}<kbd>{keys}</kbd>{/if}
@@ -33,6 +37,15 @@
 		transition:
 			opacity 100ms linear,
 			visibility 0s linear;
+	}
+	/* Above the button (the floating toolbar at the bottom of the canvas). */
+	.tip.top {
+		top: auto;
+		bottom: 100%;
+		left: 50%;
+		padding-left: 0;
+		padding-bottom: var(--space-2);
+		transform: translateX(-50%);
 	}
 	.bubble {
 		display: inline-flex;

@@ -13,7 +13,8 @@
 		canRedo,
 		ontool,
 		onundo,
-		onredo
+		onredo,
+		floating = false
 	}: {
 		tool: Tool;
 		canUndo: boolean;
@@ -21,7 +22,10 @@
 		ontool: (tool: Tool) => void;
 		onundo: () => void;
 		onredo: () => void;
+		/** A bar that floats at the bottom of the canvas (a wide screen), as in a design tool. */
+		floating?: boolean;
 	} = $props();
+	const placement = $derived(floating ? 'top' : 'right');
 
 	// A tooltip (ToolTip.svelte) is dismissed with Escape, and comes back when the pointer enters the
 	// rail again.
@@ -43,6 +47,7 @@
 
 <div
 	class="rail"
+	class:floating
 	role="toolbar"
 	aria-label={t('editor.rail')}
 	data-tips-off={tipsOff || undefined}
@@ -58,12 +63,12 @@
 		>
 			<ToolIcon name={item.icon} />
 			<span class="label">{t(item.label)}</span>
-			<ToolTip label={t(item.label)} keys={item.keys} />
+			<ToolTip label={t(item.label)} keys={item.keys} {placement} />
 		</button>
 	{/each}
 	<span class="gap" aria-hidden="true"></span>
 	<span class="history">
-		<HistoryButtons {canUndo} {canRedo} {onundo} {onredo} />
+		<HistoryButtons {canUndo} {canRedo} {onundo} {onredo} {placement} />
 	</span>
 </div>
 
@@ -121,6 +126,28 @@
 		display: flex;
 		flex-direction: column;
 		gap: var(--space-1-5);
+	}
+
+	.rail.floating {
+		flex-direction: row;
+		gap: var(--space-1);
+		padding: var(--space-1-5);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-2xl);
+		box-shadow: var(--shadow-popover);
+	}
+	.floating .tool[aria-pressed='true'] {
+		background: var(--color-accent);
+		color: var(--color-on-accent);
+	}
+	.floating .gap {
+		width: 1px;
+		height: calc(var(--target-min) * 0.6);
+		margin: 0 var(--space-1);
+	}
+	.floating .history {
+		flex-direction: row;
+		gap: var(--space-1);
 	}
 
 	@media (max-width: 39.99rem) {

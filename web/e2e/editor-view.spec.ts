@@ -35,16 +35,17 @@ async function emptyCanvas(page: Page) {
 /** Two states far apart and one edge between them: nothing else is near its line. */
 async function withEdge(page: Page) {
 	await emptyCanvas(page);
-	await page.getByRole('button', { name: 'Tambah state', exact: true }).click();
+	const toolbar = page.getByRole('toolbar', { name: 'Alat editor' });
+	await toolbar.getByRole('button', { name: 'Tambah state', exact: true }).click();
 	const area = (await canvas(page).boundingBox())!;
 	await page.mouse.click(area.x + 80, area.y + 160);
 	await page.mouse.click(area.x + area.width - 80, area.y + 160);
-	await page.getByRole('button', { name: 'Tambah transisi', exact: true }).click();
+	await toolbar.getByRole('button', { name: 'Tambah transisi', exact: true }).click();
 	await q(page, 'q0').click();
 	await q(page, 'q1').click();
 	await page.keyboard.type('0');
 	await page.keyboard.press('Enter');
-	await page.getByRole('button', { name: 'Pilih', exact: true }).click();
+	await toolbar.getByRole('button', { name: 'Pilih', exact: true }).click();
 }
 
 test('the first view shows the whole machine, with room around it', async ({ page }) => {
@@ -203,7 +204,8 @@ test.describe('with a mouse and the keyboard', () => {
 		await expect(level(page)).toHaveText('25%');
 		await page.getByRole('button', { name: 'Tambah state', exact: true }).click();
 		const area = (await canvas(page).boundingBox())!;
-		await page.mouse.click(area.x + area.width - 60, area.y + 60);
+		// Stay below the top-right zoom control (top: 12px, height: ~50px) so the click lands on empty canvas.
+		await page.mouse.click(area.x + area.width - 60, area.y + 120);
 		await expect(nodes(page)).toHaveCount(4);
 		await zoomButton(page, 'Pas').click();
 		const c = await center(nodes(page).last());

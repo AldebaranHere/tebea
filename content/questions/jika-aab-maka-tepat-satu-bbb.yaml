@@ -1,0 +1,70 @@
+# yaml-language-server: $schema=./schema.json
+#
+# From HW02 13-18, Teori Bahasa dan Automata, Fasilkom UI 2026 (its deadline has
+# passed), imported with the approval of the team lead (ADR 0075). The solution was built and
+# checked against a brute-force definition of the language by a generator script.
+
+schemaVersion: 1
+id: jika-aab-maka-tepat-satu-bbb
+
+title:
+  id: "Jika aab, maka tepat satu bbb"
+  en: "If aab, then exactly one bbb"
+
+statement:
+  id: |-
+    Buat DFSM atas alfabet `Σ = {a, b}` yang menerima string `w` dengan syarat ini: jika `w` memuat substring `aab`, maka sesudah kemunculan pertama `aab` (tidak harus langsung) ada tepat satu kemunculan substring `bbb`. String yang tidak memuat `aab` diterima.
+
+    Kemunculan `bbb` itu tidak boleh overlap dengan `aab`: ia dimulai sesudah `aab` selesai.
+
+    Mesinmu harus lengkap.
+  en: |-
+    Build a DFSM over `Σ = {a, b}` that accepts a string `w` under this rule: if `w` contains the substring `aab`, then after the first occurrence of `aab` (not necessarily right after it) there is exactly one occurrence of the substring `bbb`. Strings without `aab` are accepted.
+
+    That occurrence of `bbb` may not overlap `aab`: it starts after `aab` ends.
+
+    Your machine must be complete.
+
+type: build-dfsm
+alphabet: [a, b]
+
+difficulty: 3
+week: 2
+pattern: syarat-setelah-x
+
+hints:
+  - id: "Pisahkan dua fase: sebelum `aab` muncul, dan sesudahnya."
+    en: "Split the work into two phases: before `aab` appears, and after."
+  - id: "Di fase kedua, hitung kemunculan `bbb`: belum ada, tepat satu, atau lebih dari satu."
+    en: "In the second phase, count the occurrences of `bbb`: none yet, exactly one, or more than one."
+  - id: '"Lebih dari satu" adalah dead state: tidak ada jalan kembali ke accepting state.'
+    en: '"More than one" is a dead state: there is no way back to an accepting state.'
+
+examples:
+  accept: ["", "a", "b", "aaaaa", "bbaaabbbba", "bbbabababbb"]
+  reject: ["aab", "aaab", "aaba", "aaaab", "aaabaabaaab", "aaaaabbbabba"]
+
+solution:
+  start: q0
+  accepting: [q0, q1, q2, q6, q7, q9]
+  states: [q0, q1, q2, q3, q4, q5, q6, q7, q8, q9]
+  transitions:
+    - q0 a q1
+    - q0 b q0
+    - q1 a q2
+    - q1 b q0
+    - q2 a q2
+    - q2 b q3
+    - q3 a q3
+    - q3 b q4
+    - q4 a q3
+    - q4 b q5
+    - q5 a q3
+    - q5 b q6
+    - q6 a q7
+    - q6 b q8
+    - q7 a q7
+    - q7 b q9
+    - q8 a,b q8
+    - q9 a q7
+    - q9 b q6

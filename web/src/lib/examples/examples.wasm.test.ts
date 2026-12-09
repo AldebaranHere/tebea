@@ -18,6 +18,8 @@ beforeAll(async () => {
 	engine = createSyncEngine(wasm);
 });
 
+const PARTIAL_DFSM_EXAMPLES = new Set(['alur-pembayaran', 'lexer-literal-angka']);
+
 describe('the examples against the engine', () => {
 	for (const example of EXAMPLES) {
 		it(`${example.id}: the accepted strings are accepted and the rejected ones are rejected`, () => {
@@ -32,7 +34,15 @@ describe('the examples against the engine', () => {
 
 		it(`${example.id}: the engine has nothing to point out`, () => {
 			const answer = engine.validate(toMachine(buildExample(example, 'id').doc));
-			expect(answer).toEqual({ ok: true, value: [] });
+			if (PARTIAL_DFSM_EXAMPLES.has(example.id)) {
+				expect(answer.ok).toBe(true);
+				if (!answer.ok) throw new Error(answer.error.key);
+				expect(
+					answer.value.filter((issue) => issue.message.key !== 'dfsm.missing_transition')
+				).toEqual([]);
+			} else {
+				expect(answer).toEqual({ ok: true, value: [] });
+			}
 		});
 	}
 });

@@ -13,25 +13,32 @@ async function chooseTopic(page: Page, option: string) {
 		.check({ force: true });
 }
 
-test('lists the starter guide with its topic, summary, question count and reading time', async ({
+test('lists the starter guide in its module, with its summary, practice and reading time', async ({
 	page
 }) => {
 	await page.goto('/panduan');
 	await expect(page.getByRole('heading', { level: 1, name: 'Panduan' })).toBeVisible();
 	const one = card(page, 'String berakhiran x');
 	await expect(one).toBeVisible();
-	await expect(one).toContainText('DFSM');
+	// The guides are the lessons of a module, one module per topic.
+	await expect(
+		card(page, 'String berakhiran x').and(
+			page.getByRole('region', { name: 'Modul 1: DFSM' }).getByRole('article')
+		)
+	).toBeVisible();
 	await expect(one).toContainText('State mengingat akhiran terpanjang yang cocok dengan awal x.');
-	await expect(one).toContainText('1 soal terkait · 6 menit');
+	await expect(one).toContainText('6 menit');
+	// Other questions train the same pattern, so the number is not fixed.
+	await expect(one).toContainText(/\d+ soal/);
 	await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
 		'content',
-		'Panduan · Tebea'
+		'Panduan · TEBEA'
 	);
 	await expect(page.locator('meta[property="og:type"]')).toHaveAttribute('content', 'website');
 	await expect(page.locator('meta[property="og:locale"]')).toHaveAttribute('content', 'id_ID');
 });
 
-test('topic filters narrow the list, keep the choice in the address, and "Tampilkan semua" resets an empty filter', async ({
+test('topic filters narrow the list, keep the choice in the address, and "Semua" shows every guide again', async ({
 	page
 }) => {
 	await page.goto('/panduan');
@@ -51,10 +58,12 @@ test('topic filters narrow the list, keep the choice in the address, and "Tampil
 
 	await chooseTopic(page, 'Regex');
 	await expect(page).toHaveURL(/\/panduan\?topik=regex$/);
-	await expect(page.getByText('Tidak ada panduan yang cocok dengan topik ini.')).toBeVisible();
-	await page.getByRole('button', { name: 'Tampilkan semua', exact: true }).click();
+	await expect(card(page, 'Regex ke NDFSM')).toBeVisible();
+	await expect(card(page, 'String berakhiran x')).toHaveCount(0);
+	await chooseTopic(page, 'Semua');
 	await expect(page).toHaveURL(/\/panduan$/);
 	await expect(card(page, 'String berakhiran x')).toBeVisible();
+	await expect(card(page, 'Regex ke NDFSM')).toBeVisible();
 });
 
 test('opens a guide page with its sections, contents navigation, and related questions', async ({
@@ -153,7 +162,9 @@ test('every interactive target is at least 44 px, and the pages have no accessib
 	isMobile
 }) => {
 	await page.goto('/panduan');
-	for (const target of await page.locator('.filters .chip span').all()) {
+	const options = page.locator('.filters .option > span');
+	await expect(options.first()).toBeVisible();
+	for (const target of await options.all()) {
 		expect((await target.boundingBox())!.height).toBeGreaterThanOrEqual(43.5);
 	}
 	await expectNoAxeViolations(page);

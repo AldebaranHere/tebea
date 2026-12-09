@@ -1,4 +1,4 @@
-# 0077. Desktop app with Tauri
+# 0080. Desktop app with Tauri
 
 Status: accepted when the owner merges the pull request that adds it (2026-12-09).
 

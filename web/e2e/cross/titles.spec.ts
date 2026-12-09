@@ -5,19 +5,20 @@ import { expect, openSandbox, test } from '../fixtures.ts';
 import type { Page } from '@playwright/test';
 import { records } from './db.ts';
 
-const barTitle = (page: Page) => page.locator('.bar .title');
+const barTitle = (page: Page) => page.locator('.bar .title, .sidebar .file .title');
 const dialog = (page: Page) => page.getByRole('dialog', { name: /Mesin saya|My machines/ });
 const openButton = (page: Page) =>
 	page.getByRole('button', { name: /^(Mesin saya|My machines) \(\d+\)$/ });
 const language = (page: Page, code: 'ID, Bahasa Indonesia' | 'EN, English') =>
 	page.getByRole('button', { name: code });
 
-/** The language buttons are in the header; a phone has them behind the Menu button. */
-async function choose(page: Page, code: 'ID, Bahasa Indonesia' | 'EN, English', isMobile: boolean) {
-	if (isMobile) {
-		const menu = page.getByRole('button', { name: /^Menu$/ });
-		if ((await menu.getAttribute('aria-expanded')) === 'false') await menu.click();
-	}
+/** The language buttons are always visible in the header bar on both phone and laptop. */
+async function choose(
+	page: Page,
+	code: 'ID, Bahasa Indonesia' | 'EN, English',
+	_isMobile: boolean
+) {
+	void _isMobile;
 	await language(page, code).click();
 }
 

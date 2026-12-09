@@ -1,10 +1,12 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { afterNavigate } from '$app/navigation';
 	import { page } from '$app/state';
 	import '#lib/styles/base.css';
 	import SiteHeader from '#lib/components/SiteHeader.svelte';
 	import SiteFooter from '#lib/components/SiteFooter.svelte';
-	import { loadLocale, t } from '#lib/i18n/index.svelte.ts';
+	import { capturePageview } from '#lib/analytics/posthog.ts';
+	import { getLocale, loadLocale, t } from '#lib/i18n/index.svelte.ts';
 	import { isDesktopApp } from '#lib/offline/sw-helpers.ts';
 
 	let { children } = $props();
@@ -13,12 +15,27 @@
 	const app = $derived(page.route.id === '/sandbox' || page.route.id === '/soal/[id]');
 
 	// The pages are prerendered in Indonesian; this applies the language the user saved.
-	onMount(loadLocale);
-
-	// Offline cache for the website (docs/decisions/0076). The desktop app already has its files on disk.
+	// Register the offline service worker after `load` + idle so precaching never competes with LCP.
 	onMount(() => {
-		if ('serviceWorker' in navigator && !isDesktopApp(location)) {
-			void navigator.serviceWorker.register('/service-worker.js', { type: 'module' });
+		loadLocale();
+		// The desktop app already has its files on disk (docs/decisions/0080).
+		if (import.meta.env.DEV || !('serviceWorker' in navigator) || isDesktopApp(location)) return;
+		const register = () => {
+			void navigator.serviceWorker.register('/service-worker.js').catch(() => undefined);
+		};
+		const schedule = () => {
+			setTimeout(register, 3000);
+		};
+		if (document.readyState === 'complete') {
+			schedule();
+		} else {
+			window.addEventListener('load', schedule, { once: true });
+		}
+	});
+
+	afterNavigate(({ to }) => {
+		if (to?.url.pathname) {
+			capturePageview(to.url.pathname, getLocale());
 		}
 	});
 </script>

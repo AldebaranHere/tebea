@@ -22,7 +22,7 @@ async function openTm(page: Page): Promise<void> {
 }
 
 async function addStateAt(page: Page, x: number, y: number, mobile: boolean): Promise<void> {
-	const stage = page.locator('.stage svg');
+	const stage = page.locator('.stage svg.world');
 	if (mobile) await stage.tap({ position: { x, y } });
 	else await stage.click({ position: { x, y } });
 }

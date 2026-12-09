@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=./schema.json
+#
+# From HW02 19-24, Teori Bahasa dan Automata, Fasilkom UI 2026 (its deadline has
+# passed), imported with the approval of the team lead (ADR 0075). The solution was built and
+# checked against a brute-force definition of the language by a generator script.
+
+schemaVersion: 1
+id: kemunculan-abba-ganjil
+
+title:
+  id: "Kemunculan abba ganjil"
+  en: "An odd number of abba"
+
+statement:
+  id: |-
+    Buat DFSM atas alfabet `Σ = {a, b}` yang menerima semua string yang jumlah kemunculan `abba` yang tidak saling overlap-nya ganjil.
+
+    Kemunculan dihitung dari kiri ke kanan: setelah satu kemunculan ditemukan, pencarian berikutnya dimulai sesudahnya.
+
+    Mesinmu harus lengkap.
+  en: |-
+    Build a DFSM over `Σ = {a, b}` that accepts every string in which the number of non-overlapping occurrences of `abba` is odd.
+
+    Occurrences are counted from left to right: after one is found, the search starts again after it.
+
+    Your machine must be complete.
+
+type: build-dfsm
+alphabet: [a, b]
+
+difficulty: 3
+week: 2
+pattern: paritas-kemunculan
+
+hints:
+  - id: "Gabungkan pencarian `abba` dengan satu bit paritas: genap atau ganjil."
+    en: "Combine the search for `abba` with one parity bit: even or odd."
+  - id: "Setelah satu kemunculan lengkap, mulai mencari `abba` lagi dari awal, agar kemunculan berikutnya tidak overlap."
+    en: "After one full occurrence, start looking for `abba` from the beginning again, so that the next one does not overlap."
+
+examples:
+  accept: ["abba", "aabba", "abbaa", "aababbaaaab", "aaabaabbabab"]
+  reject: ["", "a", "b", "aaaaa", "bbabbbbbba", "bbbbaaaaaab"]
+
+solution:
+  start: q0
+  accepting: [q4, q5, q6, q7]
+  states: [q0, q1, q2, q3, q4, q5, q6, q7]
+  transitions:
+    - q0 a q1
+    - q0 b q0
+    - q1 a q1
+    - q1 b q2
+    - q2 a q1
+    - q2 b q3
+    - q3 a q4
+    - q3 b q0
+    - q4 a q5
+    - q4 b q4
+    - q5 a q5
+    - q5 b q6
+    - q6 a q5
+    - q6 b q7
+    - q7 a q0
+    - q7 b q4

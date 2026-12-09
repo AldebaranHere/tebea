@@ -1,5 +1,6 @@
-// Smoke test: opens the page in headless Chrome and checks that the app runs. The home page shows
-// the engine version once the worker has loaded the WASM module, so a broken script, worker,
+// Smoke test: opens the page in headless Chrome and checks that the app runs. The About page
+// (/tentang) shows the engine version once the worker has loaded the WASM module (the home page
+// does not start the engine), so a broken script, worker,
 // WASM file or CSP shows up as a missing version, an error in the console, a failed request or a
 // bad response. Chrome is controlled with the DevTools protocol (tools/cdp.mjs).
 //
@@ -11,6 +12,8 @@ import { judge } from './smoke-judge.mjs';
 import { serveBuild } from './serve-build.mjs';
 
 const TIMEOUT_MS = 30_000;
+// The page that starts the engine and shows its version, relative to the site that is tested.
+const ENGINE_PAGE = '/tentang';
 const VERSION_ON_PAGE = "document.querySelector('.version code')?.textContent ?? ''";
 
 async function smoke(url) {
@@ -80,6 +83,7 @@ if (!url) {
 	process.exit(2);
 }
 
+url = new URL(ENGINE_PAGE, url).href;
 let problems;
 try {
 	const result = await smoke(url);

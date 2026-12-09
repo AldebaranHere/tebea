@@ -1,11 +1,13 @@
 import { createIndexedDbStore, indexedDbAvailable } from './indexeddb.ts';
 import { createMemoryStore } from './memory.ts';
-import type { MachineStore } from './store.ts';
+import type { AnySavedMachine, MachineStore } from './store.ts';
 
 export interface OpenedStore {
 	store: MachineStore;
 	/** False when the browser gives no storage: the editor works, but nothing stays on the device. */
 	persistent: boolean;
+	/** The records already read during the persistence probe, so the caller need not list twice. */
+	records?: readonly AnySavedMachine[];
 }
 
 /**
@@ -17,8 +19,8 @@ export async function openStore(): Promise<OpenedStore> {
 	if (indexedDbAvailable()) {
 		try {
 			const store = createIndexedDbStore();
-			await store.list();
-			return { store, persistent: true };
+			const records = await store.list();
+			return { store, persistent: true, records };
 		} catch {
 			// Refused: use memory.
 		}

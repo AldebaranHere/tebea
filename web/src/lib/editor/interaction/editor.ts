@@ -6,7 +6,7 @@
 // The selection, the tool and a drag are not in the document and not in the history. Every change
 // to the document is a command sent through the history, and one user action is one undo step.
 import type { MessageKey } from '#lib/i18n/id.ts';
-import { hasMessage } from '#lib/i18n/translate.ts';
+import { hasMessage } from '#lib/i18n/core.ts';
 import type { Params } from '#lib/i18n/translate.ts';
 import type { Command } from '../commands.ts';
 import { documentsEqual } from '../document.ts';

@@ -1,6 +1,6 @@
 name: Desktop
 
-# Builds the desktop installers (docs/decisions/0077): a Windows setup .exe and a macOS .dmg. Runs on a
+# Builds the desktop installers (docs/decisions/0080): a Windows setup .exe and a macOS .dmg. Runs on a
 # pull request that changes the desktop shell, and by hand (Actions → Desktop → Run workflow). The
 # installers are kept as run artifacts; nothing is published and no secret is used.
 on:

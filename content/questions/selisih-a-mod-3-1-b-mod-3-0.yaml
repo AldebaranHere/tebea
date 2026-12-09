@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=./schema.json
+#
+# From HW02 37-42, Teori Bahasa dan Automata, Fasilkom UI 2026 (its deadline has
+# passed), imported with the approval of the team lead (ADR 0075). The solution was built and
+# checked against a brute-force definition of the language by a generator script.
+
+schemaVersion: 1
+id: selisih-a-mod-3-1-b-mod-3-0
+
+title:
+  id: "#a mod 3 = 1 dikurangi #b mod 3 = 0"
+  en: "#a mod 3 = 1 minus #b mod 3 = 0"
+
+statement:
+  id: |-
+    Buat DFSM atau NDFSM atas alfabet `Σ = {a, b}` untuk bahasa `{w ∈ {a, b}* : #a(w) mod 3 = 1} − {w ∈ {a, b}* : #b(w) mod 3 = 0}`, dengan `#a(w)` adalah jumlah `a` di `w`.
+  en: |-
+    Build a DFSM or an NDFSM over `Σ = {a, b}` for the language `{w ∈ {a, b}* : #a(w) mod 3 = 1} − {w ∈ {a, b}* : #b(w) mod 3 = 0}`, where `#a(w)` is the number of `a` in `w`.
+
+type: build-dfsm
+alphabet: [a, b]
+
+difficulty: 2
+week: 8
+pattern: mesin-produk
+
+hints:
+  - id: "`A − B` berisi string yang ada di `A` dan tidak ada di `B`."
+    en: "`A − B` holds the strings that are in `A` and not in `B`."
+  - id: "Pakai mesin produk: setiap state adalah pasangan (sisa jumlah `a`, sisa jumlah `b`)."
+    en: "Use a product machine: each state is a pair (the number of `a` mod 3, the number of `b` mod 3)."
+  - id: "Mesin produknya punya 9 state."
+    en: "The product machine has 9 states."
+
+examples:
+  accept: ["ab", "ba", "abb", "aaaab", "abbabbbbaab", "aabaabaabbba"]
+  reject: ["", "a", "b", "aaaaa", "babbbbaaaa", "bbabbbabbbb"]
+
+solution:
+  start: q0
+  accepting: [q4, q7]
+  states: [q0, q1, q2, q3, q4, q5, q6, q7, q8]
+  transitions:
+    - q0 a q1
+    - q0 b q2
+    - q1 a q3
+    - q1 b q4
+    - q2 a q4
+    - q2 b q5
+    - q3 a q0
+    - q3 b q6
+    - q4 a q6
+    - q4 b q7
+    - q5 a q7
+    - q5 b q0
+    - q6 a q2
+    - q6 b q8
+    - q7 a q8
+    - q7 b q1
+    - q8 a q5
+    - q8 b q3
