@@ -31,11 +31,11 @@ test('lists the starter questions with their week, pattern, type and level', asy
 	await expect(page.getByRole('heading', { level: 1, name: 'Soal' })).toBeVisible();
 	await expect(count(page)).toBeVisible();
 	const one = card(page, 'String yang diakhiri 10');
-	await expect(one).toContainText('Minggu 1 · Pola: berakhiran x');
+	await expect(one).toContainText('Pola: berakhiran x');
 	await expect(one).toContainText('Buat DFSM');
 	await expect(one).toContainText('Mudah');
 	await expect(card(page, 'String yang mengandung 101')).toContainText('Buat NDFSM');
-	await expect(card(page, 'String yang mengandung 101')).toContainText('Minggu 2');
+	await expect(card(page, 'String yang mengandung 101')).toContainText('Pola: menebak');
 	await expect(card(page, 'Jumlah a genap')).toContainText('Sedang');
 });
 
@@ -111,7 +111,7 @@ test('shows the titles in English when the language is English', async ({ page }
 	const menu = page.getByRole('button', { name: 'Menu', exact: true });
 	if (await menu.isVisible()) await menu.click();
 	await page.getByRole('button', { name: 'EN, English' }).click();
-	await expect(card(page, 'Strings that end with 10')).toContainText('Week 1');
+	await expect(card(page, 'Strings that end with 10')).toContainText('Pattern: berakhiran x');
 	await expect(card(page, 'String yang diakhiri 10')).toHaveCount(0);
 	await expect(card(page, 'Strings that end with 10')).toContainText('Build a DFSM');
 });

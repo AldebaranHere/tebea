@@ -44,7 +44,7 @@
 		open?: MessageKey;
 		shot?: { src: string; width: number; height: number };
 	};
-	const shot = (name: string, height = 1054) => ({
+	const shot = (name: 'start' | 'build' | 'soal' | 'convert' | 'guide', height = 1054) => ({
 		src: asset(`home/flow-${name}.webp`),
 		width: 1800,
 		height
