@@ -88,13 +88,23 @@
 		const key = PATTERNS[pattern];
 		return key ? t(key) : pattern;
 	};
+	// Each topic of the syllabus is a state on the path of the course: what it trains, how much of it
+	// is done, and the question to open next (the first that is not solved yet, in the order of the list).
 	const topics = $derived(
-		groupByTopic(data.questions).map(({ topic, items }) => ({
-			topic,
-			items,
-			done: items.filter((q) => statusOf(progress.get(q.id)) === 'solved').length
-		}))
+		groupByTopic(data.questions).map(({ topic, items }) => {
+			const done = items.filter((q) => statusOf(progress.get(q.id)) === 'solved').length;
+			return {
+				topic,
+				items,
+				done,
+				stage: done === items.length ? 'complete' : done > 0 ? 'started' : 'new',
+				patterns: [...new Set(items.map((q) => q.pattern))].map(patternName).join(' · '),
+				next: items.find((q) => statusOf(progress.get(q.id)) !== 'solved') ?? null
+			};
+		})
 	);
+	// The step to take now: the first topic of the course that is not done. Only it asks to be opened.
+	const current = $derived(topics.findIndex((topic) => topic.stage !== 'complete'));
 
 	onMount(() => {
 		const hash = location.hash.slice(1);
@@ -152,8 +162,8 @@
 
 <div class="page">
 	<header class="intro">
-		<h1>{t('start.title')}</h1>
-		<p>{t('start.subtitle')}</p>
+		<h1 class="page-title">{t('start.title')}</h1>
+		<p class="page-lead">{t('start.subtitle')}</p>
 	</header>
 
 	<ul class="choices" class:open={choice !== null}>
@@ -248,79 +258,124 @@
 		{:else if choice === 'soal'}
 			<section aria-labelledby="start-soal">
 				{@render head('start-soal', 'start.soal_heading', '/soal', 'start.soal_all')}
-				<div class="topics">
+				<!-- The course as a chain of states: a node per topic, the accepting ring when it is done. -->
+				<ol class="path">
 					{#each topics as topic, g (topic.topic)}
-						<details class="topic" open={g === 0}>
-							<summary>
-								<svg class="chevron" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
-									<path d="m6 3.5 4.5 4.5L6 12.5" />
+						{@const name = t(`topic.${topic.topic}`)}
+						<li class="step {topic.stage}" class:current={g === current}>
+							<span class="node" aria-hidden="true">
+								<svg viewBox="0 0 40 40" width="40" height="40">
+									<circle class="outer" cx="20" cy="20" r="18" />
+									{#if topic.stage === 'complete'}
+										<circle class="inner" cx="20" cy="20" r="13.5" />
+										<path class="check" d="m14.5 20.5 3.5 3.5 7-8" />
+									{:else}
+										<text x="20" y="20">{index(g)}</text>
+									{/if}
 								</svg>
-								<h3>{t(`topic.${topic.topic}`)}</h3>
-								<span
-									class="done"
-									class:complete={topic.done === topic.items.length}
-									aria-label={t('start.topic_done_label', {
-										done: topic.done,
-										total: topic.items.length
-									})}
-								>
-									{t('start.topic_done', { done: topic.done, total: topic.items.length })}
-								</span>
-								<svg class="bar" viewBox="0 0 100 4" preserveAspectRatio="none" aria-hidden="true">
-									<rect class="track" width="100" height="4" rx="2" />
-									<rect
-										class="fill"
-										width={(100 * topic.done) / topic.items.length}
-										height="4"
-										rx="2"
-									/>
-								</svg>
-							</summary>
-							<ul>
-								{#each topic.items as item, i (item.id)}
-									{@const status = statusOf(progress.get(item.id))}
-									<li class:solved={status === 'solved'}>
-										<a href={resolve('/soal/[id]', { id: item.id })}>
-											<span class="index">
-												{#if status === 'solved'}
-													<svg
-														class="check"
-														viewBox="0 0 16 16"
-														width="16"
-														height="16"
-														aria-hidden="true"
-													>
-														<path d="m3.5 8.5 3 3 6-7" />
-													</svg>
-												{:else}
-													{index(i)}
-												{/if}
-											</span>
-											<span class="row-title">{item.title[locale]}</span>
-											<span class="row-body">
-												{t('soal.week', { week: item.week })} · {patternName(item.pattern)}
-											</span>
-											<span class="tags">
-												{#if status !== 'none'}
-													<span class="tag status {status}">{t(`soal.status.${status}`)}</span>
-												{/if}
-												<span class="tag level">
-													<span class="dots" aria-hidden="true">
-														{#each [1, 2, 3] as level (level)}
-															<span class:on={level <= item.difficulty}></span>
-														{/each}
-													</span>
-													{t(`soal.difficulty.${item.difficulty}`)}
+							</span>
+							<details class="topic">
+								<summary>
+									<span class="topic-name">
+										<h3>{name}</h3>
+										<svg
+											class="chevron"
+											viewBox="0 0 16 16"
+											width="16"
+											height="16"
+											aria-hidden="true"
+										>
+											<path d="m4 6 4 4 4-4" />
+										</svg>
+									</span>
+									<span class="patterns">{topic.patterns}</span>
+									<span class="meta">
+										<span
+											>{plural(
+												topic.items.length,
+												'start.count_soal_one',
+												'start.count_soal_many'
+											)}</span
+										>
+										{#if topic.done > 0}
+											<span
+												class="done"
+												aria-label={t('start.topic_done_label', {
+													done: topic.done,
+													total: topic.items.length
+												})}
+											>
+												<span class="meter" aria-hidden="true">
+													<span style:--done={topic.done / topic.items.length}></span>
 												</span>
+												{t('start.topic_done', { done: topic.done, total: topic.items.length })}
 											</span>
-											{@render arrow()}
-										</a>
-									</li>
-								{/each}
-							</ul>
-						</details>
+										{/if}
+									</span>
+								</summary>
+								<ul>
+									{#each topic.items as item, i (item.id)}
+										{@const status = statusOf(progress.get(item.id))}
+										<li class:solved={status === 'solved'}>
+											<a href={resolve('/soal/[id]', { id: item.id })}>
+												<span class="index">
+													{#if status === 'solved'}
+														<svg
+															class="tick"
+															viewBox="0 0 16 16"
+															width="16"
+															height="16"
+															aria-hidden="true"
+														>
+															<path d="m3.5 8.5 3 3 6-7" />
+														</svg>
+													{:else}
+														{index(i)}
+													{/if}
+												</span>
+												<span class="row-title">{item.title[locale]}</span>
+												<span class="row-body">
+													{t('soal.week', { week: item.week })} · {patternName(item.pattern)}
+												</span>
+												<span class="tags">
+													{#if status !== 'none'}
+														<span class="tag status {status}">{t(`soal.status.${status}`)}</span>
+													{/if}
+													<span class="tag level">
+														<span class="dots" aria-hidden="true">
+															{#each [1, 2, 3] as level (level)}
+																<span class:on={level <= item.difficulty}></span>
+															{/each}
+														</span>
+														{t(`soal.difficulty.${item.difficulty}`)}
+													</span>
+												</span>
+												{@render arrow()}
+											</a>
+										</li>
+									{/each}
+								</ul>
+							</details>
+							{#if topic.next}
+								<a
+									class="next"
+									href={resolve('/soal/[id]', { id: topic.next.id })}
+									aria-label={t(
+										topic.stage === 'new'
+											? 'start.topic_start_label'
+											: 'start.topic_continue_label',
+										{ topic: name }
+									)}
+								>
+									<span class="next-text">
+										{t(topic.stage === 'new' ? 'start.topic_start' : 'start.topic_continue')}
+									</span>
+									{@render arrow()}
+								</a>
+							{/if}
+						</li>
 					{/each}
-				</div>
+				</ol>
 			</section>
 		{:else}
 			<section aria-labelledby="start-panduan">
@@ -355,24 +410,14 @@
 		display: flex;
 		flex-direction: column;
 		gap: var(--space-8);
-		max-width: 64rem;
+		max-width: var(--page-width);
 		margin: 0 auto;
-		padding: clamp(var(--space-8), 6vw, var(--space-16)) var(--space-4) var(--space-16);
+		padding: var(--space-10) var(--space-4) var(--space-16);
 	}
 	.intro {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-2);
-	}
-	h1 {
-		margin: 0;
-		font: 700 var(--text-2xl) / var(--leading-tight) var(--font-display);
-		letter-spacing: -0.02em;
-	}
-	.intro p {
-		margin: 0;
-		color: var(--color-muted);
-		font-size: var(--text-md);
+		gap: var(--space-3);
 	}
 
 	/* ---- The three cards ---------------------------------------------------------------------- */
@@ -611,7 +656,7 @@
 		padding: var(--space-5) var(--space-5) var(--space-4);
 	}
 	.name {
-		font: 600 var(--text-lg) var(--font-display);
+		font: var(--weight-strong) var(--text-lg) var(--font-ui);
 		letter-spacing: -0.01em;
 	}
 	.body {
@@ -667,7 +712,7 @@
 	}
 	.list-head h2 {
 		margin: 0;
-		font: 600 var(--text-md) var(--font-display);
+		font: 500 var(--text-lg) var(--font-display);
 	}
 	.action {
 		display: inline-flex;
@@ -689,38 +734,117 @@
 		border-top: 1px solid var(--color-ink);
 		list-style: none;
 	}
-	.list li {
+	.list ul > li {
 		border-bottom: 1px solid var(--color-ink);
 		animation: rise 320ms var(--ease-standard) both;
 	}
-	.list li:nth-child(2) {
+	.list ul > li:nth-child(2) {
 		animation-delay: 50ms;
 	}
-	.list li:nth-child(3) {
+	.list ul > li:nth-child(3) {
 		animation-delay: 100ms;
 	}
-	.list li:nth-child(4) {
+	.list ul > li:nth-child(4) {
 		animation-delay: 150ms;
 	}
-	.list li:nth-child(n + 5) {
+	.list ul > li:nth-child(n + 5) {
 		animation-delay: 200ms;
 	}
-	/* ---- Soal, grouped by topic ---- */
-	.topics {
-		border-top: 1px solid var(--color-ink);
+	/* ---- Soal: the course as a chain of states ---- */
+	.path {
+		--node: 2.5rem;
+		margin: 0;
+		padding: var(--space-2) 0 0;
+		list-style: none;
 	}
+	.step {
+		position: relative;
+		display: grid;
+		grid-template-columns: var(--node) minmax(0, 1fr) auto;
+		column-gap: var(--space-4);
+		align-items: start;
+		padding-bottom: var(--space-2);
+	}
+	/* The transition from one topic to the next: a line from this node down to the next one. */
+	.step:not(:last-child)::before {
+		content: '';
+		position: absolute;
+		top: calc(var(--space-3) + var(--node));
+		bottom: calc(-1 * var(--space-3));
+		left: calc(var(--node) / 2 - 0.75px);
+		width: 1.5px;
+		background: var(--color-border-strong);
+	}
+	.step.complete:not(:last-child)::before {
+		background: var(--color-success);
+	}
+	.node {
+		position: relative;
+		z-index: 1;
+		display: block;
+		width: var(--node);
+		height: var(--node);
+		margin-top: var(--space-3);
+		border-radius: 50%;
+		background: var(--color-ground);
+	}
+	.node svg {
+		display: block;
+		width: 100%;
+		height: 100%;
+	}
+	.node .outer {
+		fill: var(--color-surface);
+		stroke: var(--color-neutral-ink);
+		stroke-width: 1.5;
+	}
+	.node text {
+		fill: var(--color-neutral-ink);
+		font: var(--text-sm) var(--font-notation);
+		text-anchor: middle;
+		dominant-baseline: central;
+	}
+	.started .node .outer,
+	.current .node .outer {
+		fill: var(--color-accent-tint);
+		stroke: var(--color-accent);
+		stroke-width: 2;
+	}
+	.started .node text,
+	.current .node text {
+		fill: var(--color-accent-ink);
+	}
+	.complete .node .outer {
+		fill: var(--color-success-tint);
+		stroke: var(--color-success);
+	}
+	.complete .node .inner {
+		fill: none;
+		stroke: var(--color-success);
+		stroke-width: 1.5;
+	}
+	.node .check {
+		fill: none;
+		stroke: var(--color-success-ink);
+		stroke-width: 2;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+
 	.topic {
-		border-bottom: 1px solid var(--color-ink);
+		min-width: 0;
+		border-radius: var(--radius-lg);
 	}
 	.topic summary {
-		display: grid;
-		grid-template-columns: 2.5rem minmax(0, 1fr) auto 6rem;
-		align-items: center;
-		gap: var(--space-2) var(--space-5);
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-1);
 		min-height: var(--target-min);
-		padding: var(--space-4) var(--space-3);
+		padding: var(--space-3) var(--space-3);
+		border-radius: var(--radius-lg);
 		cursor: pointer;
 		list-style: none;
+		transition: background var(--duration-fast) var(--ease-standard);
 	}
 	.topic summary::-webkit-details-marker {
 		display: none;
@@ -729,51 +853,119 @@
 		background: var(--color-surface);
 	}
 	.topic summary:focus-visible {
-		outline: 2px solid var(--color-accent);
-		outline-offset: -2px;
+		outline: var(--focus-ring-width) solid var(--focus-ring-color);
+		outline-offset: calc(-1 * var(--focus-ring-width));
 	}
-	.chevron {
-		fill: none;
-		stroke: var(--color-muted);
-		stroke-width: 1.75;
-		stroke-linecap: round;
-		stroke-linejoin: round;
-		transition: transform var(--duration-fast) var(--ease-standard);
-	}
-	.topic[open] .chevron {
-		transform: rotate(90deg);
+	.topic-name {
+		display: flex;
+		align-items: center;
+		gap: var(--space-2);
 	}
 	.topic h3 {
 		margin: 0;
-		font: 600 var(--text-md) var(--font-display);
+		font: var(--weight-strong) var(--text-md) / var(--leading-tight) var(--font-ui);
+		letter-spacing: -0.01em;
 	}
-	.done {
+	.topic[open] .chevron {
+		transform: rotate(180deg);
+	}
+	.patterns {
+		overflow: hidden;
 		color: var(--color-muted);
-		font: var(--text-sm) var(--font-notation);
+		font-size: var(--text-base);
+		text-overflow: ellipsis;
 		white-space: nowrap;
 	}
-	.done.complete {
+	.topic[open] .patterns {
+		white-space: normal;
+	}
+	.meta {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--space-1) var(--space-4);
+		color: var(--color-muted);
+		font-size: var(--text-sm);
+	}
+	.done {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-2);
 		color: var(--color-success-ink);
+		font-weight: var(--weight-strong);
+		font-variant-numeric: tabular-nums;
 	}
-	.bar {
-		width: 100%;
-		height: 4px;
+	.meter {
+		width: 4rem;
+		height: 0.25rem;
+		overflow: hidden;
+		border-radius: var(--radius-pill);
+		background: var(--color-border);
 	}
-	.bar .track {
-		fill: var(--color-border);
+	.meter span {
+		display: block;
+		height: 100%;
+		background: var(--color-success);
+		transform: scaleX(var(--done));
+		transform-origin: 0 50%;
 	}
-	.bar .fill {
-		fill: var(--color-success-ink);
-		transition: width var(--duration-fast) var(--ease-standard);
+
+	/* The way in: straight to the next question that is not solved. */
+	.next {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-1-5);
+		min-height: var(--target-min);
+		margin-top: var(--space-1-5);
+		padding: 0 var(--space-4);
+		border: 1px solid var(--color-border-strong);
+		border-radius: var(--radius-pill);
+		background: var(--color-surface);
+		color: var(--color-ink);
+		font-size: var(--text-base);
+		font-weight: var(--weight-strong);
+		text-decoration: none;
+		white-space: nowrap;
+		transition:
+			border-color var(--duration-fast) var(--ease-standard),
+			background var(--duration-fast) var(--ease-standard);
 	}
+	.next:hover {
+		border-color: var(--color-ink);
+	}
+	.current .next {
+		border-color: var(--color-accent);
+		background: var(--color-accent);
+		color: var(--color-on-accent);
+	}
+	.current .next:hover {
+		border-color: var(--color-accent-ink);
+		background: var(--color-accent-ink);
+	}
+	.next:focus-visible {
+		outline: var(--focus-ring-width) solid var(--focus-ring-color);
+		outline-offset: var(--focus-ring-offset);
+	}
+
+	/* The questions of an open topic, under its name, on the rail. */
 	.list .topic ul {
+		margin: var(--space-1) 0 var(--space-3);
 		border-top: 1px solid var(--color-border);
 	}
 	.list .topic li {
 		border-bottom: 1px solid var(--color-border);
 	}
-	.list .topic li:last-child {
-		border-bottom: 0;
+	.list .topic li a {
+		grid-template-columns: 2rem minmax(9rem, 15rem) minmax(0, 1fr) auto auto;
+		min-height: 3.5rem;
+		padding-inline: var(--space-3);
+	}
+	.tick {
+		fill: none;
+		stroke: var(--color-success-ink);
+		stroke-width: 2;
+		stroke-linecap: round;
+		stroke-linejoin: round;
 	}
 	@keyframes rise {
 		from {
@@ -781,7 +973,7 @@
 			transform: translateY(6px);
 		}
 	}
-	.list li a {
+	.list ul > li > a {
 		display: grid;
 		grid-template-columns: 2.5rem minmax(9rem, 15rem) minmax(0, 1fr) auto auto;
 		align-items: center;
@@ -794,7 +986,7 @@
 			background var(--duration-fast) var(--ease-standard),
 			box-shadow var(--duration-fast) var(--ease-standard);
 	}
-	.list li a:hover {
+	.list ul > li > a:hover {
 		background: var(--color-surface);
 		box-shadow: inset 3px 0 0 var(--color-accent);
 	}
@@ -807,13 +999,6 @@
 	}
 	a:hover .index {
 		color: var(--color-accent-ink);
-	}
-	.check {
-		fill: none;
-		stroke: var(--color-success-ink);
-		stroke-width: 2;
-		stroke-linecap: round;
-		stroke-linejoin: round;
 	}
 	.row-title {
 		font-weight: var(--weight-strong);
@@ -878,16 +1063,33 @@
 	}
 
 	@media (max-width: 48rem) {
-		.topic summary {
-			grid-template-columns: 2rem minmax(0, 1fr) auto;
+		.path {
+			--node: 2rem;
 		}
-		.bar {
-			grid-column: 2 / -1;
+		.step {
+			column-gap: var(--space-2);
+		}
+		/* A phone keeps the way in as a round arrow; its name stays for screen readers. */
+		.next {
+			width: var(--target-min);
+			justify-content: center;
+			padding: 0;
+		}
+		.next-text {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			overflow: hidden;
+			clip-path: inset(50%);
+			white-space: nowrap;
+		}
+		.list .topic li a {
+			grid-template-columns: 2rem minmax(0, 1fr) auto;
 		}
 		.card[aria-expanded='true']::after {
 			display: none;
 		}
-		.list li a {
+		.list ul > li > a {
 			grid-template-columns: 2rem minmax(0, 1fr) auto;
 			grid-template-areas:
 				'index title arrow'
@@ -908,7 +1110,7 @@
 			grid-area: tags;
 			justify-content: flex-start;
 		}
-		.list li a > .arrow {
+		.list ul > li > a > .arrow {
 			grid-area: arrow;
 		}
 	}
