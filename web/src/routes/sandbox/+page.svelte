@@ -7,7 +7,7 @@
 	import { createDocument } from '#lib/editor/document.ts';
 	import type { Kind, MachineDocument } from '#lib/editor/document.ts';
 	import { linkFragment } from '#lib/share/link.ts';
-	import { markTourSeen, tourSeen } from '#lib/editor/tour.ts';
+	import { markTourSeen, tourSeen, visitSandbox } from '#lib/editor/tour.ts';
 	import { EXAMPLES, buildExample, exampleParam } from '#lib/examples/examples.ts';
 	import { getLocale, t } from '#lib/i18n/index.svelte.ts';
 	import { id as idMessages } from '#lib/i18n/id.ts';
@@ -170,6 +170,7 @@
 	onMount(() => {
 		skipped = false;
 		seen = tourSeen();
+		returning = visitSandbox();
 		let saved: string | null = null;
 		try {
 			saved = localStorage.getItem('tebea_sandbox_mode');
@@ -198,6 +199,8 @@
 
 	// The tour: code that is needed only when it is opened. It is seen when it is closed in any way.
 	let seen = $state(false);
+	// Opened on this device before: "Coba contoh" starts folded on a phone.
+	let returning = $state(false);
 	let tourOpen = $state(false);
 	let Tour = $state<Component<{ onclose: () => void }> | null>(null);
 	$effect(() => {
@@ -404,6 +407,7 @@
 			firstRun={{
 				examples: EXAMPLES,
 				tourSeen: seen,
+				returning,
 				failed: exampleFailed,
 				onexample: (id) => void openExample(id),
 				ontour: openTour

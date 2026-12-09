@@ -248,6 +248,7 @@ export const id = {
 	'editor.hint_pick_source': 'Pilih state asal transisi.',
 	'editor.hint_pick_target': 'Pilih state tujuan.',
 	'editor.label_field': 'Simbol transisi',
+	'editor.label_hint': 'Beberapa simbol? Pisahkan dengan koma: a, b',
 	'editor.type_epsilon': 'Ketik ε',
 	'editor.ask_split': 'Apakah "{text}" beberapa simbol?',
 	'editor.ask_whole': 'Satu simbol {text}',
@@ -688,10 +689,17 @@ export const id = {
 	'test.too_many': 'Paling banyak {limit} string.',
 	'test.too_long': 'String ini terlalu panjang (paling banyak {limit} karakter).',
 	'test.duplicate': 'String ini sudah ada di daftar.',
+	'test.cover': 'Buat string uji otomatis',
+	'test.cover_done':
+		'{count} string ditambahkan. Bersama-sama, string ini melewati setiap transisi.',
+	'test.cover_none': 'Semua string uji otomatis sudah ada di daftar.',
+	'test.cover_no_start': 'Tentukan start state dulu.',
 	// TODO(review): the wording of the first run and of the tour is a draft until the feedback guide (U4).
 	'first.title': 'Coba contoh',
 	'first.subtitle': 'Pilih satu untuk dibuka di kanvas. Semua contoh bisa diubah.',
 	'first.blank': 'Mulai dari kanvas kosong',
+	'first.show': 'Tampilkan contoh',
+	'first.hide': 'Sembunyikan contoh',
 	'first.tour': 'Tur 1 menit (opsional)',
 	'first.privacy': 'Tersimpan di perangkat ini. Tanpa akun, tanpa pelacakan.',
 	'first.failed': 'Contoh ini belum bisa dibuka. Coba lagi.',
@@ -866,6 +874,8 @@ export const id = {
 	'convert.reason_empty': 'Buat minimal satu state dulu.',
 	'convert.reason_no_start': 'Tentukan start state dulu.',
 	'convert.reason_already_dfsm': 'Mesin ini sudah DFSM.',
+	'convert.auto_dfsm':
+		'Transisi mesin ini deterministik, jadi operasi khusus DFSM menjalankannya sebagai DFSM. Jenis di tab Tabel tetap NDFSM.',
 	'convert.reason_needs_dfsm':
 		'Hanya untuk DFSM. Ubah jenis mesin di tab Tabel, atau lakukan NDFSM → DFSM dulu.',
 	'convert.reason_too_big':

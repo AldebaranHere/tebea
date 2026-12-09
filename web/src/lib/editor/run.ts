@@ -46,6 +46,9 @@ export interface RunView {
 	active: number[];
 	/** The edges that led to the active states at this step, sorted. */
 	taken: TakenEdge[];
+	/** The states of the next step, and the edges to them: what the next symbol does. Empty at the end. */
+	next: number[];
+	upcoming: TakenEdge[];
 	/** The lines of the computation up to this step. */
 	rows: RunRow[];
 	/** Only at the last step. */
@@ -202,6 +205,8 @@ export function createRunner(options: {
 			position: run.trace[index]!.position,
 			active: run.trace[index]!.states,
 			taken: edgesAt(index),
+			next: index < end ? run.trace[index + 1]!.states : [],
+			upcoming: index < end ? edgesAt(index + 1) : [],
 			rows: rowsUpTo(index),
 			verdict: index === end ? run.verdict : undefined,
 			atStart: index === 0,

@@ -11,6 +11,8 @@ const view = (patch: Partial<RunView>): RunView => ({
 	position: 0,
 	active: [0],
 	taken: [],
+	next: [],
+	upcoming: [],
 	rows: [],
 	verdict: undefined,
 	atStart: true,
