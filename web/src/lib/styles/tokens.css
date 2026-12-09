@@ -139,6 +139,11 @@
 	--shadow-feedback: 0 24px 60px -36px rgb(11 56 54 / 0.35);
 	--radius-stage: 1.75rem; /* 28px */
 
+	/* The home page, 2026-12 redesign: grids and ASCII in the colors of the interface. The glyphs of
+	   the hero field and the ASCII band are decorative; the highlight is --color-accent. */
+	--color-field-dot: #aab1bc;
+	--shadow-window: 0 1px 2px rgb(10 20 40 / 0.05), 0 18px 40px -24px rgb(10 20 40 / 0.25);
+
 	/* The brand color: the transition arc of the logo (a graphic, 7.1:1 on white). */
 	--color-brand: #17625f;
 
@@ -156,16 +161,7 @@
 	--color-hills-ink: #eef6ec; /* text on the shade */
 	--color-hills-muted: #b9cdb6; /* second text on the shade */
 	--color-hills-link: #c9efc2; /* links on the shade */
-	--color-hills-glyph: #ffffff; /* the ASCII texture, drawn with alpha */
-	--color-hills-grid: rgb(255 255 255 / 0.2); /* the blueprint grid (decorative) */
-	--hills-fade: linear-gradient(to bottom, transparent 0%, rgb(0 0 0 / 0.55) 18%, #000 42%);
-	--hills-grid-fade: linear-gradient(to bottom, transparent 28%, #000 72%);
-	--hills-to-shade: linear-gradient(
-		to bottom,
-		transparent 55%,
-		rgb(13 42 20 / 0.6) 82%,
-		var(--color-hills-shade) 100%
-	);
+	--color-hills-grid: rgb(255 255 255 / 0.16); /* the lines between the pixels (decorative) */
 
 	/* The code panel of "Ekspor ke kode": a dark editor surface, so that the code reads as code. Every
 	   text color is at least 7:1 on --color-code and 4.5:1 on --color-code-raised. */

@@ -91,7 +91,6 @@ export const en: Record<keyof typeof id, string> = {
 	'home.cta_start': 'Start learning',
 	'home.demo_link': 'This is Question 1. Try it yourself',
 	'home.voices_heading': 'What people say',
-	'home.voices_show': 'Show what {name} said',
 	// The students said these in Indonesian (see id.ts); here they are translated, as faithfully as possible.
 	'home.voice_alyssa':
 		'Honestly, I’m very amazed. With JFLAP I usually have to go through a lot of steps to learn: save the file in JFLAP, then upload it to an AI to ask questions and understand the material. With Tebea I can do my assignments and learn at the same time, because everything is already in Tebea.',
@@ -111,8 +110,6 @@ export const en: Record<keyof typeof id, string> = {
 	'home.proof_course_body':
 		'Notation and conversions follow Elaine Rich, with Michael Sipser as the second reference.',
 	'home.outro_cta': 'See the code on GitHub',
-	'home.lead':
-		'Build, run and convert finite state machines in the Sandbox. Solve questions with feedback in distinguishing strings. Learn machine design patterns in the Guides. Free, Indonesian first, and right in the browser of a laptop or a phone.',
 	'home.cta_sandbox': 'Build freely in the Sandbox',
 	'home.demo_title': 'Strings that end with 10',
 	'home.demo_kind': 'DFSM, Σ = {0, 1}',
@@ -120,10 +117,9 @@ export const en: Record<keyof typeof id, string> = {
 		'A DFSM diagram with the states q0, q1 and q2. q0 is the start state, q2 is the accepting state.',
 	'home.demo_examples': 'Sample strings',
 	'home.demo_caption': 'This is a real machine. Type a string of 0 and 1, then run it.',
-	'home.features_intro': 'Everything you can do in Tebea',
-	'home.features_label': 'Tebea features',
-	'home.features_pause': 'Pause the feature list',
-	'home.features_play': 'Play the feature list',
+	'home.features_label': 'Testimonials and features of Tebea',
+	'home.features_pause': 'Pause the scrolling',
+	'home.features_play': 'Play the scrolling',
 	'home.feat_simulate': 'Step-by-step simulation',
 	'home.feat_subset': 'NDFSM to DFSM',
 	'home.feat_minimize': 'Minimization',
@@ -146,6 +142,42 @@ export const en: Record<keyof typeof id, string> = {
 	'home.feat_share': 'Share as a link',
 	'home.feat_layout': 'Auto layout',
 	'home.feat_autosave': 'Autosaved on your device',
+	'home.scroll': 'Skip to the features of Tebea',
+	'home.works_heading': 'How learning with Tebea flows',
+	'home.about_label': 'Why Tebea',
+	'home.about_more': 'More about Tebea',
+	'home.subtagline':
+		'For computer science students across Indonesia. Free, no account, right in the browser of a laptop or a phone.',
+	'home.flow_start_name': 'Start',
+	'home.flow_start_title': 'Open an example, or start from an empty canvas',
+	'home.flow_start_body':
+		'The Sandbox greets you with five ready examples and a five-step goal list. No account, nothing to install.',
+	'home.flow_start_open': 'Open the Sandbox',
+	'home.flow_build_name': 'Build',
+	'home.flow_build_title': 'Build a machine by clicking, touching, or in the table',
+	'home.flow_build_body':
+		'The diagram, the transition table and the state layers stay in sync. Change one, the others follow, and it is saved on your device.',
+	'home.flow_build_open': 'Try building',
+	'home.flow_run_name': 'Run',
+	'home.flow_run_title': 'Run a string, one symbol at a time',
+	'home.flow_run_body':
+		'Every step of the computation is visible. Type a string below and watch the machine move between states.',
+	'home.flow_check_name': 'Check',
+	'home.flow_check_title': 'Solve a question, then check your answer',
+	'home.flow_check_body':
+		'The requirements tick off as you build. When your answer is not right yet, Tebea gives a distinguishing string you can run at once.',
+	'home.flow_check_open': 'See the questions',
+	'home.flow_convert_name': 'Convert',
+	'home.flow_convert_title': 'Convert a machine and see every step',
+	'home.flow_convert_body':
+		'NDFSM to DFSM, minimization, complement, union and intersection. The result opens as a new machine; yours stays as it is.',
+	'home.flow_convert_open': 'Open Conversions',
+	'home.flow_learn_name': 'Learn',
+	'home.flow_learn_title': 'Learn the patterns in the Guides',
+	'home.flow_learn_body':
+		'Guides on the patterns of machine design, with examples that open in the editor and practice questions at the end.',
+	'home.flow_learn_open': 'Read the guides',
+	'home.voice_placeholder': 'More stories soon',
 	'home.statement_1': 'Tebea does not stop at right or wrong.',
 	'home.statement_2': 'It shows which strings miss, and at which step,',
 	'home.statement_3': 'then asks one question',

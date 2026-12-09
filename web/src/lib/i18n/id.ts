@@ -95,7 +95,6 @@ export const id = {
 	'home.cta_start': 'Mulai belajar',
 	'home.demo_link': 'Ini Soal 1. Kerjakan sendiri',
 	'home.voices_heading': 'Kata mereka yang sudah mencoba',
-	'home.voices_show': 'Tampilkan testimoni {name}',
 	// The students’ own words, as they wrote them (the mix of Indonesian and English is theirs).
 	'home.voice_alyssa':
 		'Jujur i’m very amazed karena biasanya kalau pakai JFLAP harus go through banyak steps buat belajar, kayak save di JFLAP, upload ke AI buat ask questions dan pahamin materi. Meanwhile, di Tebea aku bisa ngerjain tugas sekalian belajar, karena everything is already in Tebea.',
@@ -115,8 +114,6 @@ export const id = {
 	'home.proof_course_body':
 		'Notasi dan konversi mengikuti Elaine Rich, dengan Michael Sipser sebagai rujukan kedua.',
 	'home.outro_cta': 'Lihat kode di GitHub',
-	'home.lead':
-		'Bangun, jalankan, dan konversi mesin berhingga di Sandbox. Kerjakan soal dengan umpan balik berupa string pembeda. Pelajari pola perancangan mesin di Panduan. Gratis, berbahasa Indonesia, dan langsung di peramban laptop maupun ponsel.',
 	'home.cta_sandbox': 'Bangun bebas di Sandbox',
 	'home.demo_title': 'String yang diakhiri 10',
 	'home.demo_kind': 'DFSM, Σ = {0, 1}',
@@ -124,10 +121,9 @@ export const id = {
 		'Diagram DFSM dengan state q0, q1 dan q2. q0 adalah start state, q2 adalah accepting state.',
 	'home.demo_examples': 'Contoh string',
 	'home.demo_caption': 'Ini mesin sungguhan. Ketik string dari 0 dan 1, lalu jalankan.',
-	'home.features_intro': 'Semua yang bisa kamu kerjakan di Tebea',
-	'home.features_label': 'Fitur Tebea',
-	'home.features_pause': 'Jeda daftar fitur',
-	'home.features_play': 'Putar daftar fitur',
+	'home.features_label': 'Testimoni dan fitur Tebea',
+	'home.features_pause': 'Jeda geseran',
+	'home.features_play': 'Putar geseran',
 	'home.feat_simulate': 'Simulasi langkah demi langkah',
 	'home.feat_subset': 'NDFSM ke DFSM',
 	'home.feat_minimize': 'Minimisasi',
@@ -150,6 +146,42 @@ export const id = {
 	'home.feat_share': 'Bagikan lewat tautan',
 	'home.feat_layout': 'Tata letak otomatis',
 	'home.feat_autosave': 'Tersimpan otomatis di perangkatmu',
+	'home.scroll': 'Lompat ke fitur Tebea',
+	'home.works_heading': 'Alur belajar di Tebea',
+	'home.about_label': 'Kenapa Tebea',
+	'home.about_more': 'Selengkapnya tentang Tebea',
+	'home.subtagline':
+		'Untuk mahasiswa informatika di seluruh Indonesia. Gratis, tanpa akun, dan langsung di peramban laptop maupun ponsel.',
+	'home.flow_start_name': 'Mulai',
+	'home.flow_start_title': 'Buka contoh, atau mulai dari kanvas kosong',
+	'home.flow_start_body':
+		'Sandbox menyapa dengan lima contoh siap pakai dan daftar tujuan lima langkah. Tidak perlu akun, tidak perlu memasang apa pun.',
+	'home.flow_start_open': 'Buka Sandbox',
+	'home.flow_build_name': 'Bangun',
+	'home.flow_build_title': 'Bangun mesin dengan klik, sentuhan, atau tabel',
+	'home.flow_build_body':
+		'Diagram, tabel transisi, dan lapisan state selalu sinkron. Ubah di satu tempat, yang lain ikut berubah dan tersimpan di perangkatmu.',
+	'home.flow_build_open': 'Coba membangun',
+	'home.flow_run_name': 'Jalankan',
+	'home.flow_run_title': 'Jalankan string, satu simbol demi satu simbol',
+	'home.flow_run_body':
+		'Setiap langkah komputasi terlihat. Ketik string di bawah ini dan lihat mesinnya berpindah state.',
+	'home.flow_check_name': 'Periksa',
+	'home.flow_check_title': 'Kerjakan soal, lalu periksa jawabanmu',
+	'home.flow_check_body':
+		'Syarat soal dicentang saat kamu membangun. Saat jawabanmu belum tepat, Tebea memberi string pembeda yang bisa langsung kamu jalankan.',
+	'home.flow_check_open': 'Lihat soal',
+	'home.flow_convert_name': 'Konversi',
+	'home.flow_convert_title': 'Konversi mesin dan lihat setiap langkahnya',
+	'home.flow_convert_body':
+		'NDFSM ke DFSM, minimisasi, komplemen, gabungan, dan irisan. Hasilnya dibuka sebagai mesin baru; mesinmu tidak berubah.',
+	'home.flow_convert_open': 'Buka Konversi',
+	'home.flow_learn_name': 'Pelajari',
+	'home.flow_learn_title': 'Pelajari polanya di Panduan',
+	'home.flow_learn_body':
+		'Panduan berbahasa Indonesia tentang pola merancang mesin, dengan contoh yang bisa dibuka di editor dan soal latihan di akhirnya.',
+	'home.flow_learn_open': 'Baca panduan',
+	'home.voice_placeholder': 'Testimoni menyusul',
 	'home.statement_1': 'Tebea tidak berhenti di benar atau salah.',
 	'home.statement_2': 'Ia menunjukkan string mana yang meleset dan di langkah mana,',
 	'home.statement_3': 'lalu bertanya satu hal',

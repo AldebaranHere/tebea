@@ -122,3 +122,16 @@ Every section page has the same head, so the title stays in one place and one fa
 - A section heading inside a page (`h2`) is the same face at 500, `--text-xl`. Card and row titles stay in the UI face at `--weight-strong`.
 - Cards (question, guide, Mulai tiles) use `--radius-xl` with a `--color-border` edge that turns `--color-border-strong` on hover.
 - On the Mulai course path, only the current topic (the first one not finished) has a filled accent button; the others are outlined.
+
+## Home page (2026-12 redesign)
+
+The home page is drawn in the colors of the interface: grids, hairlines and monospaced glyphs, no gradients.
+
+- **Hero.** An ASCII field (`--color-field-dot`, IBM Plex Mono) covers the hero. A lens follows the pointer (and wanders on its own without one); under it the glyphs open into tiles that show the real Sandbox (`static/home/sandbox-hero.webp`). The heading and the sub-tagline (muted, larger body text) sit in cells the field leaves empty. The glyphs are cached and redrawn about 7 times a second; a frame touches only the cells under the lens.
+- **Flow.** Six steps of a student's path (Mulai, Bangun, Jalankan, Periksa, Konversi, Pelajari), each in a window frame (1px `--color-border`, `--radius-xl`, `--shadow-window`) with a screenshot of the real page, or the live demo for Jalankan. A sticky index, centred in the viewport, blurs the steps the reader is not on.
+- **Tape.** A row of tape cells with a reading head in `--color-accent`, before the statement.
+- **Reel.** Plain surface cards with a 1px border. Cards without a testimonial are dashed placeholders.
+- **Outro.** A flat `--color-bar` pill. Its button turns `--color-accent` on hover.
+- **ASCII band and footer.** A glyph band over a hairline grid leads into the footer landscape, which is drawn as a pixel mosaic with `--color-hills-grid` lines. The landscape dithers (4 × 4 Bayer) into the page at the top and into `--color-hills-shade` at the bottom.
+
+All motion stops under `prefers-reduced-motion`, and every canvas is `aria-hidden`.

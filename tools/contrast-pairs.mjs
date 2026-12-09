@@ -181,8 +181,9 @@ export const DECORATIVE = [
 	"--color-stage-haze",
 	"--color-stage-glyph",
 	// The ASCII texture and the grid over the landscape at the foot of the home page.
-	"--color-hills-glyph",
 	"--color-hills-grid",
+	// The home page: the glyphs of the hero field and of the ASCII band.
+	"--color-field-dot",
 	// Separators and hover fills of the code panel.
 	"--color-code-line",
 	"--color-code-hover",
