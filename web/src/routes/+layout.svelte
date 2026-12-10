@@ -7,6 +7,7 @@
 	import SiteFooter from '#lib/components/SiteFooter.svelte';
 	import { capturePageview } from '#lib/analytics/posthog.ts';
 	import { getLocale, loadLocale, t } from '#lib/i18n/index.svelte.ts';
+	import { isDesktopApp } from '#lib/offline/sw-helpers.ts';
 
 	let { children } = $props();
 
@@ -17,7 +18,8 @@
 	// Register the offline service worker after `load` + idle so precaching never competes with LCP.
 	onMount(() => {
 		loadLocale();
-		if (import.meta.env.DEV || !('serviceWorker' in navigator)) return;
+		// The desktop app already has its files on disk (docs/decisions/0080).
+		if (import.meta.env.DEV || !('serviceWorker' in navigator) || isDesktopApp(location)) return;
 		const register = () => {
 			void navigator.serviceWorker.register('/service-worker.js').catch(() => undefined);
 		};

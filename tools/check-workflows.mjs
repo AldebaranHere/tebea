@@ -44,7 +44,7 @@ const GATE_JOB = 'web';
 const OWN_REQUIRED_JOB = 'rust';
 const SCOPE_JOB = 'scope';
 const HEAVY_JOBS = ['rust', 'checks', 'e2e', 'lighthouse', 'cross-browser'];
-const DOCS_FILTERED_WORKFLOWS = ['codeql.yml', 'deploy.yml', 'audit.yml', 'fuzz.yml'];
+const DOCS_FILTERED_WORKFLOWS = ['codeql.yml', 'deploy.yml', 'audit.yml', 'fuzz.yml', 'desktop.yml'];
 /** Workflows that also scan on a push: that trigger must skip documents too (a merge of documents scans nothing new). */
 const PUSH_FILTERED_WORKFLOWS = ['codeql.yml'];
 const BUILD_CODE =

@@ -1,5 +1,6 @@
 packages:
   - web
+  - desktop
 
 # Install scripts stay off for these (wrangler works without them).
 allowBuilds:
