@@ -94,6 +94,8 @@ test('the arrow keys move between the tabs, and only the open tab is a Tab stop'
 test('the last tab is remembered after a reload', async ({ page }) => {
 	await openSandbox(page);
 	await tab(page, 'Definisi').click();
+	// Clicking Definisi renders Greek notation in JetBrains Mono; wait for its font fetches before reloading so WebKit does not cancel them.
+	await page.evaluate(() => document.fonts.ready);
 	await page.reload();
 	await page.locator('.editor[data-ready]').waitFor();
 	await expect(tab(page, 'Definisi')).toHaveAttribute('aria-selected', 'true');
