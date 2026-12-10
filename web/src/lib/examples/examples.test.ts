@@ -98,7 +98,9 @@ describe('the examples that we ship', () => {
 		expect(EXAMPLES.map((e) => e.id)).toEqual([
 			'berakhiran-01',
 			'jumlah-a-genap',
-			'pilihan-epsilon'
+			'pilihan-epsilon',
+			'alur-pembayaran',
+			'lexer-literal-angka'
 		]);
 	});
 

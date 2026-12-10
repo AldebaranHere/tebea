@@ -1,0 +1,14 @@
+{
+	"name": "desktop",
+	"private": true,
+	"version": "0.1.0",
+	"license": "AGPL-3.0-only",
+	"scripts": {
+		"icons": "tauri icon ../web/static/icons/icon-512.png",
+		"dev": "pnpm icons && tauri dev",
+		"build": "pnpm icons && tauri build"
+	},
+	"devDependencies": {
+		"@tauri-apps/cli": "2.12.6"
+	}
+}

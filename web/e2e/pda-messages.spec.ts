@@ -25,7 +25,7 @@ async function expectNoRawKeys(page: Page) {
 
 async function addState(page: Page, x: number, y: number) {
 	await page.getByRole('button', { name: /^Tambah state/ }).click();
-	await page.locator('.stage svg').click({ position: { x, y } });
+	await page.locator('.stage svg.world').click({ position: { x, y } });
 }
 
 /** One transition between two existing states, through the diagram tools and the label form. */

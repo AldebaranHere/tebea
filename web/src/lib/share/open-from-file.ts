@@ -6,7 +6,7 @@
 import type { MachineDocument } from '../editor/document.ts';
 import { engine } from '../engine/client.ts';
 import type { MessageKey } from '../i18n/id.ts';
-import { hasMessage } from '../i18n/translate.ts';
+import { hasMessage } from '../i18n/core.ts';
 import type { Problem } from '../storage/library.ts';
 import { createPdaMachine } from '../storage/pda-work.ts';
 import type { MachineStore } from '../storage/store.ts';

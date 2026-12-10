@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=./schema.json
+#
+# From HW04, Teori Bahasa dan Automata, Fasilkom UI 2026 (its deadline has
+# passed), imported with the approval of the team lead (ADR 0075). The solution was built and
+# checked against a brute-force definition of the language by a generator script.
+
+schemaVersion: 1
+id: regex-05-ke-ndfsm
+
+title:
+  id: "Regex ke NDFSM: (bbc(a ∪ cb) ∪ c*ab)*"
+  en: "Regex to NDFSM: (bbc(a ∪ cb) ∪ c*ab)*"
+
+statement:
+  id: |-
+    Buat NDFSM atas alfabet `Σ = {a, b, c}` yang menerima bahasa dari ekspresi reguler `(bbc(a ∪ cb) ∪ c*ab)*`.
+
+    Kamu boleh memakai transisi ε.
+  en: |-
+    Build an NDFSM over `Σ = {a, b, c}` that accepts the language of the regular expression `(bbc(a ∪ cb) ∪ c*ab)*`.
+
+    You may use ε-transitions.
+
+type: build-ndfsm
+alphabet: [a, b, c]
+
+difficulty: 2
+week: 6
+pattern: regex-ke-ndfsm
+
+hints:
+  - id: "Bangun mesin untuk setiap bagian kecil, lalu gabungkan dengan konstruksi union, konkatenasi, dan Kleene star."
+    en: "Build a machine for each small part, then put them together with the constructions for union, concatenation and Kleene star."
+  - id: "Kleene star di luar berarti mesin boleh kembali ke awal setelah satu putaran, dan string kosong diterima."
+    en: "The outer Kleene star means the machine may go back to the start after each round, and the empty string is accepted."
+
+examples:
+  accept: ["", "ab", "cab", "abcab", "ccabcab", "ccabccab"]
+  reject: ["a", "b", "c", "aaaaa", "bccaccac", "acacbcaab"]
+
+solution:
+  start: q0
+  accepting: [q0]
+  states: [q0, q1, q2, q3, q4, q5, q6]
+  transitions:
+    - q0 a q1
+    - q0 b q2
+    - q0 c q3
+    - q1 a,c q4
+    - q1 b q0
+    - q2 a,c q4
+    - q2 b q5
+    - q3 a q1
+    - q3 b q4
+    - q3 c q3
+    - q4 a,b,c q4
+    - q5 a,b q4
+    - q5 c q6
+    - q6 a q0
+    - q6 b q4
+    - q6 c q1

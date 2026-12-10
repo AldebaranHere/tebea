@@ -10,20 +10,22 @@ const card = (page: Page, title: string) =>
 	page.getByRole('article').filter({ has: page.getByRole('heading', { name: title }) });
 const count = (page: Page) => page.getByRole('status').filter({ hasText: /^\d+ soal$/ });
 
-/** The filters that are in the page (a laptop) or, on a phone, in the sheet that the button opens. */
-async function filtersOf(page: Page, isMobile: boolean) {
-	if (!isMobile) return page.locator('.filters');
-	await page.getByRole('button', { name: /^Filter \(\d+\)$/ }).click();
-	return page.getByRole('dialog', { name: 'Filter soal' });
-}
-
+/**
+ * Chooses a filter: on a laptop in the dropdown of the bar in the page, on a phone among the radio
+ * buttons of the sheet that the button opens, applied with "Terapkan".
+ */
 async function choose(page: Page, isMobile: boolean, group: string, option: string) {
-	const where = await filtersOf(page, isMobile);
-	await where
+	if (!isMobile) {
+		await page.locator('.filters').getByLabel(group).selectOption({ label: option });
+		return;
+	}
+	await page.getByRole('button', { name: /^Filter \(\d+\)$/ }).click();
+	const sheet = page.getByRole('dialog', { name: 'Filter soal' });
+	await sheet
 		.getByRole('group', { name: group })
 		.getByRole('radio', { name: option, exact: true })
 		.check({ force: true });
-	if (isMobile) await where.getByRole('button', { name: 'Terapkan' }).click();
+	await sheet.getByRole('button', { name: 'Terapkan' }).click();
 }
 
 test('lists the starter questions with their week, pattern, type and level', async ({ page }) => {
@@ -31,11 +33,11 @@ test('lists the starter questions with their week, pattern, type and level', asy
 	await expect(page.getByRole('heading', { level: 1, name: 'Soal' })).toBeVisible();
 	await expect(count(page)).toBeVisible();
 	const one = card(page, 'String yang diakhiri 10');
-	await expect(one).toContainText('Minggu 1 · Pola: berakhiran x');
+	await expect(one).toContainText('Pola: berakhiran x');
 	await expect(one).toContainText('Buat DFSM');
 	await expect(one).toContainText('Mudah');
 	await expect(card(page, 'String yang mengandung 101')).toContainText('Buat NDFSM');
-	await expect(card(page, 'String yang mengandung 101')).toContainText('Minggu 2');
+	await expect(card(page, 'String yang mengandung 101')).toContainText('Pola: menebak');
 	await expect(card(page, 'Jumlah a genap')).toContainText('Sedang');
 });
 
@@ -56,26 +58,27 @@ test('a filter shows only the questions that match, and the address keeps it', a
 }) => {
 	await page.goto('/soal');
 	await choose(page, isMobile, 'Jenis', 'Buat NDFSM');
-	// Only one question is an NDFSM question, on every computer.
-	await expect(count(page)).toHaveText('1 soal');
 	await expect(card(page, 'String yang mengandung 101')).toBeVisible();
 	await expect(card(page, 'Jumlah a genap')).toHaveCount(0);
 	await expect(page).toHaveURL(/\/soal\?jenis=build-ndfsm$/);
 	// A reload, or a shared address, opens the same list.
 	await page.reload();
-	await expect(count(page)).toHaveText('1 soal');
+	await expect(card(page, 'String yang mengandung 101')).toBeVisible();
 	await expect(card(page, 'Jumlah a genap')).toHaveCount(0);
 });
 
 test('two filters work together, and "Semua" takes one away', async ({ page, isMobile }) => {
 	await page.goto('/soal');
 	await choose(page, isMobile, 'Minggu', '2');
-	await choose(page, isMobile, 'Tingkat', 'Sedang');
-	await expect(page).toHaveURL(/\?minggu=2&tingkat=2$/);
+	await choose(page, isMobile, 'Jenis', 'Buat NDFSM');
+	await expect(page).toHaveURL(/\?minggu=2&jenis=build-ndfsm$/);
+	// Only one NDFSM question is in week 2, on every computer.
 	await expect(count(page)).toHaveText('1 soal');
+	await expect(card(page, 'String yang mengandung 101')).toBeVisible();
 	await choose(page, isMobile, 'Minggu', 'Semua');
-	await expect(page).toHaveURL(/\?tingkat=2$/);
-	await expect(card(page, 'Jumlah a genap')).toBeVisible();
+	await expect(page).toHaveURL(/\?jenis=build-ndfsm$/);
+	await expect(card(page, 'String yang mengandung 101')).toBeVisible();
+	await expect(card(page, 'Jumlah a genap')).toHaveCount(0);
 });
 
 test('a link with filters opens the filtered list, and a link that is wrong shows the whole list', async ({
@@ -94,7 +97,7 @@ test('says when nothing matches, and "Hapus filter" brings the list back', async
 	isMobile
 }) => {
 	await page.goto('/soal');
-	await choose(page, isMobile, 'Tingkat', 'Sedang');
+	await choose(page, isMobile, 'Tingkat', 'Sulit');
 	await choose(page, isMobile, 'Minggu', '1');
 	await choose(page, isMobile, 'Jenis', 'Buat NDFSM');
 	await expect(page.getByText('Tidak ada soal yang cocok dengan filter ini.')).toBeVisible();
@@ -110,7 +113,7 @@ test('shows the titles in English when the language is English', async ({ page }
 	const menu = page.getByRole('button', { name: 'Menu', exact: true });
 	if (await menu.isVisible()) await menu.click();
 	await page.getByRole('button', { name: 'EN, English' }).click();
-	await expect(card(page, 'Strings that end with 10')).toContainText('Week 1');
+	await expect(card(page, 'Strings that end with 10')).toContainText('Pattern: berakhiran x');
 	await expect(card(page, 'String yang diakhiri 10')).toHaveCount(0);
 	await expect(card(page, 'Strings that end with 10')).toContainText('Build a DFSM');
 });
@@ -136,7 +139,7 @@ test('every chip and button is at least 44 px, and the page has no violations', 
 		}
 		await expectNoAxeViolations(page);
 	} else {
-		for (const target of await page.locator('.filters .chip span').all()) {
+		for (const target of await page.locator('.filters select').all()) {
 			expect((await target.boundingBox())!.height).toBeGreaterThanOrEqual(43.5);
 		}
 		await expectNoAxeViolations(page);

@@ -4,6 +4,18 @@ import { engineSettled, expect, test } from '../fixtures.ts';
 import { ENDS_WITH_1, docJson } from '../question-machines.ts';
 import { putRow, records } from './db.ts';
 
+// WebKit's native <select> UA shadow DOM triggers a spurious style-src-attr CSP error when
+// style-src-attr is restricted without 'unsafe-inline'. Allow only that exact message in WebKit.
+test.use({
+	allowedProblem: async ({ browserName }, use) => {
+		await use(
+			browserName === 'webkit'
+				? /^console error: Refused to apply a stylesheet because its hash, its nonce, or 'unsafe-inline' does not appear in the style-src directive of the Content Security Policy\.$/
+				: undefined
+		);
+	}
+});
+
 test('a check makes the question "Sudah dicoba" after a reload, and the reset takes only that away', async ({
 	page
 }) => {
@@ -14,8 +26,8 @@ test('a check makes the question "Sudah dicoba" after a reload, and the reset ta
 	await page.reload();
 	await page.locator('.editor[data-ready]').waitFor();
 	const panel = page.getByRole('complementary', { name: 'Panel' });
-	await panel
-		.locator('#panel-pane-feedback')
+	await page
+		.locator('.inspector-head, #panel-pane-feedback')
 		.getByRole('button', { name: 'Periksa jawaban' })
 		.click();
 	await expect(panel.locator('#panel-pane-feedback').getByRole('status')).toContainText(

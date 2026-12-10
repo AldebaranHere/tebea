@@ -43,6 +43,10 @@ describe('the limits of the width of the panel', () => {
 		expect(maxRem(3000)).toBe(56);
 		// A window of 40 rem: 60% is 24 rem, and the canvas keeps 20 rem, so the panel gets 20 rem; but never less than the smallest.
 		expect(maxRem(640)).toBe(22);
+		// With a 16 rem sidebar: at 1440 px (90 rem), 90 - 16 - 20 = 54 rem; at 1280 px (80 rem), 80 - 16 - 20 = 44 rem.
+		expect(maxRem(LAPTOP, 16)).toBe(54);
+		expect(maxRem(1280, 16)).toBe(44);
+		expect(maxRem(1024, 16)).toBe(28);
 	});
 
 	it('a width is brought into the limits', () => {

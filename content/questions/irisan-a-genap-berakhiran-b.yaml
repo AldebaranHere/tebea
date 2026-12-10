@@ -1,0 +1,47 @@
+# yaml-language-server: $schema=./schema.json
+#
+# Written for Tebea. The solution (and any machine in the statement) was checked against a
+# brute-force definition of the language by a generator script.
+
+schemaVersion: 1
+id: irisan-a-genap-berakhiran-b
+
+title:
+  id: "Irisan: a genap dan berakhiran b"
+  en: "Intersection: even a and ends with b"
+
+statement:
+  id: |-
+    Buat DFSM atas alfabet `Σ = {a, b}` untuk irisan `L1 ∩ L2`, dengan `L1` adalah string yang jumlah `a`-nya genap dan `L2` adalah string yang berakhiran `b`.
+  en: |-
+    Build a DFSM over `Σ = {a, b}` for the intersection `L1 ∩ L2`, where `L1` is the strings with an even number of `a` and `L2` is the strings that end with `b`.
+
+type: build-dfsm
+alphabet: [a, b]
+
+difficulty: 2
+week: 8
+pattern: irisan
+
+hints:
+  - id: "Bangun DFSM kecil untuk `L1` dan `L2` masing-masing."
+    en: "Build a small DFSM for `L1` and one for `L2`."
+  - id: "Mesin produk menjalankan keduanya bersamaan; pasangan diterima jika keduanya accepting."
+    en: "A product machine runs both at once; a pair accepts when both of its states accept."
+  - id: "Mesin terkecilnya punya 3 state: setelah digabung, beberapa pasangan ternyata ekuivalen."
+    en: "The smallest machine has 3 states: some pairs turn out to be equivalent."
+
+examples:
+  accept: ["b", "bb", "aab", "aaaab", "aaabbabb", "aaaabaabb"]
+  reject: ["", "a", "aa", "aaaaa", "aaabbaaa", "aaaabaaaa"]
+
+solution:
+  start: q0
+  accepting: [q2]
+  transitions:
+    - q0 a q1
+    - q0 b q2
+    - q1 a q0
+    - q1 b q1
+    - q2 a q1
+    - q2 b q2

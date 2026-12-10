@@ -79,7 +79,7 @@ test.describe('E2: Label form opening mechanisms', () => {
 		// Add state q0 and q1
 		const addBtn = page.getByRole('button', { name: /^Tambah state/ });
 		await addBtn.click();
-		const stage = page.locator('.stage svg');
+		const stage = page.locator('.stage svg.world');
 		await stage.click({ position: { x: 200, y: 200 } });
 		await stage.click({ position: { x: 350, y: 200 } });
 
@@ -136,7 +136,7 @@ test.describe('E2: Label form opening mechanisms', () => {
 		// Add state q0 and q1
 		const addBtn = page.getByRole('button', { name: /^Tambah state/ });
 		await addBtn.tap();
-		const stage = page.locator('.stage svg');
+		const stage = page.locator('.stage svg.world');
 		await stage.tap({ position: { x: 120, y: 150 } });
 		await stage.tap({ position: { x: 260, y: 150 } });
 
@@ -170,7 +170,7 @@ test.describe('E3: Typing and sending transitions', () => {
 
 		const addBtn = page.getByRole('button', { name: /^Tambah state/ });
 		await addBtn.click();
-		const stage = page.locator('.stage svg');
+		const stage = page.locator('.stage svg.world');
 		await stage.click({ position: { x: 200, y: 200 } });
 		await stage.click({ position: { x: 380, y: 200 } });
 
@@ -270,7 +270,7 @@ test.describe('E4: + n lagi overflow button behavior', () => {
 		// Create q0 and loop edge with 4 transitions
 		const addBtn = page.getByRole('button', { name: /^Tambah state/ });
 		await addBtn.click();
-		const stage = page.locator('.stage svg');
+		const stage = page.locator('.stage svg.world');
 		await stage.click({ position: { x: 250, y: 250 } });
 
 		const transBtn = page.getByRole('button', { name: /^Tambah transisi/ });
@@ -352,7 +352,7 @@ test.describe('E5: Building wwᴿ sample automaton', () => {
 		if (isMobile) await addBtn.tap();
 		else await addBtn.click();
 
-		const stage = page.locator('.stage svg');
+		const stage = page.locator('.stage svg.world');
 		if (isMobile) {
 			await stage.tap({ position: { x: 180, y: 200 } });
 			await stage.tap({ position: { x: 320, y: 200 } });
@@ -503,7 +503,7 @@ test.describe('E6: Flush on mode switch', () => {
 		// Add state q0
 		const addBtn = page.getByRole('button', { name: /^Tambah state/ });
 		await addBtn.click();
-		await page.locator('.stage svg').click({ position: { x: 250, y: 250 } });
+		await page.locator('.stage svg.world').click({ position: { x: 250, y: 250 } });
 
 		// Immediately switch to FSM mode without waiting for autosave delay
 		const trigger = page.locator('.switcher-trigger');
@@ -536,7 +536,7 @@ test.describe('E7: Accessibility via Axe', () => {
 		const addBtn = page.getByRole('button', { name: /^Tambah state/ });
 		if (isMobile) await addBtn.tap();
 		else await addBtn.click();
-		const stage = page.locator('.stage svg');
+		const stage = page.locator('.stage svg.world');
 		if (isMobile) await stage.tap({ position: { x: 150, y: 150 } });
 		else await stage.click({ position: { x: 200, y: 200 } });
 
@@ -581,7 +581,7 @@ test.describe('E8: Phone sheet dimensions and labeled edge in view', () => {
 		// Add states q0 and q1
 		const addBtn = page.getByRole('button', { name: /^Tambah state/ });
 		await addBtn.tap();
-		const stage = page.locator('.stage svg');
+		const stage = page.locator('.stage svg.world');
 		await stage.tap({ position: { x: 120, y: 120 } });
 		await stage.tap({ position: { x: 260, y: 120 } });
 

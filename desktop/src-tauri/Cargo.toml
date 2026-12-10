@@ -1,0 +1,31 @@
+[package]
+name = "tebea-desktop"
+version = "0.1.0"
+description = "Tebea as a desktop app: the static site in the system web view"
+edition = "2024"
+license = "AGPL-3.0-only"
+publish = false
+
+# Its own workspace: the engine workspace (and CI's `cargo clippy --all-targets`) never builds the
+# desktop shell, which needs system libraries that the Linux runners do not have.
+[workspace]
+
+[build-dependencies]
+tauri-build = { version = "=2.7.6", features = [] }
+
+[dependencies]
+tauri = { version = "=2.12.7", features = [] }
+tauri-plugin-opener = "=2.7.3"
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

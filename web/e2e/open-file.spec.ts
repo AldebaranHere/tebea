@@ -99,7 +99,7 @@ test('a damaged file, a file of another type and a file that is too big are refu
 	await openFile(page, { name: 'catatan.txt', buffer: Buffer.from('halo') });
 	await expect(list(page).getByRole('alert')).toContainText('bukan keduanya');
 	await openFile(page, { name: 'bukan.json', buffer: Buffer.from('{"a":1}') });
-	await expect(list(page).getByRole('alert')).toContainText('bukan mesin Tebea yang valid');
+	await expect(list(page).getByRole('alert')).toContainText('bukan mesin TEBEA yang valid');
 	await openFile(page, { name: 'besar.json', buffer: Buffer.alloc(1024 * 1024 + 1, 32) });
 	await expect(list(page).getByRole('alert')).toContainText('lebih besar dari 1 MB');
 	await expect(page.getByRole('button', { name: /^Mesin saya \(1\)/ })).toBeVisible();

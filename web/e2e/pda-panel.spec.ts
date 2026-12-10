@@ -19,7 +19,7 @@ const stateBtn = (page: Page, name: string) =>
 async function addState(page: Page, x: number, y: number) {
 	const addBtn = page.getByRole('button', { name: /^Tambah state/ });
 	await addBtn.click();
-	const stage = page.locator('.stage svg');
+	const stage = page.locator('.stage svg.world');
 	await stage.click({ position: { x, y } });
 }
 

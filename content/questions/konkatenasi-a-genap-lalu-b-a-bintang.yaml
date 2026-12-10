@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=./schema.json
+#
+# Written for Tebea. The solution (and any machine in the statement) was checked against a
+# brute-force definition of the language by a generator script.
+
+schemaVersion: 1
+id: konkatenasi-a-genap-lalu-b-a-bintang
+
+title:
+  id: "Konkatenasi dua bahasa reguler"
+  en: "Concatenating two regular languages"
+
+statement:
+  id: |-
+    Misalkan `L1` adalah string atas `Σ = {a, b}` yang jumlah `a`-nya genap, dan `L2 = L(ba*)`. Buat NDFSM untuk konkatenasi `L1L2`.
+
+    Kamu boleh memakai transisi ε.
+  en: |-
+    Let `L1` be the strings over `Σ = {a, b}` with an even number of `a`, and `L2 = L(ba*)`. Build an NDFSM for the concatenation `L1L2`.
+
+    You may use ε-transitions.
+
+type: build-ndfsm
+alphabet: [a, b]
+
+difficulty: 2
+week: 8
+pattern: konkatenasi
+
+hints:
+  - id: "Bangun mesin untuk `L1` dan untuk `L2`."
+    en: "Build a machine for `L1` and one for `L2`."
+  - id: "Tambahkan transisi ε dari setiap accepting state mesin `L1` ke start state mesin `L2`; hanya accepting state `L2` yang tetap accepting."
+    en: "Add an ε-transition from each accepting state of the `L1` machine to the start state of the `L2` machine; only the accepting states of `L2` stay accepting."
+
+examples:
+  accept: ["b", "ba", "bb", "aaaab", "aaabbaba", "aaaabaaba"]
+  reject: ["", "a", "aa", "aaaaa", "aaabbaaa", "aaaaabbbb"]
+
+solution:
+  start: q0
+  accepting: [q2, q3]
+  transitions:
+    - q0 a q1
+    - q0 b q2
+    - q1 a q0
+    - q1 b q1
+    - q2 a q3
+    - q2 b q2
+    - q3 a q2
+    - q3 b q1

@@ -75,19 +75,26 @@
 	let dragging = $state(false);
 	let drag: { startX: number; startRem: number } | null = null;
 
+	const reservedRem = () =>
+		pxToRem(
+			aside?.closest('.editor')?.querySelector('.sidebar')?.getBoundingClientRect().width ?? 0
+		);
+
 	onMount(() => {
 		try {
 			hidden = localStorage.getItem(KEY) === 'hidden';
 		} catch {
 			// Storage is blocked: the panel starts open.
 		}
-		width = readWidth(window.innerWidth);
-		widest = maxRem(window.innerWidth);
+		const sidebar = reservedRem();
+		width = readWidth(window.innerWidth, undefined, sidebar);
+		widest = maxRem(window.innerWidth, sidebar);
 		heightPct = readHeight(editorHeight());
 		// A smaller window brings the width and the height back inside the limits.
 		const onresize = () => {
-			widest = maxRem(window.innerWidth);
-			width = clampRem(width, window.innerWidth);
+			const nextSidebar = reservedRem();
+			widest = maxRem(window.innerWidth, nextSidebar);
+			width = clampRem(width, window.innerWidth, nextSidebar);
 			heightPct = clampPct(heightPct, editorHeight());
 		};
 		window.addEventListener('resize', onresize);
@@ -157,7 +164,11 @@
 	function pull(event: PointerEvent) {
 		if (!drag) return;
 		// The handle is on the left edge: to the left is wider.
-		width = clampRem(drag.startRem + pxToRem(drag.startX - event.clientX), window.innerWidth);
+		width = clampRem(
+			drag.startRem + pxToRem(drag.startX - event.clientX),
+			window.innerWidth,
+			reservedRem()
+		);
 	}
 	function release() {
 		if (!drag) return;
@@ -166,7 +177,7 @@
 		saveWidth(width);
 	}
 	function stepWidth(event: KeyboardEvent) {
-		const next = stepRem(width, event.key, event.shiftKey, window.innerWidth);
+		const next = stepRem(width, event.key, event.shiftKey, window.innerWidth, reservedRem());
 		if (next === null) return;
 		event.preventDefault();
 		width = next;

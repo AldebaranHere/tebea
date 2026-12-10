@@ -138,7 +138,7 @@
 			spellcheck="false"
 			aria-label={t('editor.label_field')}
 			aria-invalid={problem !== null}
-			aria-describedby={problem !== null ? messageId : undefined}
+			aria-describedby={problem !== null ? messageId : `${messageId}-hint`}
 			{onkeydown}
 		/>
 		<button type="button" class="epsilon" onmousedown={keep} onclick={insertEpsilon}>
@@ -158,6 +158,10 @@
 	{/if}
 	{#if problem !== null}
 		<p id={messageId} class="problem">{problem}</p>
+	{:else if ask === null}
+		<!-- Several symbols on one arrow are one label: students looked for a second arrow
+		     (survey feedback, 2026-12). -->
+		<p id="{messageId}-hint" class="hint">{t('editor.label_hint')}</p>
 	{/if}
 </div>
 
@@ -218,6 +222,12 @@
 	.ask p {
 		margin: 0;
 		font-size: var(--text-sm);
+	}
+	.hint {
+		margin: 0;
+		padding: 0 var(--space-1);
+		color: var(--color-muted);
+		font-size: var(--text-xs);
 	}
 	.problem {
 		margin: 0;

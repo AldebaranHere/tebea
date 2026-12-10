@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { createSchemaValidator } from '#lib/questions/load.ts';
 import schema from '../../../../content/guides/schema.json';
@@ -77,6 +77,18 @@ describe('parseGuideFile', () => {
 		expect(guides[0]!.sections.length).toBeGreaterThanOrEqual(3);
 		const contoh = guides[0]!.sections.find((s) => s.id === 'contoh');
 		expect(contoh?.blocks.some((b) => b.kind === 'machine')).toBe(true);
+	});
+
+	it('loads every real guide in content/guides with unique orders', () => {
+		const dir = new URL('../../../../content/guides/', import.meta.url);
+		const files = Object.fromEntries(
+			readdirSync(dir)
+				.filter((name) => name.endsWith('.md'))
+				.map((name) => [`content/guides/${name}`, readFileSync(new URL(name, dir), 'utf8')])
+		);
+		const guides = loadGuides(files, validate);
+		expect(guides).toHaveLength(Object.keys(files).filter((p) => !p.includes('/_')).length);
+		expect(new Set(guides.map((g) => g.order)).size).toBe(guides.length);
 	});
 
 	it('parses a machine block referencing an example and a caption', () => {

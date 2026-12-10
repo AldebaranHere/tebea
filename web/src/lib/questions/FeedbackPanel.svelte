@@ -3,7 +3,8 @@
 	import { engine } from '#lib/engine/client.ts';
 	import { message, documentsEqual } from '#lib/editor/document.ts';
 	import type { MachineDocument } from '#lib/editor/document.ts';
-	import { t } from '#lib/i18n/index.svelte.ts';
+	import { captureEvent } from '#lib/analytics/posthog.ts';
+	import { getLocale, t } from '#lib/i18n/index.svelte.ts';
 	import { loadAnswer } from './answer.ts';
 	import {
 		guideOf,
@@ -17,6 +18,9 @@
 	import { grade } from './grade.ts';
 	import type { Grade, GradeQuestion } from './grade.ts';
 	import type { QuestionPage } from './summaries.ts';
+	import { requirementsOf } from './requirements.ts';
+	import { buildTutorContext } from './tutor-context.ts';
+	import type TutorChatComponent from './TutorChat.svelte';
 
 	// The tab "Umpan balik" of the page of a question: the button "Periksa jawaban", and what the check
 	// says, in the order of docs/ux/feedback-copy.md: the structure, the verdict, the two lists of wrong
@@ -44,6 +48,22 @@
 	);
 	let heading = $state<HTMLElement>();
 	let sequence = 0;
+	let tutorOpen = $state(false);
+	let TutorChatView = $state.raw<typeof TutorChatComponent | null>(null);
+
+	async function openTutor() {
+		tutorOpen = true;
+		if (result && (result.grade.kind === 'wrong' || result.grade.kind === 'structure')) {
+			captureEvent('tutor_opened', {
+				question_id: question.id,
+				failure_kind: result.grade.kind
+			});
+		}
+		if (!TutorChatView) {
+			const mod = await import('./TutorChat.svelte');
+			TutorChatView = mod.default;
+		}
+	}
 
 	// A machine question (a regular expression question has no answer box yet, and no tab).
 	const gradeQuestion = (): GradeQuestion => ({
@@ -51,6 +71,11 @@
 		alphabet: question.alphabet,
 		...(question.constraints ? { constraints: question.constraints } : {})
 	});
+
+	/** "Periksa jawaban" from outside the tab (the main button of the page). */
+	export function runCheck() {
+		void check();
+	}
 
 	async function check() {
 		if (checking) return;
@@ -70,11 +95,21 @@
 		}
 		if (mine !== sequence) return;
 		result = { grade: outcome, doc: asked, question: asking };
+		if (outcome.kind !== 'wrong' && outcome.kind !== 'structure') {
+			tutorOpen = false;
+		}
 		checking = false;
+		captureEvent('question_checked', {
+			question_id: question.id,
+			verdict: outcome.kind
+		});
 		onchecked?.(outcome.kind);
 		// The result is announced (it is a live region); the focus goes to its heading for a keyboard.
 		queueMicrotask(() => heading?.focus());
 	}
+
+	// What the question asks of the form of the machine, checked on every change (requirements.ts).
+	const requirements = $derived(requirementsOf(question, doc));
 
 	const stale = $derived(result !== null && !documentsEqual(result.doc, doc));
 	const current = $derived(result?.grade ?? null);
@@ -88,6 +123,16 @@
 					{ key: 'rejected' as const, heading: listHeadings.rejected, list: current.rejected }
 				]
 			: []
+	);
+	const tutorContext = $derived(
+		result
+			? buildTutorContext({
+					question,
+					doc: result.doc,
+					grade: result.grade,
+					locale: getLocale()
+				})
+			: null
 	);
 </script>
 
@@ -203,6 +248,43 @@
 			{/if}
 		{/if}
 	</div>
+
+	{#if tutorContext && !checking}
+		{#if !tutorOpen}
+			<button type="button" class="plain" onclick={openTutor}>
+				{t('tutor.open_button')}
+			</button>
+		{:else if TutorChatView}
+			<TutorChatView context={tutorContext} {ontry} onclose={() => (tutorOpen = false)} />
+		{/if}
+	{/if}
+
+	{#if requirements.length > 0}
+		<section class="requirements" aria-labelledby="req-heading">
+			<h4 id="req-heading">{t('req.heading')}</h4>
+			<ul>
+				{#each requirements as item (item.key)}
+					<li class:met={item.met}>
+						<span class="mark" aria-hidden="true">
+							{#if item.met}
+								<svg width="12" height="12" viewBox="0 0 12 12"
+									><path d="M2.5 6.2l2.3 2.3L9.5 3.8" /></svg
+								>
+							{/if}
+						</span>
+						<span class="words">
+							<span>{t(item.key, item.params)}</span>
+							<span class="sr-only">({item.met ? t('req.met') : t('req.unmet')})</span>
+							{#if item.detail && !item.met}
+								<span class="detail">{t(item.detail.key, item.detail.params)}</span>
+							{/if}
+						</span>
+					</li>
+				{/each}
+			</ul>
+			<p class="req-note">{t('req.note')}</p>
+		</section>
+	{/if}
 </section>
 
 <style>
@@ -350,5 +432,87 @@
 	}
 	.plain {
 		align-self: flex-start;
+	}
+	/* A wide screen has "Periksa jawaban" at the top of the inspector (EditorFrame): not twice. */
+	@media (min-width: 64rem) {
+		.actions {
+			display: none;
+		}
+		/* The tab already says "Umpan balik": the heading stays for a screen reader and for the focus after a check. */
+		.top h3 {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			overflow: hidden;
+			clip-path: inset(50%);
+			white-space: nowrap;
+		}
+	}
+	.requirements {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-2);
+		padding: var(--space-3);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-lg);
+	}
+	.requirements h4 {
+		margin: 0;
+		font-size: var(--text-sm);
+	}
+	.requirements ul {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-1-5);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.requirements li {
+		display: flex;
+		align-items: flex-start;
+		gap: var(--space-2);
+		color: var(--color-muted);
+		font-size: var(--text-sm);
+	}
+	.requirements li.met {
+		color: var(--color-ink);
+	}
+	.requirements .mark {
+		display: flex;
+		flex: none;
+		align-items: center;
+		justify-content: center;
+		width: 1rem;
+		height: 1rem;
+		margin-top: 2px;
+		border: 1px solid var(--color-border-strong);
+		border-radius: var(--radius-pill);
+	}
+	.requirements .met .mark {
+		border-color: var(--color-success);
+		background: var(--color-success);
+		color: var(--color-on-accent);
+	}
+	.requirements .mark svg {
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 1.8;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+	.requirements .words {
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+	}
+	.requirements .detail {
+		color: var(--color-warning-ink);
+		font-size: var(--text-xs);
+	}
+	.req-note {
+		margin: 0;
+		color: var(--color-muted);
+		font-size: var(--text-xs);
 	}
 </style>

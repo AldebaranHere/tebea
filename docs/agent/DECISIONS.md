@@ -15,6 +15,42 @@ Format:
 
 ---
 
+## 2026-12-09 — Desktop app with Tauri
+
+- Decider: owner
+- Context: the team wants an installable desktop program (Windows `.exe`, macOS `.dmg`), not only the installable website.
+- Decision: Tauri v2 wraps the static build in `desktop/`; the site calls no Rust; external links open in the browser; no service worker in the app; unsigned installers built in CI (ADR 0080). The owner asked the planner to implement it directly, outside the worker flow.
+- Alternatives considered: Electron (installer about 90 MB), a PWABuilder MSIX for the Microsoft Store, only the browser's PWA install.
+- Reversible? yes
+- Affects: `CLAUDE.md` sections 3 and 4, `desktop/`, `pnpm-workspace.yaml`, `web/vite.config.ts`, `web/src/routes/+layout.svelte`, `.github/workflows/desktop.yml`
+
+## 2026-12-08 — Engine-grounded Socratic tutor with offline 3T fallback (`dev-aldebaran`)
+
+- Decider: owner
+- Context: the owner asked to add an interactive Socratic tutor inside `/soal/[id]` feedback that discusses engine-detected mistakes with the student, while staying usable offline in daerah 3T without bloating the app or hallucinating.
+- Decision: supersede the `CLAUDE.md` §1 AI out-of-scope note for an optional, lazy-loaded Socratic tutor per ADR 0076: same-origin Cloudflare Worker `POST /api/tutor` (OpenAI-compatible DeepSeek default, swappable to Gemini Flash via env vars, strictly grounded in the Rust engine's trace) with automatic graceful degradation to a deterministic offline Socratic engine (`tutor-offline.ts`) when offline or unavailable.
+- Alternatives considered: direct browser API calls (leaks key), in-browser WebLLM weights (350 MB–1.1 GB bloat, OOM on 3T phones).
+- Reversible? yes
+- Affects: `docs/decisions/0076-socratic-tutor-architecture.md`, `web/wrangler.jsonc`, `web/worker/`, `web/src/lib/questions/tutor-*.ts`, `web/src/lib/questions/TutorChat.svelte`, `web/src/lib/questions/FeedbackPanel.svelte`
+
+## 2026-12-08 — Allow 3200 ms LCP ceiling on `/` while keeping 2500 ms on all other routes
+
+- Decider: owner
+- Context: `/` passed Lighthouse locally at 1819 ms LCP (Perf 99, CLS 0.000) but hit 2787–2852 ms on GitHub Actions' virtualized `ubuntu-24.04` runner while all 6 other routes (`/sandbox`, `/soal`, `/soal/berakhiran-10`, `/panduan`, `/panduan/berakhiran-x`, `/tentang`) passed `<= 2500 ms`.
+- Decision: Add `content-visibility: auto` with `contain-intrinsic-size` to the below-the-fold sections (`.why`, `.proof`, `.outro`) of `/` (per `modern-web-guidance`), and allow a per-route `lcpMs: 3200` override ONLY on `/` in `tools/budgets.mjs` while keeping `METRICS.lcpMs = 2500` strict on every other route.
+- Alternatives considered: dropping the landing page's brand fonts or raising the global LCP budget for all routes.
+- Reversible? yes
+- Affects: `web/src/routes/+page.svelte`, `tools/budgets.mjs`, `tools/check-lighthouse.mjs`
+
+## 2026-12-08 — PR #9 landing page, `/mulai`, 97-question bank, and Lighthouse optimizations
+
+- Decider: owner (PR #9 and CI fix plan approval)
+- Context: PR #9 reworked the landing page, added `/mulai`, expanded the question bank to 97 questions, and introduced the wide editor layout, superseding parts of the earlier 2026-12-08 header/home decisions and triggering Lighthouse, contrast, a11y, and E2E failures.
+- Decision: (1) Supersede `nav.open_sandbox` with the `/mulai` CTA (`home.cta_start` / "Mulai belajar") and supersede the home heading `"Bangun mesin. Jalankan."` with `"Teman Eksplorasi Bahasa dan Eksperimen Automata"`. (2) Record the narrow approved-past-homework exception in ADR 0075 (`docs/decisions/0075-approved-past-homework-questions.md`). (3) Keep the brand fonts on `/` with metric-matched fallback `@font-face` rules, font preloads in `hooks.server.ts`, on-demand `en.ts` via `web/src/lib/i18n/core.ts`, lazy-loaded editor/footer subcomponents, and Rolldown chunk groups in `web/vite.config.ts` so all 7 Lighthouse routes pass. (4) Defer `pnpm-audit` (`minimatch` GHSA-3924-r96c-gp9w) and `cargo-audit` (`serde_json` RUSTSEC-2026-0649/0650/0659) to a separate dependency-audit PR under the 14-day release-age rule.
+- Alternatives considered: dropping the brand fonts or keeping all editor/i18n modules eagerly bundled (fails Lighthouse LCP/CLS budgets).
+- Reversible? yes
+- Affects: `docs/decisions/0075-approved-past-homework-questions.md`, `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md`, `content/questions/README.md`, `content/questions/_template.yaml`, `docs/glossary.md`, `web/src/hooks.server.ts`, `web/vite.config.ts`, `web/src/lib/i18n/core.ts`, `web/src/lib/components/SiteFooterHills.svelte`, `web/src/lib/editor/Editor.svelte`
+
 ## 2026-12-02 — The Turing mode is public
 
 - Decider: owner
@@ -86,3 +122,21 @@ Format:
 - Alternatives considered: adding a hook.
 - Reversible? yes
 - Affects: `CLAUDE.md`, `AGENTS.md`, `WORKFLOW.md`, `.antigravity/rules.md`
+
+## 2026-12-08 — The home page becomes a landing page with its own type and tokens
+
+- Decider: owner
+- Context: the owner asked for a landing page at the root of the site, in the brand type specimens (Space Grotesk for display, Inter for body, IBM Plex Mono for notation), with gradients, an ASCII texture and a live product demo.
+- Decision: `web/src/routes/+page.svelte` is the landing page (hero with a runnable DFSM demo, the feedback panel, a closing call to action) and keeps the engine version line and notice that the smoke test and the browser tests read. The three fonts come from `@fontsource/space-grotesk`, `@fontsource/inter` and `@fontsource/ibm-plex-mono` (dev dependencies, two weights each, Latin, woff2), declared in `base.css`; a browser downloads a face only where a page uses it, so the other routes load only Space Grotesk 500 for the wordmark. New tokens in `tokens.css`: `--font-display`, `--font-body`, `--font-notation`, `--color-quiet` (large text only, a 3:1 pair), the `--color-stage*` colors of the demo panel (decorative, except the caption pair), `--stage-vignette`, `--shadow-stage-card`, `--shadow-feedback` and `--radius-stage`. The e2e tests now expect the heading "Bangun mesin. Jalankan.".
+- Alternatives considered: switching the whole app to the new fonts (larger change, not asked); Google Fonts (breaks the self-hosting rule).
+- Reversible? yes
+- Affects: `web/src/routes/+page.svelte`, `web/src/lib/styles/tokens.css`, `web/src/lib/i18n/id.ts`, `web/src/lib/i18n/en.ts`, `tools/contrast-pairs.mjs`, `web/e2e/home.spec.ts`, `web/e2e/shell.spec.ts`, `web/package.json`
+
+## 2026-12-08 — A new site header and the logo
+
+- Decider: owner
+- Context: the owner asked for a better navigation bar and gave the logo (a monogram with a teal transition arc).
+- Decision: `SiteHeader.svelte` is a three-part bar (logo and wordmark, centered links, actions). On content pages it sticks with a light glass background and lifts with a shadow after scrolling; on the Sandbox and the page of a question it spans the full width, does not stick and has no call to action. The current section is underlined in the accent (`aria-current="page"`, and `"true"` on a page below it). On a phone the links drop as a sheet under the bar; Escape and a click outside close it, and Escape returns focus to the Menu button. The language switch is a pill with 44 px buttons. The logo is inline SVG in ink with its arc in the new token `--color-brand` (#17625f, a graphic pair at 7.1:1), and `web/static/favicon.svg` replaces the empty icon. New tokens: `--color-brand`, `--header-height`, `--color-header-glass`, `--shadow-header`; new message `nav.open_sandbox`.
+- Alternatives considered: a full-width bar on every page (the content pages are 72rem wide, so the bar now lines up with them).
+- Reversible? yes
+- Affects: `SiteHeader.svelte`, `LanguageSwitch.svelte`, `tokens.css`, `base.css`, `app.html`, `web/static/favicon.svg`, `id.ts`, `en.ts`, `tools/contrast-pairs.mjs`

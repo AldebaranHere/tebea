@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=./schema.json
+#
+# From HW02 25-30, Teori Bahasa dan Automata, Fasilkom UI 2026 (its deadline has
+# passed), imported with the approval of the team lead (ADR 0075). The solution was built and
+# checked against a brute-force definition of the language by a generator script.
+
+schemaVersion: 1
+id: tanpa-akhiran-101-dan-1001
+
+title:
+  id: "Tanpa akhiran 101 dan 1001"
+  en: "No suffix 101 or 1001"
+
+statement:
+  id: |-
+    Buat DFSM atau NDFSM atas alfabet `Σ = {0, 1}` yang menerima semua string yang tidak berakhiran `101` dan juga tidak berakhiran `1001`.
+  en: |-
+    Build a DFSM or an NDFSM over `Σ = {0, 1}` that accepts every string that ends neither with `101` nor with `1001`.
+
+type: build-ndfsm
+alphabet: [0, 1]
+
+difficulty: 2
+week: 3
+pattern: berakhiran-x
+
+hints:
+  - id: "Lebih mudah membangun mesin untuk string yang berakhiran `101` atau `1001` dulu."
+    en: "It is easier to first build a machine for the strings that end with `101` or `1001`."
+  - id: "Lalu ambil komplemennya: pada DFSM yang lengkap, tukar accepting state dengan state lainnya."
+    en: "Then take its complement: in a complete DFSM, swap the accepting states and the other states."
+
+examples:
+  accept: ["", "0", "1", "00000", "00000010111", "000000001111"]
+  reject: ["101", "0101", "1001", "00101", "00000011001", "000000001101"]
+
+solution:
+  start: q0
+  accepting: [q0, q1, q2, q3]
+  states: [q0, q1, q2, q3, q4]
+  transitions:
+    - q0 0 q0
+    - q0 1 q1
+    - q1 0 q2
+    - q1 1 q1
+    - q2 0 q3
+    - q2 1 q4
+    - q3 0 q0
+    - q3 1 q4
+    - q4 0 q2
+    - q4 1 q1

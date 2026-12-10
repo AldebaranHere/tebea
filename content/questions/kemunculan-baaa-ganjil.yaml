@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=./schema.json
+#
+# From HW02 19-24, Teori Bahasa dan Automata, Fasilkom UI 2026 (its deadline has
+# passed), imported with the approval of the team lead (ADR 0075). The solution was built and
+# checked against a brute-force definition of the language by a generator script.
+
+schemaVersion: 1
+id: kemunculan-baaa-ganjil
+
+title:
+  id: "Kemunculan baaa ganjil"
+  en: "An odd number of baaa"
+
+statement:
+  id: |-
+    Buat DFSM atas alfabet `Σ = {a, b}` yang menerima semua string yang jumlah kemunculan `baaa` yang tidak saling overlap-nya ganjil.
+
+    Kemunculan dihitung dari kiri ke kanan: setelah satu kemunculan ditemukan, pencarian berikutnya dimulai sesudahnya.
+
+    Mesinmu harus lengkap.
+  en: |-
+    Build a DFSM over `Σ = {a, b}` that accepts every string in which the number of non-overlapping occurrences of `baaa` is odd.
+
+    Occurrences are counted from left to right: after one is found, the search starts again after it.
+
+    Your machine must be complete.
+
+type: build-dfsm
+alphabet: [a, b]
+
+difficulty: 3
+week: 2
+pattern: paritas-kemunculan
+
+hints:
+  - id: "Gabungkan pencarian `baaa` dengan satu bit paritas: genap atau ganjil."
+    en: "Combine the search for `baaa` with one parity bit: even or odd."
+  - id: "Setelah satu kemunculan lengkap, mulai mencari `baaa` lagi dari awal, agar kemunculan berikutnya tidak overlap."
+    en: "After one full occurrence, start looking for `baaa` from the beginning again, so that the next one does not overlap."
+
+examples:
+  accept: ["baaa", "abaaa", "baaaa", "aabbaaababa", "aaababbaaaba"]
+  reject: ["", "a", "b", "aaaaa", "bbabaabbbb", "bbbabababbb"]
+
+solution:
+  start: q0
+  accepting: [q4, q5, q6, q7]
+  states: [q0, q1, q2, q3, q4, q5, q6, q7]
+  transitions:
+    - q0 a q0
+    - q0 b q1
+    - q1 a q2
+    - q1 b q1
+    - q2 a q3
+    - q2 b q1
+    - q3 a q4
+    - q3 b q1
+    - q4 a q4
+    - q4 b q5
+    - q5 a q6
+    - q5 b q5
+    - q6 a q7
+    - q6 b q5
+    - q7 a q0
+    - q7 b q5

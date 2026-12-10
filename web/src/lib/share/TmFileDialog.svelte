@@ -5,7 +5,7 @@
 	import type { Message } from '#lib/engine/types.ts';
 	import { t } from '#lib/i18n/index.svelte.ts';
 	import type { MessageKey } from '#lib/i18n/id.ts';
-	import { hasMessage } from '#lib/i18n/translate.ts';
+	import { hasMessage } from '#lib/i18n/core.ts';
 	import type { TmDocument } from '#lib/editor/tm-document.ts';
 	import { DOWNLOAD_TYPE, JFF_EXTENSION, JSON_EXTENSION, download, fileName } from './files.ts';
 	import { tmJffFile, tmJsonFile } from './tm-files.ts';

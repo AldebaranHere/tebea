@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "id": "alur-pembayaran",
+  "order": 4,
+  "title": {
+    "id": "Alur pembayaran",
+    "en": "Payment flow"
+  },
+  "description": {
+    "id": "State machine sebuah aplikasi, dengan event berupa kata. Coba Ekspor ke kode.",
+    "en": "An app's state machine, with words as events. Try Export to code."
+  },
+  "kind": "dfsm",
+  "alphabet": [
+    "SUBMIT",
+    "PAY_SUCCESS",
+    "TIMEOUT",
+    "RETRY"
+  ],
+  "states": [
+    {
+      "name": "Idle",
+      "x": 160,
+      "y": 220
+    },
+    {
+      "name": "Pending",
+      "x": 420,
+      "y": 220
+    },
+    {
+      "name": "Paid",
+      "x": 680,
+      "y": 220
+    },
+    {
+      "name": "Expired",
+      "x": 420,
+      "y": 420
+    }
+  ],
+  "start": "Idle",
+  "accepting": [
+    "Paid"
+  ],
+  "transitions": [
+    {
+      "from": "Idle",
+      "on": "SUBMIT",
+      "to": "Pending"
+    },
+    {
+      "from": "Pending",
+      "on": "PAY_SUCCESS",
+      "to": "Paid"
+    },
+    {
+      "from": "Pending",
+      "on": "TIMEOUT",
+      "to": "Expired"
+    },
+    {
+      "from": "Expired",
+      "on": "RETRY",
+      "to": "Pending"
+    }
+  ],
+  "accept": [
+    "SUBMIT PAY_SUCCESS",
+    "SUBMIT TIMEOUT RETRY PAY_SUCCESS"
+  ],
+  "reject": [
+    "SUBMIT",
+    "PAY_SUCCESS",
+    "SUBMIT TIMEOUT"
+  ]
+}

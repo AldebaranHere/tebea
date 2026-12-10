@@ -29,7 +29,7 @@ const VERSION = /^\d+\.\d+\.\d+/;
 test('the gap watch sees a main thread that is blocked (so that the next test can fail)', async ({
 	page
 }) => {
-	await page.goto('/');
+	await page.goto('/tentang');
 	const gap = await page.evaluate(async () => {
 		const stop = (window as unknown as GapWatch).startGapWatch!();
 		await new Promise((done) => setTimeout(done, 50));
@@ -44,7 +44,7 @@ test('the gap watch sees a main thread that is blocked (so that the next test ca
 });
 
 test('the page stays responsive while the engine works on a heavy call', async ({ page }) => {
-	await page.goto('/');
+	await page.goto('/tentang');
 	await expect(page.locator('.version code')).toHaveText(VERSION);
 	// The worker of the app, started by the version call. We start a second one from the same
 	// file and give it a big job, so that the real WASM code runs for a while.
@@ -110,7 +110,7 @@ test.describe('an engine that cannot start', () => {
 	test('shows a notice, and "Coba lagi" starts it again', async ({ page }) => {
 		let blocked = true;
 		await page.route('**/*.wasm', (route) => (blocked ? route.abort() : route.continue()));
-		await page.goto('/');
+		await page.goto('/tentang');
 
 		const notice = page.getByRole('status').filter({ hasText: 'Engine berhenti.' });
 		await expect(notice).toBeVisible();
@@ -127,7 +127,7 @@ test.describe('an engine that cannot start', () => {
 	test('shows the notice in English too', async ({ page }) => {
 		await page.route('**/*.wasm', (route) => route.abort());
 		await page.addInitScript(() => localStorage.setItem('tebea.lang', 'en'));
-		await page.goto('/');
+		await page.goto('/tentang');
 		const notice = page.getByRole('status').filter({ hasText: 'The engine stopped.' });
 		await expect(notice).toBeVisible();
 		await expect(notice.getByRole('button', { name: 'Try again' })).toBeVisible();

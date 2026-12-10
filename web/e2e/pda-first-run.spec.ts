@@ -78,11 +78,9 @@ test.describe('F1: the card of an empty PDA', () => {
 		expect(texts[2]).toContain('NDPDA');
 
 		await expect(blank(page)).toBeVisible();
-		await expect(
-			card(page).getByText('Tersimpan di perangkat ini. Tanpa akun, tanpa pelacakan.')
-		).toBeVisible();
+		await expect(card(page).getByText('Tersimpan di perangkat ini. Tanpa akun.')).toBeVisible();
 		// No tour in the PDA mode: the three rows and the blank button, nothing else.
-		await expect(card(page).getByRole('button')).toHaveCount(4);
+		await expect(card(page).locator('.body').getByRole('button')).toHaveCount(4);
 		await expect(
 			card(page).getByRole('button', { name: /^(Tur 1 menit|One-minute tour)/ })
 		).toHaveCount(0);
@@ -217,7 +215,7 @@ test('F4: "Mulai dari kanvas kosong" leaves the card for the visit, and undo doe
 
 	// A state with a tap: still no card.
 	await page.getByRole('button', { name: /^Tambah state/ }).click();
-	await page.locator('.stage svg').click({ position: { x: 200, y: 200 } });
+	await page.locator('.stage svg.world').click({ position: { x: 200, y: 200 } });
 	await expect(state(page, 'q0')).toBeVisible();
 	await expect(card(page)).toHaveCount(0);
 
@@ -259,7 +257,7 @@ test('F6: a refused write shows a calm note, loses nothing, and the editor still
 	});
 	await blank(page).click();
 	await page.getByRole('button', { name: /^Tambah state/ }).click();
-	await page.locator('.stage svg').click({ position: { x: 200, y: 200 } });
+	await page.locator('.stage svg.world').click({ position: { x: 200, y: 200 } });
 	await expect(state(page, 'q0')).toBeVisible();
 	await expect(status(page)).toHaveClass(/saved/);
 });

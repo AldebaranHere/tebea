@@ -1,0 +1,66 @@
+# yaml-language-server: $schema=./schema.json
+#
+# From HW02 13-18, Teori Bahasa dan Automata, Fasilkom UI 2026 (its deadline has
+# passed), imported with the approval of the team lead (ADR 0075). The solution was built and
+# checked against a brute-force definition of the language by a generator script.
+
+schemaVersion: 1
+id: jika-aba-maka-tepat-satu-bba
+
+title:
+  id: "Jika aba, maka tepat satu bba"
+  en: "If aba, then exactly one bba"
+
+statement:
+  id: |-
+    Buat DFSM atas alfabet `Σ = {a, b}` yang menerima string `w` dengan syarat ini: jika `w` memuat substring `aba`, maka sesudah kemunculan pertama `aba` (tidak harus langsung) ada tepat satu kemunculan substring `bba`. String yang tidak memuat `aba` diterima.
+
+    Mesinmu harus lengkap.
+  en: |-
+    Build a DFSM over `Σ = {a, b}` that accepts a string `w` under this rule: if `w` contains the substring `aba`, then after the first occurrence of `aba` (not necessarily right after it) there is exactly one occurrence of the substring `bba`. Strings without `aba` are accepted.
+
+    Your machine must be complete.
+
+type: build-dfsm
+alphabet: [a, b]
+
+difficulty: 3
+week: 2
+pattern: syarat-setelah-x
+
+hints:
+  - id: "Pisahkan dua fase: sebelum `aba` muncul, dan sesudahnya."
+    en: "Split the work into two phases: before `aba` appears, and after."
+  - id: "Di fase kedua, hitung kemunculan `bba`: belum ada, tepat satu, atau lebih dari satu."
+    en: "In the second phase, count the occurrences of `bba`: none yet, exactly one, or more than one."
+  - id: '"Lebih dari satu" adalah dead state: tidak ada jalan kembali ke accepting state.'
+    en: '"More than one" is a dead state: there is no way back to an accepting state.'
+
+examples:
+  accept: ["", "a", "b", "aaaaa", "aaaaaabbbbb", "aaaaaaabbbbb"]
+  reject: ["aba", "aaba", "abaa", "aaaba", "aaaaaabaaaa", "bbbbbbbabab"]
+
+solution:
+  start: q0
+  accepting: [q0, q1, q2, q6, q7, q8]
+  states: [q0, q1, q2, q3, q4, q5, q6, q7, q8, q9]
+  transitions:
+    - q0 a q1
+    - q0 b q0
+    - q1 a q1
+    - q1 b q2
+    - q2 a q3
+    - q2 b q0
+    - q3 a q3
+    - q3 b q4
+    - q4 a q3
+    - q4 b q5
+    - q5 a q6
+    - q5 b q5
+    - q6 a q6
+    - q6 b q7
+    - q7 a q6
+    - q7 b q8
+    - q8 a q9
+    - q8 b q8
+    - q9 a,b q9

@@ -7,6 +7,8 @@ import type { StorageLike } from '#lib/i18n/translate.ts';
 import { TOOLS } from './tools.ts';
 
 export const TOUR_KEY = 'tebea.tour';
+/** Set on the first visit to the Sandbox: later visits show "Coba contoh" folded on a phone. */
+export const VISITED_KEY = 'tebea.sandbox.visited';
 
 /** A control that a step of the tour shows as a picture, so that a beginner knows what to look for. */
 export type TourItem =
@@ -116,6 +118,21 @@ export function deviceStorage(): StorageLike | undefined {
 export function tourSeen(storage: StorageLike | undefined = deviceStorage()): boolean {
 	try {
 		return storage?.getItem(TOUR_KEY) === 'seen';
+	} catch {
+		return false;
+	}
+}
+
+/**
+ * Whether the Sandbox was opened on this device before, and remember that it now has been. A
+ * returning student knows the examples, so on a phone the sheet must not cover the canvas again
+ * (survey feedback, 2026-12).
+ */
+export function visitSandbox(storage: StorageLike | undefined = deviceStorage()): boolean {
+	try {
+		const before = storage?.getItem(VISITED_KEY) === 'yes';
+		storage?.setItem(VISITED_KEY, 'yes');
+		return before;
 	} catch {
 		return false;
 	}

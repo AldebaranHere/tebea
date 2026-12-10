@@ -243,9 +243,11 @@ describe('what cannot run', () => {
 		const noStart = documentFrom({ states: [[0, 0]] });
 		expect(refusalOf(noStart, 'minimize')?.key).toBe('convert.reason_no_start');
 		const n = of(ndfsm, 'ndfsm');
+		// A real NDFSM is refused; a DFSM marked NDFSM runs as a DFSM (conversion-kind.test.ts).
+		expect(refusalOf(n, 'minimize')?.key).toBe('convert.reason_needs_dfsm');
+		expect(refusalOf(n, 'trap')?.key).toBe('convert.reason_needs_dfsm');
 		const asNdfsm = { ...documentFrom(redundant), kind: 'ndfsm' as const };
-		expect(refusalOf(asNdfsm, 'minimize')?.key).toBe('convert.reason_needs_dfsm');
-		expect(refusalOf(asNdfsm, 'trap')?.key).toBe('convert.reason_needs_dfsm');
+		expect(refusalOf(asNdfsm, 'minimize')).toBeNull();
 		expect(refusalOf(documentFrom(redundant), 'determinize')?.key).toBe(
 			'convert.reason_already_dfsm'
 		);
@@ -381,10 +383,15 @@ describe('complement', () => {
 		}
 	});
 
-	it('points to the dead state when the machine is not complete, and refuses an NDFSM', () => {
+	it('points to the dead state when the machine is not complete, and refuses a nondeterministic NDFSM', () => {
 		expect(refusalOf(documentFrom(partial), 'complement')?.key).toBe('convert.reason_incomplete');
-		const asNdfsm = { ...documentFrom(redundant), kind: 'ndfsm' as const };
-		expect(refusalOf(asNdfsm, 'complement')?.key).toBe('convert.reason_needs_dfsm');
+		const deterministicNdfsm = { ...documentFrom(redundant), kind: 'ndfsm' as const };
+		expect(refusalOf(deterministicNdfsm, 'complement')).toBeNull();
+		const nondeterministicNdfsm = {
+			...deterministicNdfsm,
+			transitions: [...deterministicNdfsm.transitions, { from: 0, on: null, to: 1 }]
+		};
+		expect(refusalOf(nondeterministicNdfsm, 'complement')?.key).toBe('convert.reason_needs_dfsm');
 		expect(refusalOf(documentFrom(redundant), 'complement')).toBeNull();
 	});
 });

@@ -1,5 +1,6 @@
 packages:
   - web
+  - desktop
 
 # Install scripts stay off for these (wrangler works without them).
 allowBuilds:
@@ -39,6 +40,11 @@ overrides:
 # no patched version. It reaches us only through @sveltejs/vite-plugin-svelte, which merges our own
 # configuration objects when the site is built; no input from a visitor reaches it. Accepted on 2026-10-29;
 # look again when a patched deepmerge or a vite-plugin-svelte without it is two weeks old.
+# GHSA-3924-r96c-gp9w (low): minimatch 11.0.9 proto key bypasses cache-key weighting in its shared
+# matcher cache. Fixed in 11.0.10 (published 2026-11-30), which is younger than our 14-day release
+# age rule. minimatch reaches us only through eslint (dev-only; never shipped to users). Accepted on
+# 2026-12-08; bump the minimatch override to 11.0.10 on or after 2026-12-14.
 auditConfig:
   ignoreGhsas:
     - GHSA-gcqx-w48m-w2h4
+    - GHSA-3924-r96c-gp9w

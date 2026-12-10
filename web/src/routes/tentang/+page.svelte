@@ -1,10 +1,38 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
+	import EngineNotice from '#lib/components/EngineNotice.svelte';
+	import { engineVersion } from '#lib/engine/client.ts';
+	import { engineProblem } from '#lib/engine/problem.ts';
+	import type { EngineProblem } from '#lib/engine/problem.ts';
 	import { getLocale, t } from '#lib/i18n/index.svelte.ts';
 	import { OG_TYPE_WEBSITE, ogLocale } from '#lib/seo.ts';
 
 	const pageTitle = $derived(`${t('tentang.title')} · ${t('app.name')}`);
 	const description = $derived(t('tentang.description'));
 	const localeTag = $derived(ogLocale(getLocale()));
+
+	const FEATURES = [
+		'tentang.feature_sandbox',
+		'tentang.feature_soal',
+		'tentang.feature_panduan',
+		'tentang.feature_convert',
+		'tentang.feature_share'
+	] as const;
+
+	// The engine version, read after the first render. It proves that the worker, the WASM file and
+	// the CSP work (the smoke test and the browser tests wait for it). The home page does not start
+	// the engine, so this page is where it is checked. If it fails, a notice offers to try again.
+	let version = $state('');
+	let problem = $state<EngineProblem>();
+	async function loadVersion() {
+		problem = undefined;
+		try {
+			version = await engineVersion();
+		} catch (error) {
+			problem = engineProblem(error);
+		}
+	}
+	onMount(loadVersion);
 </script>
 
 <svelte:head>
@@ -19,14 +47,34 @@
 <div class="page">
 	<article class="container">
 		<header class="head">
-			<h1>{t('tentang.title')}</h1>
-			<p class="lead">{t('tentang.description')}</p>
+			<h1 class="page-title">{t('tentang.title')}</h1>
+			<p class="page-lead">{t('tentang.description')}</p>
 		</header>
 
 		<div class="sections">
 			<section>
 				<h2>{t('tentang.what_title')}</h2>
 				<p>{t('tentang.what_body')}</p>
+			</section>
+
+			<section>
+				<h2>{t('tentang.why_title')}</h2>
+				<p>{t('tentang.why_body')}</p>
+			</section>
+
+			<section>
+				<h2>{t('tentang.features_title')}</h2>
+				<p>{t('tentang.features_intro')}</p>
+				<ul class="features">
+					{#each FEATURES as key (key)}
+						<li>{t(key)}</li>
+					{/each}
+				</ul>
+			</section>
+
+			<section>
+				<h2>{t('tentang.how_title')}</h2>
+				<p>{t('tentang.how_body')}</p>
 			</section>
 
 			<section>
@@ -47,6 +95,11 @@
 			<section>
 				<h2>{t('tentang.integrity_title')}</h2>
 				<p>{t('tentang.integrity_body')}</p>
+			</section>
+
+			<section>
+				<h2>{t('tentang.team_title')}</h2>
+				<p>{t('tentang.team_body')}</p>
 			</section>
 
 			<section>
@@ -83,38 +136,33 @@
 				</ul>
 			</section>
 		</div>
+
+		<div class="engine">
+			{#if problem}
+				<EngineNotice {problem} onretry={loadVersion} />
+			{/if}
+			<p class="version">{t('tentang.engine')} <code>{version}</code></p>
+		</div>
 	</article>
 </div>
 
 <style>
+	/* The column of every section page; the running text keeps the measure of the design system. */
 	.page {
-		padding: var(--space-8) var(--space-6) var(--space-16);
+		max-width: var(--page-width);
+		margin: 0 auto;
+		padding: var(--space-10) var(--space-4) var(--space-16);
 	}
 
 	.container {
-		max-width: 48rem;
-		margin: 0 auto;
+		max-width: var(--measure);
 	}
 
 	.head {
-		margin-bottom: var(--space-8);
-		border-bottom: 1px solid var(--color-border);
-		padding-bottom: var(--space-6);
-	}
-
-	h1 {
-		margin: 0 0 var(--space-2);
-		font-size: var(--text-2xl);
-		font-weight: 700;
-		color: var(--color-ink);
-		line-height: var(--leading-tight);
-	}
-
-	.lead {
-		margin: 0;
-		font-size: var(--text-base);
-		color: var(--color-muted);
-		line-height: var(--leading-relaxed);
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-3);
+		margin-bottom: var(--space-10);
 	}
 
 	.sections {
@@ -129,18 +177,30 @@
 		gap: var(--space-2);
 	}
 
+	/* A section heading: the face of the page title (base.css), one step down. */
 	h2 {
 		margin: 0;
-		font-size: var(--text-lg);
-		font-weight: 600;
 		color: var(--color-ink);
+		font: 500 var(--text-xl) / var(--leading-tight) var(--font-display);
+		letter-spacing: -0.01em;
 	}
 
-	p {
+	.sections p {
 		margin: 0;
 		line-height: var(--leading-relaxed);
 		color: var(--color-ink);
-		font-size: var(--text-base);
+		font-size: var(--text-md);
+	}
+
+	.features {
+		margin: 0;
+		padding-left: var(--space-5);
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-2);
+		line-height: var(--leading-relaxed);
+		color: var(--color-ink);
+		font-size: var(--text-md);
 	}
 
 	.links {
@@ -155,6 +215,20 @@
 		color: var(--color-accent);
 		text-decoration: underline;
 		text-underline-offset: 2px;
+	}
+
+	.engine {
+		display: grid;
+		gap: var(--space-4);
+		margin-top: var(--space-10);
+		padding-top: var(--space-6);
+		border-top: 1px solid var(--color-border);
+	}
+
+	.version {
+		min-height: 1.5em;
+		font-size: var(--text-sm);
+		color: var(--color-muted);
 	}
 
 	.links a:hover {

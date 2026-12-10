@@ -1,3 +1,16 @@
 # Settings of `cargo audit`.
 
 [advisories]
+# Accepted advisories, with reason and revisit date:
+# - RUSTSEC-2026-0649 (RawValue from Map skips JSON validation),
+# - RUSTSEC-2026-0650 (Value from untrusted input can overflow stack),
+# - RUSTSEC-2026-0659 (bool map key non-UTF-8 error message).
+# All three affect serde_json 1.0.151 and are fixed in 1.0.157 (published 2026-12-06), which is
+# younger than our 14-day release age rule. Our crates deserialize typed structs (no RawValue or
+# bool map keys) and run client-side in a browser Web Worker. Accepted on 2026-12-08; upgrade
+# serde_json to >=1.0.157 on or after 2026-12-20.
+ignore = [
+  "RUSTSEC-2026-0649",
+  "RUSTSEC-2026-0650",
+  "RUSTSEC-2026-0659",
+]

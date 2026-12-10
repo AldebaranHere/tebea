@@ -28,7 +28,7 @@ const edgeNode = (page: Page, from: number, to: number) =>
 
 async function addState(page: Page, x: number, y: number) {
 	await page.getByRole('button', { name: /^Tambah state/ }).click();
-	await page.locator('.stage svg').click({ position: { x, y } });
+	await page.locator('.stage svg.world').click({ position: { x, y } });
 }
 
 /** Makes a state the start state (m) or an accepting state (a), as the editor's keys do. */

@@ -1380,7 +1380,7 @@
 
 	.section-label {
 		font-size: var(--text-xs);
-		font-weight: 700;
+		font-weight: var(--weight-strong);
 		color: var(--color-muted);
 		text-transform: uppercase;
 		letter-spacing: 0.05em;
@@ -1429,7 +1429,7 @@
 	.preset-id-badge {
 		font-family: var(--font-mono);
 		font-size: var(--text-xs);
-		font-weight: 700;
+		font-weight: var(--weight-strong);
 		color: var(--color-accent-ink);
 		background: var(--color-accent-tint);
 		padding: 2px 6px;
@@ -1588,7 +1588,7 @@
 
 	.start-sym {
 		font-family: var(--font-math);
-		font-weight: 700;
+		font-weight: var(--weight-strong);
 		color: var(--color-accent);
 	}
 
@@ -1888,7 +1888,7 @@
 
 	.delete-icon {
 		font-size: var(--text-sm);
-		font-weight: bold;
+		font-weight: var(--weight-strong);
 	}
 
 	.error-banner {
@@ -1904,7 +1904,7 @@
 	}
 
 	.error-icon {
-		font-weight: bold;
+		font-weight: var(--weight-strong);
 	}
 
 	.math-card {

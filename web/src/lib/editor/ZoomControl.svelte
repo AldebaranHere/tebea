@@ -78,6 +78,18 @@
 		font-weight: var(--weight-strong);
 	}
 
+	/* A wide screen: the tools float at the bottom of the canvas, so the zoom goes to the top right
+	   (under the bar, if there is one), as in a design tool. Buttons stay >= 44 px (--target-min). */
+	@media (min-width: 64rem) {
+		.zoom {
+			top: var(--zoom-top, var(--space-3));
+			bottom: auto;
+			right: var(--space-3);
+			padding: 2px;
+			border-radius: var(--radius-lg);
+		}
+	}
+
 	/* A phone zooms by pinching; its "Pas" button is in the title bar. */
 	@media (max-width: 39.99rem) {
 		.zoom {

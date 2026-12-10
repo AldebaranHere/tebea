@@ -12,7 +12,7 @@ import type { Spec } from './question-machines.ts';
 const panel = (page: Page) => page.getByRole('complementary', { name: 'Panel' });
 const feedback = (page: Page) => panel(page).locator('#panel-pane-feedback');
 const check = (page: Page) =>
-	feedback(page).getByRole('button', {
+	page.locator('.inspector-head, #panel-pane-feedback').getByRole('button', {
 		name: /^(Periksa jawaban|Periksa lagi|Check my answer|Check again)$/
 	});
 const result = (page: Page) => feedback(page).getByRole('status');
@@ -61,7 +61,8 @@ test('says "Tepat." for a right answer, with the structure as valid', async ({ p
 });
 
 test('shows the verdict first and the line "Struktur valid." after it, so that the verdict is seen without scrolling', async ({
-	page
+	page,
+	isMobile
 }) => {
 	await openWith(page, ONE_OFF);
 	await check(page).click();
@@ -72,10 +73,12 @@ test('shows the verdict first and the line "Struktur valid." after it, so that t
 	const verdictBox = (await verdict.boundingBox())!;
 	const structureBox = (await structure.boundingBox())!;
 	expect(verdictBox.y).toBeLessThan(structureBox.y);
-	// The verdict is right under the button, and inside the panel without scrolling it.
+	// The verdict is right under the button on a phone, and at the top of the panel on a laptop without scrolling.
 	const buttonBox = (await check(page).boundingBox())!;
+	const panelBox = (await panel(page).boundingBox())!;
 	expect(verdictBox.y).toBeGreaterThan(buttonBox.y);
-	expect(verdictBox.y - (buttonBox.y + buttonBox.height)).toBeLessThan(40);
+	expect(verdictBox.y + verdictBox.height).toBeLessThanOrEqual(panelBox.y + panelBox.height);
+	if (isMobile) expect(verdictBox.y - (buttonBox.y + buttonBox.height)).toBeLessThan(40);
 	// The same for a right answer.
 	await openWith(page, RIGHT);
 	await check(page).click();
@@ -256,23 +259,23 @@ test('the words follow the language of the page', async ({ page }) => {
 test('shows the hints one at a time, and only when asked', async ({ page, isMobile }) => {
 	await page.goto('/soal/berakhiran-10');
 	await page.locator('.editor[data-ready]').waitFor();
-	const statement = page.locator('.statement');
+	const statement = page.locator('.statement, .strip');
 	if (isMobile) await statement.getByRole('button', { name: 'Lihat soal', exact: true }).click();
-	await expect(statement.getByRole('heading', { name: 'Petunjuk' })).toBeVisible();
 	await expect(statement.locator('.hints li')).toHaveCount(0);
 	const next = statement.getByRole('button', { name: /^Tampilkan petunjuk berikutnya/ });
-	await expect(next).toHaveText('Tampilkan petunjuk berikutnya (1 dari 2)');
+	await expect(next).toHaveAccessibleName('Tampilkan petunjuk berikutnya (1 dari 2)');
 	await next.click();
+	await expect(statement.getByRole('heading', { name: 'Petunjuk' })).toBeVisible();
 	await expect(statement.locator('.hints li')).toHaveCount(1);
 	await expect(statement.locator('.hints li').first()).toContainText('State tidak perlu mengingat');
-	await expect(next).toHaveText('Tampilkan petunjuk berikutnya (2 dari 2)');
+	await expect(next).toHaveAccessibleName('Tampilkan petunjuk berikutnya (2 dari 2)');
 	await next.click();
 	await expect(statement.locator('.hints li')).toHaveCount(2);
 	await expect(statement.getByRole('button', { name: /^Tampilkan petunjuk/ })).toHaveCount(0);
 	// A shown hint stays; the hints of another question start closed.
 	await page.goto('/soal/jumlah-a-genap');
 	await page.locator('.editor[data-ready]').waitFor();
-	await expect(page.locator('.statement .hints li')).toHaveCount(0);
+	await expect(page.locator('.statement .hints li, .strip .hints li')).toHaveCount(0);
 });
 
 test('the buttons and chips are at least 44 px', async ({ page }) => {

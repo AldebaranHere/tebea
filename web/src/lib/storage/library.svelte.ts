@@ -21,6 +21,7 @@ import { getLocale } from '#lib/i18n/index.svelte.ts';
 import { createMemoryStore } from './memory.ts';
 import { localizedTitle } from './titles.ts';
 import { openStore } from './open-store.ts';
+import type { OpenedStore } from './open-store.ts';
 import { readStoredDocument } from './migrate.ts';
 import { isFsmRecord } from './store.ts';
 import type { MachineStore, SavedPdaMachine } from './store.ts';
@@ -103,15 +104,15 @@ class Library {
 		async () => null;
 
 	/** Opens the machine of the last visit. Starts again if the page was left and came back. */
-	async start(makeSample: () => Sample): Promise<void> {
+	async start(makeSample: () => Sample, preopened?: Promise<OpenedStore>): Promise<void> {
 		this.dispose();
 		this.ready = false;
-		const found = await openStore();
+		const found = await (preopened ?? openStore());
 		let { store } = found;
 		let { persistent } = found;
 		let opened: Opened;
 		try {
-			opened = await openLatest(store, makeSample);
+			opened = await openLatest(store, makeSample, undefined, found.records);
 		} catch {
 			// The store opened but does not work: the editor goes on in memory, and says so.
 			store = createMemoryStore();

@@ -2,16 +2,11 @@
 	import { onMount, untrack } from 'svelte';
 	import type { MessageKey } from '#lib/i18n/id.ts';
 	import type { Params } from '#lib/i18n/translate.ts';
-	import type { Component, Snippet } from 'svelte';
+	import type { Component, ComponentProps, Snippet } from 'svelte';
 	import { getLocale, t } from '#lib/i18n/index.svelte.ts';
 	import { engine } from '#lib/engine/client.ts';
-	import ChecksList from './ChecksList.svelte';
-	import ConversionCanvas from './ConversionCanvas.svelte';
-	import DefinitionView from './DefinitionView.svelte';
 	import KindSwitch from './KindSwitch.svelte';
-	import RunPanel from './RunPanel.svelte';
 	import SidePanel from './SidePanel.svelte';
-	import TestList from './TestList.svelte';
 	import { createRunner } from './run.ts';
 	import type { Text } from './run-text.ts';
 	import { SANDBOX_TABS, readTab, saveTab } from './panel-tab.ts';
@@ -19,10 +14,9 @@
 	import type { TableViewProps as TableProps } from './table-props.ts';
 	import type { ConversionProps, ConversionShown } from './conversion-props.ts';
 	import type { Kind } from './document.ts';
-	import { addTest, readTests, removeTest } from './test-list.ts';
+	import { TEST_LIMITS, addTest, readTests, removeTest } from './test-list.ts';
+	import { coverStrings } from './cover.ts';
 	import { createTester } from './tester.ts';
-	import { LayoutCancelled, LayoutTimeout, layoutClient } from './layout-client.ts';
-	import { layoutGraph, placeAll, refusalOf } from './layout.ts';
 	import { createChecker } from './checker.ts';
 	import { flagsOf } from './checks.ts';
 	import type { Autosave } from '#lib/storage/index.ts';
@@ -37,6 +31,7 @@
 	import type { MachineDocument } from './document.ts';
 	import { createEditor } from './interaction/editor.ts';
 	import EditorFrame from './EditorFrame.svelte';
+	import type { Step } from './GoalSteps.svelte';
 	import { useAutosaveBinding } from './autosave-binding.svelte.ts';
 
 	// The editor of a machine: the tools, the canvas and the title bar. It starts from `doc`; later
@@ -55,10 +50,14 @@
 		onhelp,
 		onopendoc,
 		onshare,
+		onexport,
 		machines,
 		tabs = SANDBOX_TABS,
 		startTab,
-		feedbackSlot
+		feedbackSlot,
+		brief,
+		primary,
+		alphabet
 	}: {
 		doc: MachineDocument;
 		autosave?: Autosave;
@@ -73,6 +72,8 @@
 		firstRun?: {
 			examples: readonly Example[];
 			tourSeen: boolean;
+			/** The Sandbox was opened on this device before: on a phone the sheet starts folded. */
+			returning?: boolean;
 			failed: boolean;
 			onexample: (id: string) => void;
 			ontour: () => void;
@@ -83,6 +84,8 @@
 		onopendoc?: (doc: MachineDocument) => void;
 		/** The share button: the page shows the dialog for this document (the machine as it is now). */
 		onshare?: (doc: MachineDocument) => void;
+		/** The "Ekspor ke kode" button: the page shows the export dialog for this document. */
+		onexport?: (doc: MachineDocument) => void;
 		/** The other saved machines, for the second machine of a union, and how to read one. */
 		machines?: Pick<ConversionProps, 'others' | 'load'>;
 		/** The tabs of the panel, in order. A page of a question leaves out Konversi and adds Umpan balik. */
@@ -91,6 +94,18 @@
 		startTab?: PanelTab;
 		/** What the tab Umpan balik shows. It gets the machine as it is now and a way to run a string in Simulasi. */
 		feedbackSlot?: Snippet<[FeedbackContext]>;
+		/** The question of the page: a strip over the canvas on a wide screen (the argument is true). */
+		brief?: Snippet<[boolean]>;
+		/**
+		 * The main action of the page (on a question: "Periksa jawaban"). It is the button at the top of
+		 * the inspector and the last of the next steps; `tab` opens first, and `done` checks the step.
+		 */
+		primary?: { label: string; tab: PanelTab; run: () => void; done: boolean };
+		/**
+		 * The alphabet that a question asks for. The sidebar then names the machine by its type and Σ (the
+		 * question has the title), and the layers mark a symbol that is not in Σ.
+		 */
+		alphabet?: readonly string[];
 	} = $props();
 
 	/** The title of the machine, as one undo step (the list "Mesin saya" calls this). */
@@ -202,7 +217,21 @@
 		const added = addTest(testList, text);
 		if (!added.ok) return added.error;
 		changeTests(added.list);
+		addedTest = true;
 		return null;
+	}
+	// "Buat string uji otomatis": one string per transition, the ones not in the list yet.
+	function addCover(): Text {
+		const doc = editor.getState().doc;
+		if (doc.start === null) return { key: 'test.cover_no_start', params: {} };
+		const room = TEST_LIMITS.count - testList.length;
+		const fresh = coverStrings(doc, TEST_LIMITS.count).filter((s) => !testList.includes(s));
+		if (fresh.length === 0) return { key: 'test.cover_none', params: {} };
+		if (room <= 0) return { key: 'test.too_many', params: { limit: TEST_LIMITS.count } };
+		const added = fresh.slice(0, room);
+		changeTests([...testList, ...added]);
+		addedTest = true;
+		return { key: 'test.cover_done', params: { count: added.length } };
 	}
 
 	// "Coba contoh" is over the canvas while the machine is empty. It goes away for good (in this
@@ -246,14 +275,48 @@
 	// conversions. While a conversion is open, its machine covers the canvas (the editor stays under it).
 	let Table = $state<Component<TableProps> | null>(null);
 	let Conversion = $state<Component<ConversionProps> | null>(null);
+	let ConversionCanvas = $state<Component<
+		ComponentProps<typeof import('./ConversionCanvas.svelte').default>
+	> | null>(null);
+	let DefinitionView = $state<Component<
+		ComponentProps<typeof import('./DefinitionView.svelte').default>
+	> | null>(null);
+	let RunPanel = $state<Component<
+		ComponentProps<typeof import('./RunPanel.svelte').default>
+	> | null>(null);
+	let TestList = $state<Component<
+		ComponentProps<typeof import('./TestList.svelte').default>
+	> | null>(null);
+	let ChecksList = $state<Component<
+		ComponentProps<typeof import('./ChecksList.svelte').default>
+	> | null>(null);
 	let conversionView = $state.raw<ConversionShown | null>(null);
 	const covered = $derived(conversionView !== null && tab === 'conversion');
 	$effect(() => {
+		if (!showFirstRun) {
+			if (!RunPanel) {
+				void import('./RunPanel.svelte').then((module) => (RunPanel = module.default));
+			}
+			if (!TestList) {
+				void import('./TestList.svelte').then((module) => (TestList = module.default));
+			}
+			if (!ChecksList) {
+				void import('./ChecksList.svelte').then((module) => (ChecksList = module.default));
+			}
+		}
 		if (tab === 'table' && !Table) {
 			void import('./TableView.svelte').then((module) => (Table = module.default));
 		}
+		if (tab === 'definition' && !DefinitionView) {
+			void import('./DefinitionView.svelte').then((module) => (DefinitionView = module.default));
+		}
 		if (tab === 'conversion' && !Conversion) {
 			void import('./ConversionPanel.svelte').then((module) => (Conversion = module.default));
+		}
+		if (covered && !ConversionCanvas) {
+			void import('./ConversionCanvas.svelte').then(
+				(module) => (ConversionCanvas = module.default)
+			);
 		}
 	});
 
@@ -268,10 +331,14 @@
 		const timer = setTimeout(() => (layoutNote = null), 6000);
 		return () => clearTimeout(timer);
 	});
+	let cancelLayout: (() => void) | null = null;
 	async function autoLayout() {
 		if (laying) return;
 		const doc = editor.getState().doc;
 		if (doc.states.length === 0) return;
+		const [{ layoutGraph, placeAll, refusalOf }, { LayoutCancelled, LayoutTimeout, layoutClient }] =
+			await Promise.all([import('./layout.ts'), import('./layout-client.ts')]);
+		cancelLayout = () => layoutClient.cancel();
 		const refusal = refusalOf(doc);
 		if (refusal) {
 			layoutNote = refusal;
@@ -302,15 +369,104 @@
 			laying = false;
 		}
 	}
-	$effect(() => () => layoutClient.cancel());
+	$effect(() => () => cancelLayout?.());
 
 	const active = $derived(new Set(run.view?.active ?? []));
 	const taken = $derived(new Set(run.view?.taken.map((e) => `${e.from}>${e.to}`) ?? []));
+	// Where the next symbol goes, drawn dashed: students asked to see the current and the next state
+	// (survey feedback, 2026-12).
+	const next = $derived(new Set(run.view?.next ?? []));
+	const upcoming = $derived(new Set(run.view?.upcoming.map((e) => `${e.from}>${e.to}`) ?? []));
 	// A string from the feedback of a question: Simulasi opens and the run starts at its first step.
 	function tryString(input: string) {
 		chooseTab('simulation');
 		void startRun(input, false);
 	}
+	// The next steps of the sidebar: what a machine needs, then the last action of the page (on a question,
+	// "Periksa jawaban"; in the Sandbox, a run of one string). Each step does itself, or its first part.
+	// Only what the student did here counts: an example arrives with its test strings saved, and a
+	// list the student never ran must not tick "Uji sebuah string" (survey feedback, 2026-12).
+	let ran = $state(false);
+	let addedTest = $state(false);
+	$effect(() => {
+		if (run.status === 'ready') ran = true;
+	});
+	function runPrimary() {
+		if (primary) {
+			chooseTab(primary.tab);
+			primary.run();
+			return;
+		}
+		chooseTab('simulation');
+		queueMicrotask(() => document.getElementById('run-input')?.focus());
+	}
+	const steps = $derived.by((): Step[] => {
+		const d = snapshot.doc;
+		const has = d.states.length > 0;
+		const pickedId = snapshot.selection.length === 1 ? snapshot.selection[0] : undefined;
+		return [
+			{
+				label: 'goal.add_state',
+				hint: 'goal.add_state_hint',
+				done: has,
+				ready: true,
+				run: () => editor.setTool('addState')
+			},
+			{
+				label: 'goal.start',
+				hint: 'goal.start_hint',
+				done: d.start !== null,
+				ready: has,
+				run: () => {
+					const id = pickedId ?? d.states[0]?.id;
+					const state = d.states.find((s) => s.id === id);
+					if (!state || d.start === id) return;
+					editor.apply(
+						{ type: 'setStart', id: state.id },
+						{ say: { key: 'editor.start_set', params: { name: state.name } }, toast: true }
+					);
+				}
+			},
+			{
+				label: 'goal.accepting',
+				hint: 'goal.accepting_hint',
+				done: d.accepting.length > 0,
+				ready: has,
+				run: () => {
+					const id = pickedId ?? d.states.at(-1)?.id;
+					const state = d.states.find((s) => s.id === id);
+					if (!state || d.accepting.includes(state.id)) return;
+					editor.apply(
+						{ type: 'setAccepting', id: state.id, accepting: true },
+						{ say: { key: 'editor.accepting_on', params: { name: state.name } }, toast: true }
+					);
+				}
+			},
+			{
+				label: 'goal.transition',
+				hint: 'goal.transition_hint',
+				done: d.transitions.length > 0,
+				ready: has,
+				run: () => editor.setTool('transition')
+			},
+			primary
+				? {
+						label: 'goal.check',
+						hint: 'goal.check_hint',
+						done: primary.done,
+						ready: has,
+						run: runPrimary
+					}
+				: {
+						label: 'goal.test',
+						hint: 'goal.test_hint',
+						done: ran || addedTest,
+						ready: has,
+						run: runPrimary
+					}
+		];
+	});
+
 	async function startRun(input: string, play: boolean) {
 		await runner.start(editor.getState().doc, input);
 		if (play) runner.play();
@@ -327,8 +483,52 @@
 	});
 	const saveStatus = $derived(autosaveBinding.saveStatus);
 	const problem = $derived(autosaveBinding.problem);
+	// The sidebar (GoalSteps and LayersPanel) is only shown on wide screens (>= 64rem); lazy-load
+	// both so phones do not download or parse desktop-only sidebar JS and CSS on initial load.
+	let GoalStepsComponent = $state<Component<{ steps: readonly Step[] }> | null>(null);
+	let LayersPanelComponent = $state<Component<{
+		editor: typeof editor;
+		doc: MachineDocument;
+		selection: typeof snapshot.selection;
+		edge: typeof snapshot.edge;
+		allowed?: readonly string[];
+	}> | null>(null);
+	$effect(() => {
+		const query = window.matchMedia('(min-width: 64rem)');
+		const loadSidebar = () => {
+			if (!query.matches) return;
+			if (!GoalStepsComponent) {
+				void import('./GoalSteps.svelte').then((m) => (GoalStepsComponent = m.default));
+			}
+			if (!LayersPanelComponent) {
+				void import('./LayersPanel.svelte').then((m) => (LayersPanelComponent = m.default));
+			}
+		};
+		loadSidebar();
+		query.addEventListener('change', loadSidebar);
+		return () => query.removeEventListener('change', loadSidebar);
+	});
 </script>
 
+{#snippet goalSteps()}
+	{#if GoalStepsComponent}<GoalStepsComponent {steps} />{/if}
+{/snippet}
+{#snippet layerList()}
+	{#if LayersPanelComponent}
+		<LayersPanelComponent
+			{editor}
+			doc={snapshot.doc}
+			selection={snapshot.selection}
+			edge={snapshot.edge}
+			allowed={alphabet}
+		/>
+	{/if}
+{/snippet}
+{#snippet primaryButton()}
+	{#if primary}
+		<button type="button" class="primary" onclick={runPrimary}>{primary.label}</button>
+	{/if}
+{/snippet}
 <EditorFrame
 	{ready}
 	tool={snapshot.tool}
@@ -337,7 +537,12 @@
 	ontool={(tool) => editor.setTool(tool)}
 	onundo={() => editor.undo()}
 	onredo={() => editor.redo()}
-	title={localizedTitle(titles, snapshot.doc.title, getLocale()) || t('editor.untitled')}
+	title={alphabet
+		? t('sidebar.machine', {
+				kind: t(`kind.${snapshot.doc.kind}`),
+				alphabet: `{${alphabet.join(', ')}}`
+			})
+		: localizedTitle(titles, snapshot.doc.title, getLocale()) || t('editor.untitled')}
 	stateCount={snapshot.doc.states.length}
 	hasAutosave={autosave !== undefined}
 	{saveStatus}
@@ -352,6 +557,10 @@
 	ontoastundo={() => editor.undo()}
 	ontoastdismiss={() => editor.dismissToast()}
 	announcement={snapshot.announcement}
+	{brief}
+	goal={goalSteps}
+	layers={layerList}
+	primary={primary ? primaryButton : undefined}
 >
 	{#snippet actionsBeforeFit()}
 		{#if snapshot.doc.states.length > 0}
@@ -383,6 +592,24 @@
 				</svg>
 			</button>
 		{/if}
+		{#if onexport && snapshot.doc.states.length > 0}
+			<button
+				type="button"
+				class="share export"
+				aria-label={t('export.open_button')}
+				title={t('export.open_button')}
+				onclick={() => onexport(snapshot.doc)}
+			>
+				<svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+					<path
+						d="M8.5 7L3.5 12l5 5M15.5 7l5 5-5 5"
+						stroke-linecap="round"
+						stroke-linejoin="round"
+					/>
+					<path d="M13.4 4.5l-2.8 15" stroke-linecap="round" />
+				</svg>
+			</button>
+		{/if}
 		{#if onshare && snapshot.doc.states.length > 0}
 			<button
 				type="button"
@@ -408,6 +635,8 @@
 			{flags}
 			{active}
 			{taken}
+			{next}
+			{upcoming}
 			onlayout={() => void autoLayout()}
 		>
 			{#snippet label(slot)}
@@ -416,7 +645,7 @@
 		</EditorCanvas>
 	{/snippet}
 	{#snippet coveredContent()}
-		{#if conversionView && covered}
+		{#if conversionView && covered && ConversionCanvas}
 			<ConversionCanvas doc={conversionView.doc} active={conversionView.active} />
 		{/if}
 	{/snippet}
@@ -429,6 +658,7 @@
 				<FirstRun
 					examples={firstRunRows}
 					tourSeen={firstRun.tourSeen}
+					returning={firstRun.returning}
 					failed={firstRun.failed}
 					onexample={firstRun.onexample}
 					onblank={() => (leftFirstRun = true)}
@@ -445,35 +675,42 @@
 		{#if !showFirstRun}
 			<SidePanel {tab} {tabs} ontab={chooseTab} feedback={feedbackSlot ? feedbackPane : undefined}>
 				{#snippet simulation()}
-					<RunPanel
-						status={run.status}
-						view={run.view}
-						refusal={run.refusal}
-						problem={run.problem}
-						said={run.said}
-						onstart={(input, play) => void startRun(input, play)}
-						onplay={() => runner.play()}
-						onpause={() => runner.pause()}
-						onstep={() => runner.step()}
-						onback={() => runner.back()}
-						onreset={() => runner.toStart()}
-						onedit={() => runner.clear()}
-					/>
-					<TestList
-						rows={testing.rows}
-						status={testing.status}
-						problem={testing.problem}
-						onadd={addString}
-						onremove={(text) => changeTests(removeTest(testList, text))}
-						onretry={() => tester.retry()}
-					/>
-					<ChecksList
-						status={checks.status}
-						items={checks.items}
-						problem={checks.problem}
-						onretry={() => checker.retry()}
-						onselect={(id) => editor.focusState(id, { keepSelection: false })}
-					/>
+					{#if RunPanel}
+						<RunPanel
+							status={run.status}
+							view={run.view}
+							refusal={run.refusal}
+							problem={run.problem}
+							said={run.said}
+							onstart={(input, play) => void startRun(input, play)}
+							onplay={() => runner.play()}
+							onpause={() => runner.pause()}
+							onstep={() => runner.step()}
+							onback={() => runner.back()}
+							onreset={() => runner.toStart()}
+							onedit={() => runner.clear()}
+						/>
+					{/if}
+					{#if TestList}
+						<TestList
+							rows={testing.rows}
+							status={testing.status}
+							problem={testing.problem}
+							onadd={addString}
+							onremove={(text) => changeTests(removeTest(testList, text))}
+							onretry={() => tester.retry()}
+							oncover={addCover}
+						/>
+					{/if}
+					{#if ChecksList}
+						<ChecksList
+							status={checks.status}
+							items={checks.items}
+							problem={checks.problem}
+							onretry={() => checker.retry()}
+							onselect={(id) => editor.focusState(id, { keepSelection: false })}
+						/>
+					{/if}
 				{/snippet}
 				{#snippet table()}
 					<KindSwitch kind={snapshot.doc.kind} onchange={chooseKind} />
@@ -488,7 +725,9 @@
 				{/snippet}
 				{#snippet definition()}
 					<KindSwitch kind={snapshot.doc.kind} onchange={chooseKind} />
-					<DefinitionView doc={snapshot.doc} />
+					{#if DefinitionView}
+						<DefinitionView doc={snapshot.doc} />
+					{/if}
 				{/snippet}
 				{#snippet conversion()}
 					{#if Conversion}
@@ -527,9 +766,29 @@
 	.layout:hover {
 		background: var(--color-neutral-tint);
 	}
+	/* The main action of the page, like the share button of a design tool. */
+	.primary {
+		min-height: var(--target-min);
+		padding: 0 var(--space-4);
+		border: 0;
+		border-radius: var(--radius-lg);
+		background: var(--color-accent);
+		color: var(--color-on-accent);
+		font: inherit;
+		font-weight: var(--weight-strong);
+		white-space: nowrap;
+		cursor: pointer;
+	}
+	.primary:hover {
+		background: var(--color-accent-ink);
+	}
+	.primary:focus-visible {
+		outline: var(--focus-ring-width) solid var(--focus-ring-color);
+		outline-offset: var(--focus-ring-offset);
+	}
 	.layout-note {
 		position: absolute;
-		top: calc(var(--target-min) + var(--space-3));
+		top: calc(var(--bar-height, var(--target-min)) + var(--space-3));
 		left: 0;
 		right: 0;
 		z-index: 2;
@@ -571,7 +830,7 @@
 	/* The place of "Coba contoh": the canvas, under the bar. */
 	.first-run {
 		position: absolute;
-		inset: var(--target-min) 0 0 0;
+		inset: var(--bar-height, var(--target-min)) 0 0 0;
 		pointer-events: none;
 	}
 	/* On a laptop the button "Mesin saya" is in the header; a phone has it here. */

@@ -103,7 +103,7 @@
 			</nav>
 
 			<header class="head">
-				<h1>{title}</h1>
+				<h1 class="article-title">{title}</h1>
 				<div class="meta">
 					<span class="topic">{t(`panduan.topic.${guide.topic}`)}</span>
 					<span>{t('panduan.reading_time', { minutes: guide.readingMinutes })}</span>
@@ -245,10 +245,10 @@
 		max-width: 45rem;
 		min-width: 0;
 		flex: 1;
-		font-size: var(--text-base);
-		line-height: var(--leading-normal);
+		/* A guide is read, not scanned: the reading size and a looser line. */
+		font-size: var(--text-md);
+		line-height: var(--leading-relaxed);
 	}
-	h1,
 	h2,
 	p,
 	ol,
@@ -272,11 +272,7 @@
 	.head {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-2);
-	}
-	h1 {
-		font-size: var(--text-2xl);
-		line-height: var(--leading-tight);
+		gap: var(--space-3);
 	}
 	.meta {
 		display: flex;
@@ -300,9 +296,10 @@
 		gap: var(--space-3);
 		padding-top: var(--space-2);
 	}
+	/* A section heading: the face of the page title (base.css), one step down. */
 	h2 {
-		font-size: var(--text-xl);
-		line-height: var(--leading-tight);
+		font: 500 var(--text-xl) / var(--leading-tight) var(--font-display);
+		letter-spacing: -0.01em;
 	}
 	ol,
 	ul {
