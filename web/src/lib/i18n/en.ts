@@ -207,7 +207,7 @@ export const en: Record<keyof typeof id, string> = {
 	'home.statement_2': 'It shows which strings miss, and at which step,',
 	'home.statement_3': 'then asks one question',
 	'home.statement_4': 'so that you find the fix yourself.',
-	'home.award_rank': 'Champion of',
+	'home.award_rank': 'TEBEA is the Champion of',
 	'home.award_title': 'SEVENT X National Software Development Competition',
 	'home.award_figure_rank': '1st',
 	'home.award_figure_of': ' / 200+',
