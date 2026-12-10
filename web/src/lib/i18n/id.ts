@@ -212,6 +212,10 @@ export const id = {
 	'home.statement_2': 'Ia menunjukkan string mana yang meleset dan di langkah mana,',
 	'home.statement_3': 'lalu bertanya satu hal',
 	'home.statement_4': 'supaya kamu menemukan sendiri perbaikannya.',
+	'home.award_rank': 'TEBEA is the Champion of',
+	'home.award_title': 'SEVENT X National Software Development Competition',
+	'home.award_figure_rank': '1st',
+	'home.award_figure_of': ' / 200+',
 	'home.outro':
 		'Gratis dan bersumber terbuka. Dosen, asisten, dan mahasiswa bisa menambah soal lewat pull request.',
 

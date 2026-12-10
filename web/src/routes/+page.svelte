@@ -6,6 +6,7 @@
 	import { OG_TYPE_WEBSITE, ogLocale } from '#lib/seo.ts';
 	import HomeDemo from '#lib/home/HomeDemo.svelte';
 	import { startHeroField } from '#lib/home/field.ts';
+	import { startAwardFireworks } from '#lib/home/fireworks.ts';
 
 	const localeTag = $derived(ogLocale(getLocale()));
 
@@ -103,6 +104,15 @@
 		}
 	];
 	let current = $state(0);
+
+	// The rank in the award section rises in once, when the section comes into view. Before
+	// that, and with reduced motion, it is simply shown.
+	let award = $state<HTMLElement>();
+	let awardArmed = $state(false);
+	let awardRun = $state(false);
+	let awardField = $state<HTMLCanvasElement>();
+	let awardTitle = $state<HTMLElement>();
+	let awardFigure = $state<HTMLElement>();
 	const index = (k: number) => String(k + 1).padStart(2, '0');
 
 	// The pill that follows the pointer over a screenshot. Decoration: the title beside the picture
@@ -187,7 +197,28 @@
 		);
 		for (const s of steps) sight.observe(s);
 
+		let awardSight: IntersectionObserver | undefined;
+		if (award && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+			awardArmed = true;
+			awardSight = new IntersectionObserver(
+				(entries) => {
+					if (!entries.some((e) => e.isIntersecting)) return;
+					awardSight?.disconnect();
+					awardRun = true;
+				},
+				{ threshold: 0.6 }
+			);
+			awardSight.observe(award);
+		}
+
 		// The field waits for the first paint: it is decoration, never in the way of the text.
+		let stopFireworks = () => {};
+		if (awardField && awardTitle && awardFigure)
+			stopFireworks = startAwardFireworks(awardField, {
+				clear: [awardTitle, awardFigure],
+				first: awardFigure
+			});
+
 		let stopField = () => {};
 		const later = setTimeout(() => {
 			if (!field || !copy || !cue) return;
@@ -198,8 +229,10 @@
 		}, 120);
 		return () => {
 			sight.disconnect();
+			awardSight?.disconnect();
 			clearTimeout(later);
 			stopField();
+			stopFireworks();
 		};
 	});
 </script>
@@ -352,6 +385,24 @@
 				</li>
 			{/each}
 		</ol>
+	</section>
+
+	<section class="award bleed" aria-labelledby="home-award" bind:this={award}>
+		<canvas class="award-field" bind:this={awardField} aria-hidden="true"></canvas>
+		<div class="award-row" class:armed={awardArmed} class:run={awardRun}>
+			<div>
+				<h2 id="home-award" bind:this={awardTitle}>
+					{t('home.award_rank')}
+					<span>{t('home.award_title')}</span>
+				</h2>
+			</div>
+
+			<p class="award-figure" bind:this={awardFigure}>
+				<span class="award-one">{t('home.award_figure_rank')}</span><span class="award-of"
+					>{t('home.award_figure_of')}</span
+				>
+			</p>
+		</div>
 	</section>
 
 	<section class="reel-section" aria-labelledby="home-voices">
@@ -874,6 +925,71 @@
 		font-size: var(--text-base);
 	}
 
+	/* ---- The award: one line of text and the rank, set large ---- */
+	.award {
+		position: relative;
+		isolation: isolate;
+		padding-block: clamp(var(--space-10), 5vw, var(--space-16));
+		margin-top: clamp(var(--space-8), 5vw, var(--space-14));
+	}
+	.award-row {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: clamp(var(--space-8), 5vw, var(--space-16));
+		padding-block: var(--space-8);
+		border-block: 1px solid var(--color-border);
+	}
+	.award-field {
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		width: 100%;
+		height: 100%;
+		pointer-events: none;
+	}
+	.award h2 {
+		max-width: 32rem;
+		margin: 0;
+		font: 500 clamp(1.5rem, 1rem + 1.5vw, 2.25rem) / 1.15 var(--font-display);
+		letter-spacing: -0.02em;
+		text-wrap: balance;
+	}
+	.award h2 span {
+		color: var(--color-quiet);
+	}
+	.award-figure {
+		flex: none;
+		margin: 0;
+		font: 500 clamp(3.5rem, 2rem + 5vw, 6.5rem) / 0.9 var(--font-display);
+		letter-spacing: -0.05em;
+		white-space: nowrap;
+	}
+	.award-one {
+		color: var(--color-accent);
+	}
+	.award-of {
+		color: var(--color-quiet);
+		font-size: 0.5em;
+		letter-spacing: -0.02em;
+	}
+	/* Held until the section is in view, then the rank rises in once. */
+	.armed:not(.run) .award-figure > * {
+		opacity: 0;
+	}
+	.run .award-one {
+		animation: award-rise 700ms var(--ease-standard) 100ms both;
+	}
+	.run .award-of {
+		animation: award-rise 700ms var(--ease-standard) 250ms both;
+	}
+	@keyframes award-rise {
+		from {
+			opacity: 0;
+			translate: 0 0.25em;
+		}
+	}
+
 	/* ---- The reel: plain cards ---- */
 	.reel-section {
 		/* Below the fold: skip its layout and paint until it nears the screen. */
@@ -1040,6 +1156,11 @@
 	}
 
 	@media (max-width: 56rem) {
+		.award-row {
+			flex-direction: column-reverse;
+			align-items: flex-start;
+			gap: var(--space-4);
+		}
 		.hero {
 			align-items: start;
 			min-height: 0;
